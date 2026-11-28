@@ -213,15 +213,16 @@ function updateCreatorTimeline(snapshot) {
       select.value = selected;
     }
     const filtered = entries.filter(([,user]) => !selected || user === selected);
-    container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId,tokenMint]) => {
+    container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId]) => {
       const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
         ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}` : null;
       const username = timelineSnapshot?.profiles?.[user]?.username;
-      const destination = postId ? `https://www.trix.market/activity/post/${encodeURIComponent(postId)}/${encodeURIComponent(id)}`
-        : /^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[\da-fA-F]{40})$/.test(tokenMint || "") ? `https://www.trix.market/coin/${encodeURIComponent(tokenMint)}/meme/${encodeURIComponent(id)}` : null;
+      // The activity viewer loads by meme ID even without a matching feed post.
+      const destination = postId ? `https://www.trix.market/posts/${encodeURIComponent(postId)}`
+        : `https://www.trix.market/activity/post/meme/${encodeURIComponent(id)}`;
       const preview = url ? `<img loading="lazy" decoding="async" src="${esc(url)}" alt="Meme ${esc(id)}">` : "";
       const label = postId ? "Open TRIX post" : "Open TRIX meme";
-      return `<article>${destination ? `<a href="${esc(destination)}" target="_blank" rel="noopener noreferrer" aria-label="${label}">${preview}<small>${label} ↗</small></a>` : `${preview}<small>Post link unavailable</small>`}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
+      return `<article><a href="${esc(destination)}" aria-label="${label}">${preview}<small>${label} →</small></a><div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
     }).join("") || "No observed images in this window.";
     more.hidden = timelineLimit >= filtered.length;
   }
