@@ -3568,6 +3568,35 @@ async function sniffTrixPackPurchases(levels = [], previous = null) {
   }
 }
 
+export async function trackTopMemers(records, previous, profile, now = Date.now()) {
+  const seen = new Map();
+  const cutoff = now - 86400000;
+  function observe(id, user, at) {
+    if (typeof id === "string" && id && typeof user === "string" && user && at > cutoff && at <= now) seen.set(id, [id,user,at]);
+  }
+  for (const [id,user,at] of previous?.entries || []) observe(id,user,at);
+  for (const r of records) {
+    if (r?.modality !== "image" || r.hidden || !r.imageUrl) continue;
+    observe(r.id, r.userId, Date.parse(r.createdAt));
+  }
+  const sorted = [...seen.values()].sort((a,b) => b[2] - a[2] || a[0].localeCompare(b[0]));
+  const entries = sorted.slice(0, 10000);
+  const people = new Map();
+  for (const [id,user,at] of entries) {
+    if (!people.has(user)) people.set(user, { user, count: 0, latestId: id, latestAt: at });
+    people.get(user).count++;
+  }
+  const rows = [...people.values()].sort((a,b) => b.count - a.count || b.latestAt - a.latestAt || a.user.localeCompare(b.user)).slice(0,10);
+  const profiles = Object.fromEntries(Object.entries(previous?.profiles || {}).filter(([id]) => people.has(id)));
+  const pending = rows.filter(r => !profiles[r.user] || now - profiles[r.user].checked > (profiles[r.user].username ? 3600000 : 300000));
+  await Promise.allSettled(pending.slice(0,3).map(async r => {
+    const p = await profile(r.user);
+    profiles[r.user] = { checked: now, username: p?.id === r.user && typeof p.username === "string" ? p.username : null };
+  }));
+  return { checkedAt: new Date(now).toISOString(), entries, profiles, rows: rows.map(r => ({ ...r, username: profiles[r.user]?.username })),
+    people: people.size, images: entries.length, capped: entries.length === 10000 };
+}
+
 export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
   const started = Date.now();
   const catalogAge = Date.now() - Date.parse(previous?.launchCatalogCheckedAt || "");
@@ -3640,7 +3669,13 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
       Number(record.feeLamports || 0) > 0 &&
       record.paidNetwork === "mainnet",
   );
-  const infer = await inferGeoffPayments(unlabeledPaid, previous?.infer || null);
+  const [infer, topMemers] = await Promise.all([
+    inferGeoffPayments(unlabeledPaid, previous?.infer || null),
+    trackTopMemers(records, previous?.topMemers, async user => {
+      const res = await fetchJson(`${TRIX_BASE_URL}/api/profile/${encodeURIComponent(user)}`, { timeoutMs: TRIX_TIMEOUT_MS });
+      return res.ok ? res.json : null;
+    }),
+  ]);
   const inferredRecords = infer.records.map((record) => ({
     ...normalizeTrixGeoffRecord(record),
     inferred: true,
@@ -3680,6 +3715,7 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     resolvedTokenMints,
     scannedTokenMints,
     recentCount: recentRecords.length,
+    topMemers,
     activeTokenCount: activeTokenMints.length,
     activeRefreshCount: activeRefreshMints.length,
     activeRefreshMints,
@@ -3742,6 +3778,7 @@ export function mergeTrixGeoffHistory(previous = null, observed = null) {
   );
   return {
     ...observation,
+    topMemers: observation.topMemers ?? previous?.topMemers,
     ok: observed.ok === true,
     stale: observed.ok !== true || observed.stale === true,
     count,

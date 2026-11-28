@@ -192,6 +192,13 @@ export function generationWatch(source, matches = [], now = Date.now()) {
 let lastWatchHtml;
 export function renderOverview(latest, events = []) {
   const sources = latest?.sources || {};
+  const memers = document.getElementById("topMemers");
+  if (memers) {
+    const m = sources["trix.geoff"]?.topMemers;
+    memers.innerHTML = !Array.isArray(m?.rows) ? "Creator observations unavailable." :
+      `<small>24h ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users · sampled across generators${m.capped ? " · newest 10,000 retained" : ""}</small><ol>${m.rows.map(r =>
+        `<li>${r.username ? link(`https://www.trix.market/profile/${encodeURIComponent(r.username)}`, `@${r.username}`) : link(`https://www.trix.market/profile/${encodeURIComponent(r.user)}`, r.user.slice(0,8))} <b>${esc(r.count)}</b></li>`).join("")}</ol>`;
+  }
   const watch = document.getElementById("geoffEvidence");
   if (watch) {
     const { summary, html } = generationWatch(sources["trix.geoff"], sources["trix.cardlistings"]?.geoffCards);
