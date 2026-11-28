@@ -3572,13 +3572,18 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
   const seen = new Map();
   const windowDays = 14;
   const cutoff = now - windowDays * 86400000;
-  function observe(id, user, at) {
-    if (typeof id === "string" && id && typeof user === "string" && user && at > cutoff && at <= now) seen.set(id, [id,user,at]);
+  function observe(id, user, at, image) {
+    if (typeof id === "string" && id && typeof user === "string" && user && at > cutoff && at <= now) seen.set(id, [id,user,at,image || null]);
   }
-  for (const [id,user,at] of previous?.entries || []) observe(id,user,at);
+  for (const [id,user,at,image] of previous?.entries || []) observe(id,user,at,image);
   for (const r of records) {
-    if (r?.modality !== "image" || r.hidden || !r.imageUrl) continue;
-    observe(r.id, r.userId, Date.parse(r.createdAt));
+    if (r?.hidden) { seen.delete(r.id); continue; }
+    if (r?.modality !== "image" || typeof r.imageUrl !== "string" || !/^https:\/\//i.test(r.imageUrl)) continue;
+    const prefix = `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${r.id}/`;
+    // Store a short filename only for an exact observed canonical URL.
+    const image = r.imageUrl.startsWith(prefix) && /^original\.(png|jpg|jpeg|webp)$/i.test(r.imageUrl.slice(prefix.length))
+      ? r.imageUrl.slice(prefix.length) : r.imageUrl;
+    observe(r.id, r.userId, Date.parse(r.createdAt), image);
   }
   const sorted = [...seen.values()].sort((a,b) => b[2] - a[2] || a[0].localeCompare(b[0]));
   const entries = sorted.slice(0, 10000);
@@ -3587,9 +3592,10 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     if (!people.has(user)) people.set(user, { user, count: 0, latestId: id, latestAt: at });
     people.get(user).count++;
   }
-  const rows = [...people.values()].sort((a,b) => b.count - a.count || b.latestAt - a.latestAt || a.user.localeCompare(b.user)).slice(0,10);
+  const creators = [...people.values()].sort((a,b) => b.count - a.count || b.latestAt - a.latestAt || a.user.localeCompare(b.user));
+  const rows = creators.slice(0,10);
   const profiles = Object.fromEntries(Object.entries(previous?.profiles || {}).filter(([id]) => people.has(id)));
-  const pending = rows.filter(r => !profiles[r.user] || now - profiles[r.user].checked > (profiles[r.user].username ? 3600000 : 300000));
+  const pending = creators.filter(r => !profiles[r.user] || now - profiles[r.user].checked > (profiles[r.user].username ? 3600000 : 300000));
   await Promise.allSettled(pending.slice(0,3).map(async r => {
     const p = await profile(r.user);
     profiles[r.user] = { checked: now, username: p?.id === r.user && typeof p.username === "string" ? p.username : null };

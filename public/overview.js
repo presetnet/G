@@ -190,8 +190,47 @@ export function generationWatch(source, matches = [], now = Date.now()) {
   };
 }
 let lastWatchHtml;
+let timelineSnapshot;
+let timelineLimit = 24;
+function updateCreatorTimeline(snapshot) {
+  const panel = document.getElementById("creatorTimeline");
+  if (!panel) return;
+  const select = document.getElementById("memeCreator");
+  const more = document.getElementById("moreMemes");
+  const container = document.getElementById("memeTimelineRows");
+  function render() {
+    if (!panel.open) return;
+    const entries = timelineSnapshot?.entries || [];
+    const people = new Map();
+    const name = id => timelineSnapshot?.profiles?.[id]?.username || id;
+    for (const [,user] of entries) people.set(user, (people.get(user) || 0) + 1);
+    const selected = people.has(select.value) ? select.value : "";
+    const options = '<option value="">All observed creators</option>' + [...people].sort(([a],[b]) => name(a).localeCompare(name(b))).map(([id,n]) =>
+      `<option value="${esc(id)}">${esc(name(id))} (${n})</option>`).join("");
+    if (options !== select.dataset.options) {
+      select.innerHTML = options;
+      select.dataset.options = options;
+      select.value = selected;
+    }
+    const filtered = entries.filter(([,user]) => !selected || user === selected);
+    container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image]) => {
+      const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
+        ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}` : null;
+      const username = timelineSnapshot?.profiles?.[user]?.username;
+      return `<article>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="${esc(url)}" alt="Open meme ${esc(id)}"></a>` : "<small>Image URL not yet observed</small>"}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
+    }).join("") || "No observed images in this window.";
+    more.hidden = timelineLimit >= filtered.length;
+  }
+  if (!panel.ontoggle) {
+    panel.ontoggle = render;
+    select.onchange = () => { timelineLimit = 24; render(); };
+    more.onclick = () => { timelineLimit += 24; render(); };
+  }
+  if (timelineSnapshot !== snapshot) { timelineSnapshot = snapshot; render(); }
+}
 export function renderOverview(latest, events = []) {
   const sources = latest?.sources || {};
+  updateCreatorTimeline(sources["trix.geoff"]?.topMemers);
   const memers = document.getElementById("topMemers");
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
