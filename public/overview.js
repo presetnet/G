@@ -173,9 +173,13 @@ export function generationWatch(source, matches = [], now = Date.now()) {
   const cardLink = c => link(`https://www.trix.market/shop/c/${encodeURIComponent(c.ripId)}`, [c.symbol,c.tier,c.round != null && `Round ${c.round}`].filter(Boolean).join(" · ") || "Card");
   const labeled = recent.filter(g => !g.inferred);
   const candidates = recent.filter(g => g.inferred);
+  const postIds = new Map((source.topMemers?.entries || []).filter(entry => entry[4]).map(entry => [entry[0], entry[4]]));
   function list(title, records) {
     const items = records.map(g => {
-      const image = /^https:\/\//i.test(g.imageUrl || "") ? `<a href="${esc(g.imageUrl)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="${esc(g.imageUrl)}" alt="View generation ${esc(g.id)}"></a>` : "";
+      const postId = g.postId || postIds.get(g.id);
+      const postUrl = postId && `https://www.trix.market/posts/${encodeURIComponent(postId)}`;
+      const preview = /^https:\/\//i.test(g.imageUrl || "") ? `<img loading="lazy" decoding="async" src="${esc(g.imageUrl)}" alt="Generation ${esc(g.id)}">` : "";
+      const image = postUrl ? `<a href="${esc(postUrl)}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>` : `${preview}<small>No matching post found yet</small>`;
       const cards = matches.filter(c => c.generationId === g.id && c.imageUrl === g.imageUrl);
       return `<li>${image}<div><time>${esc(stamp(g.createdAt))}</time> · ${receipt(g.txSignature)}<br><code>${esc(g.id)}</code>${cards.length ? `<br>${cards.map(cardLink).join(" · ")}` : ""}</div></li>`;
     }).join("");
@@ -191,8 +195,9 @@ export function generationWatch(source, matches = [], now = Date.now()) {
 }
 let lastWatchHtml;
 let timelineSnapshot;
+let timelineEvidence;
 let timelineLimit = 24;
-function updateCreatorTimeline(snapshot) {
+function updateCreatorTimeline(snapshot, evidence) {
   const panel = document.getElementById("creatorTimeline");
   if (!panel) return;
   const select = document.getElementById("memeCreator");
@@ -213,6 +218,7 @@ function updateCreatorTimeline(snapshot) {
       select.value = selected;
     }
     const filtered = entries.filter(([,user]) => !selected || user === selected);
+    const byId = new Map((timelineEvidence || []).map(record => [record.id, record]));
     container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId]) => {
       const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
         ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}` : null;
@@ -221,7 +227,9 @@ function updateCreatorTimeline(snapshot) {
       const post = postId
         ? `<a href="https://www.trix.market/posts/${esc(encodeURIComponent(postId))}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>`
         : `${preview}<small>No matching post found yet</small>`;
-      return `<article>${post}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
+      const record = byId.get(id);
+      const flag = record ? `<small><strong>${record.inferred ? "Possible GEOFF" : "TRIX-labeled GEOFF"}</strong>${record.inferred ? " · payment route matched; provider unknown" : ""}</small>` : "";
+      return `<article>${post}${flag}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
     }).join("") || "No observed images in this window.";
     more.hidden = timelineLimit >= filtered.length;
   }
@@ -230,11 +238,15 @@ function updateCreatorTimeline(snapshot) {
     select.onchange = () => { timelineLimit = 24; render(); };
     more.onclick = () => { timelineLimit += 24; render(); };
   }
-  if (timelineSnapshot !== snapshot) { timelineSnapshot = snapshot; render(); }
+  if (timelineSnapshot !== snapshot || timelineEvidence !== evidence) {
+    timelineSnapshot = snapshot;
+    timelineEvidence = evidence;
+    render();
+  }
 }
 export function renderOverview(latest, events = []) {
   const sources = latest?.sources || {};
-  updateCreatorTimeline(sources["trix.geoff"]?.topMemers);
+  updateCreatorTimeline(sources["trix.geoff"]?.topMemers, sources["trix.geoff"]?.records);
   const memers = document.getElementById("topMemers");
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
