@@ -219,7 +219,7 @@ function updateCreatorTimeline(snapshot) {
       const username = timelineSnapshot?.profiles?.[user]?.username;
       const preview = url ? `<img loading="lazy" decoding="async" src="${esc(url)}" alt="Meme ${esc(id)}">` : "";
       const post = postId
-        ? `<a href="https://www.trix.market/posts/${esc(encodeURIComponent(postId))}">${preview}<small>Open post to like →</small></a>`
+        ? `<a href="https://www.trix.market/posts/${esc(encodeURIComponent(postId))}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>`
         : `${preview}<small>No matching post found yet</small>`;
       return `<article>${post}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
     }).join("") || "No observed images in this window.";
