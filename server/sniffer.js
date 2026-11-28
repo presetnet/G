@@ -3572,10 +3572,12 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
   const seen = new Map();
   const windowDays = 14;
   const cutoff = now - windowDays * 86400000;
-  function observe(id, user, at, image) {
-    if (typeof id === "string" && id && typeof user === "string" && user && at > cutoff && at <= now) seen.set(id, [id,user,at,image || null]);
+  function observe(id, user, at, image, postId, tokenMint) {
+    if (typeof id !== "string" || !id || typeof user !== "string" || !user || !(at > cutoff && at <= now)) return;
+    const prior = seen.get(id);
+    seen.set(id, [id,user,at,image || null,postId || prior?.[4] || null,tokenMint || prior?.[5] || null]);
   }
-  for (const [id,user,at,image] of previous?.entries || []) observe(id,user,at,image);
+  for (const [id,user,at,image,postId,tokenMint] of previous?.entries || []) observe(id,user,at,image,postId,tokenMint);
   for (const r of records) {
     if (r?.hidden) { seen.delete(r.id); continue; }
     if (r?.modality !== "image" || typeof r.imageUrl !== "string" || !/^https:\/\//i.test(r.imageUrl)) continue;
@@ -3583,7 +3585,7 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     // Store a short filename only for an exact observed canonical URL.
     const image = r.imageUrl.startsWith(prefix) && /^original\.(png|jpg|jpeg|webp)$/i.test(r.imageUrl.slice(prefix.length))
       ? r.imageUrl.slice(prefix.length) : r.imageUrl;
-    observe(r.id, r.userId, Date.parse(r.createdAt), image);
+    observe(r.id, r.userId, Date.parse(r.createdAt), image, r.postId, r.tokenMint);
   }
   const sorted = [...seen.values()].sort((a,b) => b[2] - a[2] || a[0].localeCompare(b[0]));
   const entries = sorted.slice(0, 10000);
