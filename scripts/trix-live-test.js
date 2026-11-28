@@ -161,6 +161,7 @@ const context = vm.createContext({
       assert.ok(offset === 0 || offset === 500);
       json = { items: catalogPages ? catalogPages[offset] : offset === 0 ? launches.slice(0, 8) : launches.slice(7), total: catalogTotal };
     } else if (url.pathname === "/api/meme-image/recent") json = recent;
+    else if (url.pathname === "/api/posts") json = { posts: [] };
     else if (url.pathname.startsWith("/api/meme-image/token/")) json = tokenHistories.get(url.pathname.split("/").at(-1)) ?? [generation];
     else if (url.pathname === "/api/artworks") json = [{
       id: "art-1", name: "Current artwork", linkedCoinMint: "mint-0", printedSupply: 0,
@@ -805,7 +806,7 @@ const cachedGeoff = await api.sniffTrixGeoff({ previous: {
 assert.equal(cachedGeoff.launchCatalogCheckedAt, discoveryAt);
 assert.equal(cachedGeoff.infer.verifiedAt, discoveryAt);
 assert.equal(cachedGeoff.inferredCount, 1);
-assert.equal(requests.length - cachedStart, 1);
+assert.deepEqual(requests.slice(cachedStart).map(r => new URL(r.url).pathname).sort(), ["/api/meme-image/recent", "/api/posts"]);
 recent = [generation];
 
 // Retain generation history and its provenance without reviving retired Packs.

@@ -217,12 +217,11 @@ function updateCreatorTimeline(snapshot) {
       const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
         ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}` : null;
       const username = timelineSnapshot?.profiles?.[user]?.username;
-      // The activity viewer loads by meme ID even without a matching feed post.
-      const destination = postId ? `https://www.trix.market/posts/${encodeURIComponent(postId)}`
-        : `https://www.trix.market/activity/post/meme/${encodeURIComponent(id)}`;
       const preview = url ? `<img loading="lazy" decoding="async" src="${esc(url)}" alt="Meme ${esc(id)}">` : "";
-      const label = postId ? "Open TRIX post" : "Open TRIX meme";
-      return `<article><a href="${esc(destination)}" aria-label="${label}">${preview}<small>${label} →</small></a><div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
+      const post = postId
+        ? `<a href="https://www.trix.market/posts/${esc(encodeURIComponent(postId))}">${preview}<small>Open post to like →</small></a>`
+        : `${preview}<small>No matching post found yet</small>`;
+      return `<article>${post}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
     }).join("") || "No observed images in this window.";
     more.hidden = timelineLimit >= filtered.length;
   }

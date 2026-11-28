@@ -3568,7 +3568,7 @@ async function sniffTrixPackPurchases(levels = [], previous = null) {
   }
 }
 
-export async function trackTopMemers(records, previous, profile, now = Date.now()) {
+export async function trackTopMemers(records, previous, profile, now = Date.now(), posts = []) {
   const seen = new Map();
   const windowDays = 14;
   const cutoff = now - windowDays * 86400000;
@@ -3586,6 +3586,11 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     const image = r.imageUrl.startsWith(prefix) && /^original\.(png|jpg|jpeg|webp)$/i.test(r.imageUrl.slice(prefix.length))
       ? r.imageUrl.slice(prefix.length) : r.imageUrl;
     observe(r.id, r.userId, Date.parse(r.createdAt), image, r.postId, r.tokenMint);
+  }
+  for (const post of posts) {
+    if (post?.blocked || !post?.id || !post.txSignature?.startsWith("meme:")) continue;
+    const entry = seen.get(post.txSignature.slice(5));
+    if (entry && entry[1] === post.userId) entry[4] = post.id;
   }
   const sorted = [...seen.values()].sort((a,b) => b[2] - a[2] || a[0].localeCompare(b[0]));
   const entries = sorted.slice(0, 10000);
@@ -3620,9 +3625,10 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
   let launchCatalogCheckedAt = previous?.launchCatalogCheckedAt || null;
   let launchTotal = previous?.launchTotal ?? tokenMints.length;
   const catalogRequest = refreshCatalog ? fetchTrixLaunchCatalog() : null;
-  const recentRes = await fetchJson(`${TRIX_BASE_URL}/api/meme-image/recent?limit=48`, {
-    timeoutMs: TRIX_TIMEOUT_MS,
-  });
+  const [recentRes, postRes] = await Promise.all([
+    fetchJson(`${TRIX_BASE_URL}/api/meme-image/recent?limit=48`, { timeoutMs: TRIX_TIMEOUT_MS }),
+    fetchJson(`${TRIX_BASE_URL}/api/posts?limit=48`, { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null),
+  ]);
   if (!recentRes.ok || !Array.isArray(recentRes.json)) {
     throw new Error(`TRIX recent generations unavailable (HTTP ${recentRes.status}).`);
   }
@@ -3689,7 +3695,7 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     trackTopMemers(records, previous?.topMemers, async user => {
       const res = await fetchJson(`${TRIX_BASE_URL}/api/profile/${encodeURIComponent(user)}`, { timeoutMs: TRIX_TIMEOUT_MS });
       return res.ok ? res.json : null;
-    }),
+    }, Date.now(), postRes?.ok && Array.isArray(postRes.json?.posts) ? postRes.json.posts : []),
   ]);
   const inferredRecords = infer.records.map((record) => ({
     ...normalizeTrixGeoffRecord(record),
