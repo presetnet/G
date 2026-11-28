@@ -3570,7 +3570,8 @@ async function sniffTrixPackPurchases(levels = [], previous = null) {
 
 export async function trackTopMemers(records, previous, profile, now = Date.now()) {
   const seen = new Map();
-  const cutoff = now - 86400000;
+  const windowDays = 14;
+  const cutoff = now - windowDays * 86400000;
   function observe(id, user, at) {
     if (typeof id === "string" && id && typeof user === "string" && user && at > cutoff && at <= now) seen.set(id, [id,user,at]);
   }
@@ -3593,7 +3594,8 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     const p = await profile(r.user);
     profiles[r.user] = { checked: now, username: p?.id === r.user && typeof p.username === "string" ? p.username : null };
   }));
-  return { checkedAt: new Date(now).toISOString(), entries, profiles, rows: rows.map(r => ({ ...r, username: profiles[r.user]?.username })),
+  return { checkedAt: new Date(now).toISOString(), windowDays, oldestAt: entries.length ? new Date(entries.at(-1)[2]).toISOString() : null,
+    entries, profiles, rows: rows.map(r => ({ ...r, username: profiles[r.user]?.username })),
     people: people.size, images: entries.length, capped: entries.length === 10000 };
 }
 
@@ -3636,7 +3638,12 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
   const backfillBudget = unscanned.length ? Math.max(0, requestBudget - liveReserve) : 0;
   const backfillMints = unscanned.slice(0, backfillBudget);
   const activeCandidates = activeTokenMints.filter((mint) => !backfillMints.includes(mint));
-  const activeBudget = requestBudget - backfillMints.length;
+  // Revisit already scanned token histories too, so inactive coins can
+  // contribute older images without adding requests to the per-poll budget.
+  const historyStart = tokenMints.length ? (previous?.topMemers?.catalogCursor || 0) % tokenMints.length : 0;
+  const historyBudget = unscanned.length ? 0 : Math.min(Math.max(0, requestBudget - liveReserve), tokenMints.length);
+  const historyMints = Array.from({ length: historyBudget }, (_, i) => tokenMints[(historyStart + i) % tokenMints.length]);
+  const activeBudget = requestBudget - backfillMints.length - historyMints.length;
   const activeStart = activeCandidates.length
     ? (Math.floor(Date.now() / 60_000) * activeBudget) % activeCandidates.length
     : 0;
@@ -3644,7 +3651,7 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     { length: Math.min(activeBudget, activeCandidates.length) },
     (_, index) => activeCandidates[(activeStart + index) % activeCandidates.length],
   );
-  const selectedMints = [...backfillMints, ...activeRefreshMints];
+  const selectedMints = [...new Set([...backfillMints, ...activeRefreshMints, ...historyMints])];
   const settled = await Promise.allSettled(
     selectedMints.map((mint) => fetchJson(`${TRIX_BASE_URL}/api/meme-image/token/${mint}`, {
       timeoutMs: TRIX_TIMEOUT_MS,
@@ -3715,7 +3722,7 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     resolvedTokenMints,
     scannedTokenMints,
     recentCount: recentRecords.length,
-    topMemers,
+    topMemers: { ...topMemers, catalogCursor: tokenMints.length ? (historyStart + historyBudget) % tokenMints.length : 0 },
     activeTokenCount: activeTokenMints.length,
     activeRefreshCount: activeRefreshMints.length,
     activeRefreshMints,

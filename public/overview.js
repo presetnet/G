@@ -196,7 +196,7 @@ export function renderOverview(latest, events = []) {
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
     memers.innerHTML = !Array.isArray(m?.rows) ? "Creator observations unavailable." :
-      `<small>24h ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users · sampled across generators${m.capped ? " · newest 10,000 retained" : ""}</small><ol>${m.rows.map(r =>
+      `<small>${m.windowDays === 14 ? "Rolling 14 days" : "24h"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users · sampled across generators${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}${m.capped ? " · newest 10,000 observed images retained" : ""}</small><ol>${m.rows.map(r =>
         `<li>${r.username ? link(`https://www.trix.market/profile/${encodeURIComponent(r.username)}`, `@${r.username}`) : link(`https://www.trix.market/profile/${encodeURIComponent(r.user)}`, r.user.slice(0,8))} <b>${esc(r.count)}</b></li>`).join("")}</ol>`;
   }
   const watch = document.getElementById("geoffEvidence");
