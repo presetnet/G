@@ -318,6 +318,11 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
   const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
     .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
+  const receiptCoverage = Array.isArray(flow?.payouts120h)
+    ? `${number(payouts.length)} shop payout receipts observed in the past 120 hours.`
+    : "The 120-hour payout count is unavailable for this snapshot.";
+  el("soldCoverage").textContent = `${receiptCoverage} ${number(soldFaces.length)} individual cards have both a dated shop claim and an identified face. The gallery is not a count of all cards sold.`;
+  el("openHouseReceipts").onclick = () => { el("soldToHouse").open = true; };
   renderList("soldFaces",soldFaces,([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
