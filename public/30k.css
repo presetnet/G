@@ -6,6 +6,14 @@ header,nav,.controls { display:flex; align-items:center; gap:1rem; flex-wrap:wra
 header { justify-content:space-between; border-bottom:1px solid var(--line); }
 a { color:#ffdf80; }
 header a { text-decoration:none; }
+.catalog-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem;
+  padding:.9rem 1rem; border:1px solid #b77a991f; border-radius:12px;
+  background:linear-gradient(115deg,#271823,#18171e 50%,#172725); }
+.catalog-bar h1 { margin:0; font-size:clamp(1.5rem,4vw,2.15rem); }
+.catalog-bar p { margin:.3rem 0 0; color:#e5ccd6; font-size:.85rem; }
+.catalog-bar nav { gap:.5rem; }
+.catalog-bar a { padding:.4rem .6rem; color:#f9cce5; }
+.catalog-bar button { background:#312435; border-color:#8b687f; }
 section { padding:1.5rem 0; border-bottom:1px solid var(--line); }
 .kicker,figcaption,label,small { font: .76rem/1.5 ui-monospace,monospace; color:#bccbbd; }
 h1,h2,h3,p { margin:.35rem 0 .8rem; }

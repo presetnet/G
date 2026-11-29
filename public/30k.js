@@ -8,6 +8,18 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+function downloadCsv(filename, headers, rows) {
+  const cell = value => {
+    const text = String(value ?? "");
+    return `"${(/^\s*[=+\-@]/.test(text) ? "'" + text : text).replaceAll('"','""')}"`;
+  };
+  const url = URL.createObjectURL(new Blob([[headers,...rows].map(row => row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
 function renderList(id,rows,renderRow,empty = "") {
   const grid = el(id);
   const more = document.createElement("button");
@@ -169,8 +181,10 @@ function showSnapshot(sources, savedUnlisted) {
   const pageSize = 36;
   let page = 1;
   const requestedTier = new URLSearchParams(location.search).get("tier");
-  const tierLink = tier => `/30k.html?tier=${encodeURIComponent(tier)}#cardData`;
+  const tierLink = tier => `/30k.html?market=unlisted&tier=${encodeURIComponent(tier)}#cardData`;
   if ([...el("cardTier").options].some(o => o.value === requestedTier)) el("cardTier").value = requestedTier;
+  const queryMarket = new URLSearchParams(location.search);
+  if (queryMarket.get("market") === "unlisted" || queryMarket.has("coin") || requestedTier) el("cardMarket").value = "Absent";
   let view = "all";
   for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
   el("binderCoins").append(new Option("Unknown coin","Unknown coin"));
@@ -337,6 +351,19 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [key,count] of receiptUses) if (count !== 1) cardByReceipt.delete(key);
   const receiptKey = row => `${row.signature}:${row.index}`;
   const matchedCount = payouts.filter(row => cardByReceipt.has(receiptKey(row))).length;
+  el("catalogCoverage").textContent = `${number(cardEntries.length)} observed cards · ${number(payouts.length)} retained shop payouts (120h) · ${number(matchedCount)} with card matches`;
+  el("exportCards").disabled = !cardEntries.length;
+  el("exportCards").onclick = () => downloadCsv("trix-card-catalog.csv",
+    ["card_mint","coin","coin_mint","pack_tier","rarity","points","market_status","seller_ask_sol","last_reported_holder","shop_claim_utc","trix_card","original_face","generation_art","market_checked_utc"],
+    cardEntries.map(([mint,tier]) => {
+      const id = ripIds.get(mint);
+      const status = marketState(mint);
+      return [mint,coins.get(mint)?.symbol,coins.get(mint)?.tokenMint,tier,rarityOf(mint),facts.get(mint)?.points,status,
+        currentMints?.has(mint) ? asks.get(mint) : null,holderOf(mint),claimed.get(mint)?.claimedAt,
+        id && `https://www.trix.market/shop/c/${encodeURIComponent(id)}`,
+        id && `https://www.trix.market/api/mkt/cards/${encodeURIComponent(id)}.webp`,art.get(mint),
+        currentMints ? listings.checkedAt : savedUnlisted?.checkedAt || marketCheckedAt];
+    }));
   renderList("soldFaces",soldFaces,([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
@@ -366,6 +393,17 @@ function showSnapshot(sources, savedUnlisted) {
   const sellers = [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)));
   let matchedSellers;
   const sessionReceipts = new Map(payouts.map(row => [receiptKey(row),row]));
+  el("catalogSales").onclick = () => { el("soldToHouse").open = true; };
+  function updateSalesExport() { el("exportSales").disabled = !sessionReceipts.size; }
+  updateSalesExport();
+  el("exportSales").onclick = () => downloadCsv("trix-shop-payouts-120h.csv",
+    ["payout_utc","seller_wallet","seller_profile","lamports","sol","transaction","instruction_index","match_status","card_mint","rip_id","coin","original_face"],
+    [...sessionReceipts.values()].sort((a,b) => Date.parse(b.at)-Date.parse(a.at)).map(row => {
+      const card = cardByReceipt.get(receiptKey(row));
+      return [row.at,row.seller,sellerName(row.seller),row.lamports,(row.lamports/1e9).toFixed(9),row.signature,row.index,
+        card ? "Wallet + time" : "Unresolved",card?.mint,card?.ripId,coins.get(card?.mint)?.symbol,
+        card && `https://www.trix.market/api/mkt/cards/${encodeURIComponent(card.ripId)}.webp`];
+    }));
   function updateSellers() {
     const q = el("houseSearch").value.trim().replace(/^@/,"").toLowerCase();
     matchedSellers = new Set(sellers.filter(w => `${sellerName(w)} ${w}`.toLowerCase().includes(q)));
@@ -417,6 +455,7 @@ function showSnapshot(sources, savedUnlisted) {
         lookupNames.set(data.wallet,data.username);
         if (!sellers.includes(data.wallet)) sellers.push(data.wallet);
         for (const row of data.payoutScan?.rows || []) sessionReceipts.set(receiptKey(row),row);
+        updateSalesExport();
         updateSellers();
         el("houseSeller").value = data.wallet;
         showHouseRows();

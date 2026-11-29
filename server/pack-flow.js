@@ -146,7 +146,7 @@ export async function scanLiveSellbacks(rpc, previous, now = Date.now()) {
 
 // Count disjoint pages of finalized program history. The live 24h feed can
 // overlap these pages; it must never be added to the historical count.
-async function scanBuybackPage(rpc, previous, now) {
+async function scanBuybackPage(rpc, previous, now, onPayouts) {
   const scan = previous || { count: 0, through: 0 };
   try {
     const end = scan.end || await rpc("getSlot", [{ commitment: "finalized" }]);
@@ -161,7 +161,9 @@ async function scanBuybackPage(rpc, previous, now) {
     }], {timeoutMs:8000});
     if (!Array.isArray(result?.data) || result.data.some(tx => !tx.meta || !tx.transaction?.message || !(tx.slot >= start && tx.slot <= end)) ||
         (scan.cursor && result.paginationToken === scan.cursor)) throw Error("Incomplete historical page");
-    const receipts = new Set(result.data.flatMap(parseShopPayouts).map(p => `${p.signature}:${p.index}`));
+    const payouts = result.data.flatMap(parseShopPayouts);
+    const receipts = new Set(payouts.map(p => `${p.signature}:${p.index}`));
+    onPayouts(payouts);
     const cursor = result.paginationToken || null;
     return { ok:true, count:scan.count+receipts.size, through:cursor ? scan.through : end,
       end:cursor ? end : null, cursor, lastSlot:result.data.at(-1)?.slot ?? scan.lastSlot,
@@ -171,23 +173,24 @@ async function scanBuybackPage(rpc, previous, now) {
   }
 }
 
-export async function scanBuybackHistory(rpc, previous = null, now = Date.now()) {
+export async function scanBuybackHistory(rpc, previous = null, now = Date.now(), onPayouts = () => {}) {
   let scan = previous;
   const deadline = Date.now() + 6000;
   for (let page = 0; page < 4; page++) {
-    scan = await scanBuybackPage(rpc, scan, now);
+    scan = await scanBuybackPage(rpc, scan, now,onPayouts);
     if (!scan.ok || !scan.cursor || Date.now() >= deadline) break;
   }
   return scan;
 }
 
 export async function collectPackFlow(rpc, previous = null, now = Date.now(), verifiedReceipts = []) {
+  const historicalPayouts = [];
   const [flow, live, buybackHistory] = await Promise.all([
     collectSampledPackFlow(rpc, previous, now), scanLiveSellbacks(rpc, previous?.sellbackScan, now),
-    scanBuybackHistory(rpc, previous?.buybackHistory, now),
+    scanBuybackHistory(rpc, previous?.buybackHistory, now, rows => historicalPayouts.push(...rows)),
   ]);
   const receipts = new Map();
-  for (const p of [...archivedPayouts, ...(previous?.payouts120h || []), ...(previous?.payouts || []), ...(flow.payouts || []), ...live.payouts, ...verifiedReceipts]) {
+  for (const p of [...archivedPayouts, ...(previous?.payouts120h || []), ...(previous?.payouts || []), ...(flow.payouts || []), ...historicalPayouts, ...live.payouts, ...verifiedReceipts]) {
     if (Date.parse(p.at) >= now - 5*DAY && Date.parse(p.at) <= now) receipts.set(`${p.signature}:${p.index}`, p);
   }
   const payouts120h = [...receipts.values()].sort((a,b) => Date.parse(b.at) - Date.parse(a.at));

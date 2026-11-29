@@ -10,6 +10,7 @@
 <body>
   <header><a href="/">← Geoff Thermometer</a><nav aria-label="Page sections"><a href="#cardData">Card binder</a><a href="#cardGuide">Card guide</a><a href="#images">Images</a><a href="#market">Market</a><a href="#sources">Sources</a></nav></header>
   <main>
+    <section class="catalog-bar"><div><h1>TRIX Card Catalog</h1><p id="catalogCoverage" role="status">Loading the catalog…</p></div><nav aria-label="Catalog and sales"><a href="#cardData">Browse cards</a><a href="#soldToHouse" id="catalogSales">Browse sales</a><button type="button" id="exportCards" disabled>Cards CSV</button><button type="button" id="exportSales" disabled>Sales CSV</button></nav></section>
     <section id="images"><p class="kicker">01 / GENERATIONS</p><h1>Trace a collection</h1>
       <div class="controls"><label>Find a creator <input id="creatorQuery" type="search" placeholder="Name or @handle"></label><label>Creator <select id="creator"><option>All observed creators</option></select></label><label>Connection <select id="route"><option value="all">All images</option><option value="post">Matched post</option><option value="token">Coin-linked</option><option value="possible">Possible GEOFF</option><option value="labeled">TRIX-labeled GEOFF</option><option value="card">Exact card match</option></select></label></div>
       <div id="metrics" class="metrics"></div><figure><figcaption>Images by creation time · rolling 24-hour bins, oldest first</figcaption><div id="bars"></div></figure>
@@ -21,7 +22,7 @@
     <section id="unlisted"><p class="kicker">03 / COLLECTION INVENTORY</p><h2>Cards outside the market</h2><p id="inventoryNote"></p><div id="inventoryTiers" class="metrics"></div><details><summary>Browse absent mints</summary><label>Find a mint <input id="mintSearch" type="search" placeholder="Full or partial mint address"></label><p id="mintCount"></p><div id="absentMints" class="tiles"></div><button type="button" id="moreMints" hidden>More mints</button></details></section>
     <section id="cardData"><p class="kicker">COLLECTION / ONE CARD PER MINT</p><h2 id="binderTitle">Unlisted cards</h2><p id="cardNote"></p><div class="controls">
       <label>Mint address <input type="search" id="cardSearch" placeholder="Full or partial address"></label>
-      <label>Market <select id="cardMarket"><option value="Absent" selected>Unlisted in snapshot</option><option value="">All observed cards</option><option>Listed</option><option>Unknown</option></select></label>
+      <label>Market <select id="cardMarket"><option value="">All observed cards</option><option value="Absent">Unlisted in snapshot</option><option>Listed</option><option>Unknown</option></select></label>
       <label>Pack tier <select id="cardTier"><option value="">All tiers</option><option>base</option><option>hype</option><option>viral</option><option>grail</option><option>unknown</option></select></label>
       <label>Card rarity <select id="cardRarity"><option value="">All rarities</option></select></label>
       <label>Search by coin <input type="search" id="cardCoin" list="binderCoins" placeholder="$COPE, UMPA, HOE or token mint"><datalist id="binderCoins"></datalist></label>
