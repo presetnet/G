@@ -9,7 +9,7 @@ const tile = (label, value, note = "") => `<article><small>${esc(label)}</small>
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
 
-function showSnapshot(sources) {
+function showSnapshot(sources, savedUnlisted) {
   const geoff = sources["trix.geoff"];
   const sample = geoff?.topMemers;
   const entries = sample?.entries || [];
@@ -107,6 +107,8 @@ function showSnapshot(sources) {
     if (symbol || !coinNames.has(tokenMint)) coinNames.set(tokenMint,symbol ? `$${symbol.replace(/^\$/,"")}` : "Unnamed coin");
   }
   const tiersByMint = new Map(verifiedCards.map(c => [c.mint,c.tier]));
+  const savedMints = new Map(savedUnlisted?.entries || []);
+  for (const [mint,tier] of savedMints) tiersByMint.set(mint,tier);
   for (const [mint,tier] of inventory?.entries || []) {
     if (tier !== "unknown" || !tiersByMint.has(mint)) tiersByMint.set(mint,tier);
   }
@@ -116,6 +118,7 @@ function showSnapshot(sources) {
   const marketState = mint => {
     if (currentMints) return currentMints.has(mint) ? "Listed" : "Absent";
     if (listings?.ok && !listings.stale && visibleListings.has(mint)) return "Listed";
+    if (savedUnlisted) return savedMints.has(mint) ? "Absent" : "Unknown";
     if (verified.has(mint)) return verified.get(mint).listed ? "Listed" : "Absent";
     return "Unknown";
   };
@@ -134,7 +137,7 @@ function showSnapshot(sources) {
   const requestedTier = new URLSearchParams(location.search).get("tier");
   const tierLink = tier => `/30k.html?tier=${encodeURIComponent(tier)}#cardData`;
   if ([...el("cardTier").options].some(o => o.value === requestedTier)) el("cardTier").value = requestedTier;
-  let view = el("cardTier").value ? "all" : "gallery";
+  let view = "all";
   for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
   el("binderCoins").append(new Option("Unknown coin","Unknown coin"));
   el("cardCoin").value = new URLSearchParams(location.search).get("coin") || "";
@@ -161,7 +164,7 @@ function showSnapshot(sources) {
     el("withoutArt").setAttribute("aria-pressed",String(view === "unresolved"));
     el("cardNote").textContent = `${number(matches.length)} matching observed mints${market === "Absent" ? " absent from the TRIX market feed" : ""} · ${listings?.checkedAt || "snapshot unavailable"}. ${market === "Absent" ? "Unlisted does not mean sold back." : ""}`;
     if (market === "Absent" && !currentMints) {
-      el("cardNote").textContent = `${number(matches.length)} matched in the saved listing check at ${marketCheckedAt}. A newer complete listing scan is unavailable.`;
+      el("cardNote").textContent = `${number(matches.length)} matched in the saved listing check at ${savedUnlisted?.checkedAt || marketCheckedAt}. A newer complete listing scan is unavailable.`;
     } else if (coin) {
       const unknown = cardEntries.filter(([mint]) => marketState(mint) === "Absent" && !coins.has(mint)).length;
       if (unknown) el("cardNote").textContent += ` Coin coverage is incomplete: ${number(unknown)} unlisted mints have no identified coin.`;
@@ -200,6 +203,16 @@ function showSnapshot(sources) {
     else if (img.matches?.(".art-only img")) img.parentElement.remove();
   },true);
   function resetPage() { page = 1; showCards(); }
+  el("resetBinder").onclick = () => {
+    for (const id of ["cardSearch","cardCoin","cardRarity","cardTier","holder"]) el(id).value = "";
+    el("cardMarket").value = "Absent";
+    view = "all";
+    const url = new URL(location.href);
+    url.searchParams.delete("coin");
+    url.searchParams.delete("tier");
+    history.replaceState(null,"",url);
+    resetPage();
+  };
   el("allCards").onclick = () => { view = "all"; resetPage(); };
   el("withArt").onclick = () => { view = "gallery"; resetPage(); };
   el("withoutArt").onclick = () => { view = "unresolved"; resetPage(); };
@@ -270,14 +283,22 @@ function showSnapshot(sources) {
   el("stamp").textContent = `Creator feed: ${note(geoff)} · ${Object.keys(sources).length} source readings`;
 }
 
+let sources = {};
 try {
   const response = await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(20000)});
   if (!response.ok) throw new Error("Snapshot unavailable");
   const data = await response.json();
   if (!data.latest?.sources) throw new Error("No source readings");
-  showSnapshot(data.latest.sources);
-} catch {
-  showSnapshot({});
-  el("stamp").textContent = `Live snapshot unavailable. Showing verified card details with the listing check from ${marketCheckedAt}.`;
+  sources = data.latest.sources;
+} catch { /* Use the dated market comparison below. */ }
+const listingSource = sources["trix.cardlistings"];
+let savedUnlisted;
+if (!listingSource?.ok || listingSource.stale || !listingSource.marketComplete || !Array.isArray(listingSource.inventory?.listedMints)) {
+  try {
+    const response = await fetch("/30k-unlisted-snapshot.json",{signal:AbortSignal.timeout(10000)});
+    if (response.ok) savedUnlisted = await response.json();
+  } catch { /* Individually verified card details remain available. */ }
 }
+showSnapshot(sources,savedUnlisted);
+if (!Object.keys(sources).length) el("stamp").textContent = `Live snapshot unavailable. Listing check: ${savedUnlisted?.checkedAt || marketCheckedAt}.`;
 if (location.hash === "#cardData") el("cardData").scrollIntoView();

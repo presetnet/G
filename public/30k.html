@@ -25,7 +25,7 @@
       <label>Card rarity <select id="cardRarity"><option value="">All rarities</option></select></label>
       <label>Search by coin <input type="search" id="cardCoin" list="binderCoins" placeholder="$COPE, UMPA, HOE or token mint"><datalist id="binderCoins"></datalist></label>
       <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label></div>
-      <div class="binder-tabs" aria-label="Card record view"><button type="button" id="allCards" aria-pressed="false">All matching cards</button><button type="button" id="withArt" aria-pressed="true">Card gallery</button><button type="button" id="withoutArt" aria-pressed="false">Mint records without artwork</button></div>
+      <div class="binder-tabs" aria-label="Card record view"><button type="button" id="resetBinder">Show all unlisted · clear filters</button><button type="button" id="allCards" aria-pressed="true">All matching cards</button><button type="button" id="withArt" aria-pressed="false">Card gallery</button><button type="button" id="withoutArt" aria-pressed="false">Mint records without artwork</button></div>
       <nav class="binder-nav" aria-label="Binder pages"><button id="prevCards" type="button">← Previous</button><label>Page <select id="cardPage"></select></label><button id="nextCards" type="button">Next →</button><span id="cardRange" aria-live="polite"></span></nav>
       <div id="cardRows" class="tiles"></div></section>
     <section id="cardArt"><p class="kicker">COLLECTION / ARTWORK</p><h2>Copies by artwork</h2><p id="artCoverage"></p><div id="artGroups" class="tiles"></div><button id="moreArt" type="button" hidden>More artwork</button></section>
