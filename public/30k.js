@@ -166,7 +166,7 @@ function showSnapshot(sources, savedUnlisted) {
   for (const rarity of new Set(["mythic","legendary","epic","rare","uncommon","common","trix",...rarities.values(),"unknown"])) {
     el("cardRarity").add(new Option(rarity,rarity));
   }
-  const pageSize = memeGridBatch;
+  const pageSize = 36;
   let page = 1;
   const requestedTier = new URLSearchParams(location.search).get("tier");
   const tierLink = tier => `/30k.html?tier=${encodeURIComponent(tier)}#cardData`;
@@ -224,13 +224,14 @@ function showSnapshot(sources, savedUnlisted) {
         currentMints && !currentMints.has(mint) ? "Not listed" : "Unavailable";
       return `<article class="binder-card">
         <div class="binder-face"><div class="art-only"><img loading="lazy" src="https://trix.market/public/preorder-mystery.webp" alt="Shared TRIX placeholder"><small>Card face not identified</small></div>${/^https:\/\//i.test(image || "") ? `<div class="art-only"><img loading="lazy" src="${esc(image)}" alt="Artwork for ${esc(mint)}"><small>Artwork only</small></div>` : ""}${face}</div>
-        <div class="binder-top"><b>${esc(coinNames.get(coins.get(mint)?.tokenMint) || "Unknown coin")}</b><span>${esc(rarityOf(mint))}</span></div><small>Pack: ${esc(tier)}</small>
-        <strong>${esc(mint.slice(0,6))}…${esc(mint.slice(-6))}</strong><small>Market: ${marketState(mint)}</small><small>Card points: ${number(f?.points)}</small>
+        <div class="binder-top"><b>${esc(coinNames.get(coins.get(mint)?.tokenMint) || "Unknown coin")}</b><span>${esc(rarityOf(mint))}</span></div>
+        <small>${esc(tier)} pack · ${number(f?.points)} pts</small>
+        <details><summary>Card details</summary><small>Market: ${marketState(mint)}</small>
         <small>Last reported holder: ${holderOf(mint)}</small>${f?.redeemedAt ? `<small>Redeemed: ${esc(f.redeemedAt)}</small>` : ""}
         ${marketState(mint) === "Listed" ? `<small>Seller asking price: ${ask}</small>` : ""}
         ${last && marketState(mint) === "Absent" ? `<small>Last seen listed: ${esc(new Date(last.lastSeen).toISOString())}${Number.isFinite(last.lastAsk) ? ` · then asking ${last.lastAsk > 0 && last.lastAsk < .001 ? "&lt;0.001" : last.lastAsk.toFixed(3)} SOL` : ""}</small>` : ""}
         ${rip ? `<small>${link(cardUrl,"Open card on TRIX")}${f ? ` · detail ${esc(new Date(f.checked).toISOString())}` : ""}</small>` : ""}
-        <small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</small></article>`;
+        <small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</small></details></article>`;
     }).join("") || `<p>${view === "gallery" ? "No linked faces or artwork for these filters. Check All matching cards." : "No matching mint records."}</p>`;
   }
   el("cardRows").addEventListener("error", event => {

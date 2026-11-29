@@ -51,5 +51,7 @@ th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); }
 .binder-tabs button[aria-pressed=true] { border-color:var(--gold); color:var(--gold); }
 .mint-slip { font: .8rem/1.5 ui-monospace,monospace; }
 @media(min-width:64rem) {
-  .tiles, #cardRows, #readings { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .tiles, #readings { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  #cardRows { grid-template-columns:repeat(6,minmax(0,1fr)); }
 }
+.binder-card summary { margin-top:.3rem; font-size:.8rem; }
