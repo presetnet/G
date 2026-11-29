@@ -1,5 +1,6 @@
 import { evidenceState } from "./evidence.js";
 import { renderPackCounters, renderRankedPulls } from "./overview.js";
+import { verifiedCards, marketCheckedAt } from "./30k-verified-cards.js";
 
 const el = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
@@ -80,6 +81,10 @@ function showSnapshot(sources) {
   const artwork = new Map();
   const currentMints = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints) ? new Set(inventory.listedMints) : null;
   const facts = new Map(inventory?.facts || []);
+  const verified = new Map(verifiedCards.map(c => [c.mint,c]));
+  for (const c of verifiedCards) {
+    if (!(facts.get(c.mint)?.checked >= c.checked)) facts.set(c.mint,c);
+  }
   const ripIds = new Map([...(inventory?.pending || []),...(inventory?.ripIds || [])]);
   for (const c of [...(listings?.geoffCards || []),...(listings?.listings || [])]) {
     if (c.mint && c.ripId) ripIds.set(c.mint,c.ripId);
@@ -87,6 +92,7 @@ function showSnapshot(sources) {
   for (const [mint,f] of facts) if (f.ripId) ripIds.set(mint,f.ripId);
   const asks = new Map(inventory?.asks || []);
   const coins = new Map(inventory?.coins || []);
+  for (const c of verifiedCards) if (!coins.has(c.mint)) coins.set(c.mint,c);
   for (const c of listings?.geoffCards || []) {
     const g = evidence.get(c.generationId);
     if (!coins.has(c.mint) && g?.tokenMint && g.imageUrl === c.imageUrl) {
@@ -100,13 +106,17 @@ function showSnapshot(sources) {
   for (const {tokenMint,symbol} of coins.values()) {
     if (symbol || !coinNames.has(tokenMint)) coinNames.set(tokenMint,symbol ? `$${symbol.replace(/^\$/,"")}` : "Unnamed coin");
   }
-  const cardEntries = [...(inventory?.entries || [])].sort(([a],[b]) =>
+  const tiersByMint = new Map(verifiedCards.map(c => [c.mint,c.tier]));
+  for (const [mint,tier] of inventory?.entries || []) {
+    if (tier !== "unknown" || !tiersByMint.has(mint)) tiersByMint.set(mint,tier);
+  }
+  const cardEntries = [...tiersByMint].sort(([a],[b]) =>
     Number(ripIds.has(b))-Number(ripIds.has(a)) || Number(art.has(b))-Number(art.has(a)) || Number(facts.has(b))-Number(facts.has(a)) || a.localeCompare(b));
   const visibleListings = new Set((listings?.listings || []).map(c => c.mint));
   const marketState = mint => {
-    if (!listings?.ok || listings.stale) return "Unknown";
     if (currentMints) return currentMints.has(mint) ? "Listed" : "Absent";
-    if (visibleListings.has(mint)) return "Listed";
+    if (listings?.ok && !listings.stale && visibleListings.has(mint)) return "Listed";
+    if (verified.has(mint)) return verified.get(mint).listed ? "Listed" : "Absent";
     return "Unknown";
   };
   const rarities = new Map(inventory?.rarities || []);
@@ -151,7 +161,7 @@ function showSnapshot(sources) {
     el("withoutArt").setAttribute("aria-pressed",String(view === "unresolved"));
     el("cardNote").textContent = `${number(matches.length)} matching observed mints${market === "Absent" ? " absent from the TRIX market feed" : ""} · ${listings?.checkedAt || "snapshot unavailable"}. ${market === "Absent" ? "Unlisted does not mean sold back." : ""}`;
     if (market === "Absent" && !currentMints) {
-      el("cardNote").textContent = "The complete listing scan is unavailable. Unlisted status cannot be checked for this snapshot.";
+      el("cardNote").textContent = `${number(matches.length)} matched in the saved listing check at ${marketCheckedAt}. A newer complete listing scan is unavailable.`;
     } else if (coin) {
       const unknown = cardEntries.filter(([mint]) => marketState(mint) === "Absent" && !coins.has(mint)).length;
       if (unknown) el("cardNote").textContent += ` Coin coverage is incomplete: ${number(unknown)} unlisted mints have no identified coin.`;
@@ -267,5 +277,7 @@ try {
   if (!data.latest?.sources) throw new Error("No source readings");
   showSnapshot(data.latest.sources);
 } catch {
-  el("stamp").textContent = "Snapshot unavailable. Reload to retry.";
+  showSnapshot({});
+  el("stamp").textContent = `Live snapshot unavailable. Showing verified card details with the listing check from ${marketCheckedAt}.`;
 }
+if (location.hash === "#cardData") el("cardData").scrollIntoView();

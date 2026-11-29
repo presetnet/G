@@ -1,0 +1,121 @@
+// Public TRIX rip details matched to individual mints; market status is dated separately.
+export const marketCheckedAt = "2026-11-29T05:28:09.924Z";
+export const verifiedCards = [
+  {
+    "mint": "2oGNzyMJrMjgSFnYVcXd6hxVxSPaa8s7kmu2vnJY9go1",
+    "ripId": "cb00a672-0556-45b7-b16d-a97540df74ab",
+    "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+    "symbol": "COPE",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115295,
+    "listed": false
+  },
+  {
+    "mint": "GsuTAEjjXrGZpf1uxA8rEuG5bYH7RHsp8hRozbnLRHKc",
+    "ripId": "50c19e85-c0fe-4b08-9543-1fa7c0266dfb",
+    "tokenMint": "FTaTkkxXyJ9Ffr9PRYC1wYCFmYv8TG6gEqvxkV7KTRiX",
+    "symbol": "PEPE",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115440,
+    "listed": false
+  },
+  {
+    "mint": "4qKV7LqJhjsRZfPR6ZggLCmLpkH8js936JuxJjGj4p6u",
+    "ripId": "b2716244-aa66-4853-9974-ed5953d88edc",
+    "tokenMint": "FYhtoxpaaRXVubqjuijhbNmTc9bUuXr7LVYeaTZQTRiX",
+    "symbol": "HOE",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115424,
+    "listed": false
+  },
+  {
+    "mint": "FWpMr1JLQuwKRTrab72dLD66XjYUy2kxaBcLACkbrd7G",
+    "ripId": "4e4ecc8e-f599-45bd-b193-6301e8f3e507",
+    "tokenMint": "CyRF4NpJ7dsVkxTZq8AvTtGmxJFCaJCz7b1x3WD8TRiX",
+    "symbol": "JIMMY",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115339,
+    "listed": false
+  },
+  {
+    "mint": "Giz7RVA1dLXBXH3CK2gbq77avcUrqDNp6uBVWrEGttmH",
+    "ripId": "4c488dbe-e508-4261-9f68-c05c7ac6c8a7",
+    "tokenMint": "F4hezVUZDcyXdPuEd1XBr6dhaTFMFtPeHVfuS8YETRiX",
+    "symbol": "VPN",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115431,
+    "listed": false
+  },
+  {
+    "mint": "CZrkQtvUWKhswXY5W7sEhfvCU7BQXZgSWhPj3Z57gu79",
+    "ripId": "2aea99f1-ca34-44f9-b2a6-5f9456f59b9b",
+    "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+    "symbol": "COPE",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115400,
+    "listed": false
+  },
+  {
+    "mint": "GVWUJe1CRoUsoaf3Yu79a1JvZCi3XxV1VKqv7mSoPjHo",
+    "ripId": "12126a2b-a8ec-42d7-a34c-5d8b59906ab5",
+    "tokenMint": "CPsYunWqMh2b3sCYFeoYPp1KMiB1oBMLN2ZryWoKTRiX",
+    "symbol": "IDM",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115435,
+    "listed": false
+  },
+  {
+    "mint": "4pVJJGeatkwYgM5LgjvckSajxChV3op8oQ4vnYbJy3fq",
+    "ripId": "24ce9782-e91d-43bb-b086-05748da83435",
+    "tokenMint": "74nSAMYRsm3MZLqVXcoZoUFsjiqKZhAJCqttHVycTRiX",
+    "symbol": "VOID",
+    "tier": "base",
+    "rarity": "trix",
+    "points": 0,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115324,
+    "listed": false
+  },
+  {
+    "mint": "DSQyGPyYQm2E6haykqvPFhhUUJ3WycqgW8fsGtvFV2iv",
+    "ripId": "3bd969ca-85ad-4e78-bbf7-70c4ec6ffeb1",
+    "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX",
+    "symbol": "UMPALUMPA",
+    "tier": "base",
+    "rarity": "rare",
+    "points": 237,
+    "ownerIsShop": false,
+    "redeemedAt": null,
+    "checked": 1795930115411,
+    "listed": false
+  }
+];
