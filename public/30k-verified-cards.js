@@ -24269,5 +24269,19 @@ export const verifiedCards = [
     "redeemedAt": "2026-11-29T02:02:07.558Z",
     "checked": 1795935214078,
     "listed": false
+  },
+  {
+    "mint": "J93KjBe56vLLrZppdcqzqU4fVLNxt1cWAStMpcUovzGE",
+    "ripId": "5f619da4-c5c0-4a46-b283-1666de4b2ef8",
+    "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX",
+    "symbol": "UMPALUMPA",
+    "tier": "base",
+    "rarity": "common",
+    "points": 338,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T22:35:45.798Z",
+    "redeemedAt": "2026-11-26T22:35:45.798Z",
+    "checked": 1795935374329,
+    "listed": false
   }
 ];

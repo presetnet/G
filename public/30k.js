@@ -186,6 +186,8 @@ function showSnapshot(sources, savedUnlisted) {
   const tierLink = tier => `/30k.html?market=unlisted&tier=${encodeURIComponent(tier)}#cardData`;
   if ([...el("cardTier").options].some(o => o.value === requestedTier)) el("cardTier").value = requestedTier;
   const queryMarket = new URLSearchParams(location.search);
+  if (queryMarket.get("holder") === "shop") el("holder").value = "Shop";
+  el("cardSearch").value = queryMarket.get("mint") || "";
   if (queryMarket.get("market") === "unlisted" || queryMarket.has("coin") || requestedTier) el("cardMarket").value = "Absent";
   let view = "all";
   for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
@@ -198,14 +200,15 @@ function showSnapshot(sources, savedUnlisted) {
     const coin = el("cardCoin").value.trim().replace(/^\$/,"");
     const matchingCoins = new Set([...coinNames].filter(([token,name]) =>
       token === coin || name.toLowerCase().includes(coin.toLowerCase())).map(([token]) => token));
-    const scoped = cardEntries.filter(([mint,tier]) => mint.includes(search) && (!market || marketState(mint) === market) &&
+    const scoped = cardEntries.filter(([mint,tier]) => (mint.includes(search) || ripIds.get(mint)?.includes(search)) && (!market || marketState(mint) === market) &&
       (!coin || matchingCoins.has(coins.get(mint)?.tokenMint) || (!coins.has(mint) && "unknown coin".startsWith(coin.toLowerCase()))) &&
       (!tierFilter || tier === tierFilter) && (!rarity || rarityOf(mint) === rarity));
     const matches = scoped.filter(([mint]) => !holder || holderOf(mint) === holder);
     const illustrated = [], unresolved = [];
     for (const row of matches) (ripIds.has(row[0]) || /^https:\/\//i.test(art.get(row[0]) || "") ? illustrated : unresolved).push(row);
     const filtered = view === "all" ? matches : view === "gallery" ? illustrated : unresolved;
-    el("binderTitle").textContent = ({Absent:"Unlisted cards",Listed:"Listed cards",Unknown:"Listing status unknown"})[market] || "All observed cards";
+    el("binderTitle").textContent = holder === "Shop" ? "Cards held by TheShop"
+      : ({Absent:"Unlisted cards",Listed:"Listed cards",Unknown:"Listing status unknown"})[market] || "All observed cards";
     el("withArt").textContent = `Only identified artwork (${number(illustrated.length)})`;
     el("withoutArt").textContent = `Mint records without artwork (${number(unresolved.length)})`;
     el("allCards").textContent = `All matching cards (${number(matches.length)})`;
@@ -263,6 +266,8 @@ function showSnapshot(sources, savedUnlisted) {
     const url = new URL(location.href);
     url.searchParams.delete("coin");
     url.searchParams.delete("tier");
+    url.searchParams.delete("holder");
+    url.searchParams.delete("mint");
     history.replaceState(null,"",url);
     resetPage();
   };

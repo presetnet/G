@@ -7,6 +7,37 @@ const collection = "AtepVKUtuS7ecWr4GLqGJEzJmBZMFXihqjpoSSfABxTJ";
 const mintPattern = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const tiers = ["base", "hype", "viral", "grail"];
 const generationArt = /^https:\/\/[^/]+\/trix\/generated\/[^/]+\/original\.(?:png|webp|jpe?g)$/i;
+const mintProgram = "4DxSKmtCWaw9LxZL5t9cBHdkNTekNXgnx6qapD6bfcTv";
+const fiveDays = 5 * 86400;
+const collectionVerification = new RegExp(`^Program log: NFT ([1-9A-HJ-NP-Za-km-z]{32,44}) verified as a member of collection ${collection}$`);
+
+async function readMintProgram(rpc,previous,now) {
+  // Leave finalization time before closing a block-time range.
+  const end = previous?.end ?? Math.floor(now/1000)-45;
+  const start = previous?.start ?? previous?.through ?? end-fiveDays;
+  if (start >= end) return {mints:[],state:previous};
+  const cursor = previous?.cursor;
+  try {
+    const result = await rpc("getTransactionsForAddress",[mintProgram,{
+      transactionDetails:"full",commitment:"finalized",sortOrder:"asc",encoding:"jsonParsed",maxSupportedTransactionVersion:1,
+      limit:100,filters:{status:"succeeded",blockTime:{gte:start,lte:end}},
+      ...(cursor ? {paginationToken:cursor} : {}),
+    }],{timeoutMs:6000});
+    if (!Array.isArray(result?.data) || (cursor && result.paginationToken === cursor)) throw Error("Incomplete mint program page");
+    const mints = new Set();
+    for (const tx of result.data) {
+      if (!tx.meta || tx.meta.err || !tx.transaction?.message?.instructions?.some(ix => ix.programId === mintProgram)) continue;
+      for (const line of tx.meta.logMessages || []) {
+        const mint = collectionVerification.exec(line)?.[1];
+        if (mint && tx.meta.postTokenBalances?.some(balance => balance.mint === mint && balance.uiTokenAmount?.amount === "1")) mints.add(mint);
+      }
+    }
+    const next = result.paginationToken;
+    return {mints,state:next ? {start,end,cursor:next} : {through:end}};
+  } catch {
+    return {mints:[],state:previous};
+  }
+}
 
 // Corroboration, not a mint identifier encoded in the payout instruction.
 export async function matchClaimPayout(mint,claimedAt,rpc) {
@@ -123,6 +154,8 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
   // TRIX accepts the Solana mint in its public rip-detail route. Work through
   // the retained mint list across ticks, including cards never seen listed.
   let mintCursor = previous?.mintCursor || 0;
+  const mintScan = await readMintProgram(rpc,previous?.mintScan,now);
+  for (const mint of mintScan.mints) if (!known.has(mint)) known.set(mint,"unknown");
   let page = previous?.page || 1;
   let scannedAt = previous?.scannedAt || null;
   let indexAvailable = previous?.indexAvailable ?? false;
@@ -198,5 +231,5 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     counts[tier].known++;
     if (listed.has(mint)) counts[tier].listed++;
   }
-  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], claimChecks:[...claimChecks], listedMints: [...listed], pending: [...pending], mintCursor, page, scannedAt, indexAvailable, counts, collection };
+  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], claimChecks:[...claimChecks], listedMints: [...listed], pending: [...pending], mintCursor, mintScan:mintScan.state, page, scannedAt, indexAvailable, counts, collection };
 }

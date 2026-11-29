@@ -3,6 +3,23 @@ import assert from "node:assert/strict";
 import { readCardMarket, readCardInventory, matchClaimPayout } from "../server/trix-card-inventory.js";
 import { PACK_PROGRAM, SHOP_VAULT } from "../server/pack-flow.js";
 
+test("mint-program history discovers a shop card omitted by the collection index", async () => {
+  const mint = "A".repeat(32);
+  const id = "5f619da4-c5c0-4a46-b283-1666de4b2ef8";
+  const program = "4DxSKmtCWaw9LxZL5t9cBHdkNTekNXgnx6qapD6bfcTv";
+  const collection = "AtepVKUtuS7ecWr4GLqGJEzJmBZMFXihqjpoSSfABxTJ";
+  const tx = {transaction:{message:{instructions:[{programId:program}]}},meta:{
+    logMessages:[`Program log: NFT ${mint} verified as a member of collection ${collection}`],
+    postTokenBalances:[{mint,uiTokenAmount:{amount:"1"}}],
+  }};
+  const rpc = async (method,[address]) => method === "getTransactionsForAddress" && address === program
+    ? {data:[tx],paginationToken:"next"} : {items:[]};
+  const result = await readCardInventory([],null,async key => ({id,cardMint:key,ownerIsShop:true}),rpc);
+  assert.equal(new Map(result.ripIds).get(mint),id);
+  assert.equal(new Map(result.facts).get(mint).ownerIsShop,true);
+  assert.equal(result.mintScan.cursor,"next");
+});
+
 test("unidentified Solana mints are queried directly and resume in bounded batches", async () => {
   const mints = Array.from({length:9},(_,i) => "A".repeat(31)+String(i+1));
   const id = "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08";
