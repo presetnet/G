@@ -156,7 +156,7 @@ function showSnapshot(sources, savedUnlisted) {
     for (const row of matches) (ripIds.has(row[0]) || /^https:\/\//i.test(art.get(row[0]) || "") ? illustrated : unresolved).push(row);
     const filtered = view === "all" ? matches : view === "gallery" ? illustrated : unresolved;
     el("binderTitle").textContent = ({Absent:"Unlisted cards",Listed:"Listed cards",Unknown:"Listing status unknown"})[market] || "All observed cards";
-    el("withArt").textContent = `Card gallery (${number(illustrated.length)})`;
+    el("withArt").textContent = `Only identified artwork (${number(illustrated.length)})`;
     el("withoutArt").textContent = `Mint records without artwork (${number(unresolved.length)})`;
     el("allCards").textContent = `All matching cards (${number(matches.length)})`;
     el("allCards").setAttribute("aria-pressed",String(view === "all"));
@@ -175,11 +175,11 @@ function showSnapshot(sources, savedUnlisted) {
     el("cardPage").disabled = pages < 2;
     el("prevCards").disabled = page <= 1;
     el("nextCards").disabled = page >= pages;
+    el("nextCardsBottom").hidden = page >= pages;
     const offset = (page-1)*pageSize;
     el("cardRange").textContent = pages ? `${number(offset+1)}–${number(Math.min(offset+pageSize,filtered.length))} of ${number(filtered.length)}` : "No matching mints";
     el("cardRows").innerHTML = filtered.slice(offset,offset+pageSize).map(([mint,tier]) => {
       const f = facts.get(mint);
-      if (!ripIds.has(mint) && !/^https:\/\//i.test(art.get(mint) || "")) return `<article class="mint-slip"><strong>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</strong><small>${esc(tier)} pack · ${esc(rarityOf(mint))} rarity</small><small>Artwork not identified</small></article>`;
       const image = art.get(mint);
       const rip = ripIds.get(mint);
       const cardUrl = rip && `https://www.trix.market/shop/c/${encodeURIComponent(rip)}`;
@@ -188,7 +188,7 @@ function showSnapshot(sources, savedUnlisted) {
       const ask = Number.isFinite(price) ? `${price > 0 && price < .001 ? "&lt;0.001" : price.toFixed(3)} SOL` :
         currentMints && !currentMints.has(mint) ? "Not listed" : "Unavailable";
       return `<article class="binder-card">
-        <div class="binder-face"><span>TRIX<br><small>Original face unavailable</small></span>${/^https:\/\//i.test(image || "") ? `<div class="art-only"><img loading="lazy" src="${esc(image)}" alt="Artwork for ${esc(mint)}"><small>Artwork only</small></div>` : ""}${face}</div>
+        <div class="binder-face"><div class="art-only"><img loading="lazy" src="https://trix.market/public/preorder-mystery.webp" alt="Shared TRIX placeholder"><small>Card face not identified</small></div>${/^https:\/\//i.test(image || "") ? `<div class="art-only"><img loading="lazy" src="${esc(image)}" alt="Artwork for ${esc(mint)}"><small>Artwork only</small></div>` : ""}${face}</div>
         <div class="binder-top"><b>${esc(coinNames.get(coins.get(mint)?.tokenMint) || "Unknown coin")}</b><span>${esc(rarityOf(mint))}</span></div><small>Pack: ${esc(tier)}</small>
         <strong>${esc(mint.slice(0,6))}…${esc(mint.slice(-6))}</strong><small>Market: ${marketState(mint)}</small><small>Card points: ${number(f?.points)}</small>
         <small>Last reported holder: ${holderOf(mint)}</small>${f?.redeemedAt ? `<small>Redeemed: ${esc(f.redeemedAt)}</small>` : ""}
@@ -222,6 +222,11 @@ function showSnapshot(sources, savedUnlisted) {
   el("cardPage").onchange = () => { page = Number(el("cardPage").value); showCards(); };
   el("prevCards").onclick = () => { page--; showCards(); };
   el("nextCards").onclick = () => { page++; showCards(); };
+  el("nextCardsBottom").onclick = () => {
+    page++;
+    showCards();
+    el("cardPage").focus();
+  };
   showCards();
   let attributed = 0;
   for (const [mint] of inventory?.entries || []) {
