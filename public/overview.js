@@ -136,6 +136,11 @@ export function initOverview() {
   const rail = document.getElementById("packSalesRail");
   const loop = document.getElementById("salesLoop");
   if (rail && loop) {
+    const showLinkedReceipts = () => {
+      if (location.hash === "#packSalesTitle") rail.closest("details").open = true;
+    };
+    window.addEventListener("hashchange",showLinkedReceipts);
+    showLinkedReceipts();
     rail.addEventListener("error", e => {
       const img = e.target;
       if (img.tagName === "IMG") img.replaceWith(document.createTextNode(img.alt));
@@ -145,7 +150,7 @@ export function initOverview() {
     label();
     loop.onclick = () => { paused = !paused; label(); };
     window.setInterval(() => {
-      if (paused || document.hidden || rail.matches(":hover, :focus-within") || rail.scrollWidth <= rail.clientWidth) return;
+      if (paused || document.hidden || !rail.clientWidth || rail.matches(":hover, :focus-within") || rail.scrollWidth <= rail.clientWidth) return;
       const left = rail.getBoundingClientRect().left;
       const next = [...rail.children].find(el => el.getBoundingClientRect().left > left + 2);
       if (!next || rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1) rail.scrollLeft = 0;

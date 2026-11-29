@@ -16,6 +16,16 @@ body { background:#080808; color:#eeeee8; }
 .topbar { background:#0b0b0bf5; border-bottom:1px solid #292927; backdrop-filter:blur(12px); box-shadow:none; }
 .topbar h1 { letter-spacing:-.045em; }
 .topbar .tag { color:#92928b; letter-spacing:.14em; }
+.pulls-first.topbar { position:relative; z-index:2; align-items:center; padding-block:.45rem; gap:.4rem; }
+.pulls-first .top-actions { align-items:center; }
+.desk-menu summary,.pack-sales-wire > summary { cursor:pointer; color:var(--muted); font-size:.8rem; }
+.desk-menu summary { padding:.35rem .5rem; }
+.desk-menu-panel { position:absolute; inset-inline-end:.8rem; top:100%; width:min(18rem,calc(100% - 1.6rem)); padding:.75rem;
+  display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:8px; background:#111; }
+.pulls-first .desk-menu-panel .gauge-inline { display:flex; flex-basis:100%; }
+.pulls-first .desk-menu-panel #trustMode { display:inline-flex; }
+.pulls-first .desk-menu-panel #pollBtn { width:auto; }
+.pulls-first + .shell { padding-top:.45rem; }
 .shell { max-width:1480px; padding:1.7rem 1.6rem 4rem; }
 .pack-sales-wire { min-width:0; max-width:100%; padding:.6rem; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
 .pack-sales-wire h2 { display:inline; margin:0 .65rem 0 0; color:var(--accent); font-size:.9rem; }
