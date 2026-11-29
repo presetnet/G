@@ -87,6 +87,15 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
       for (const item of result.items) {
         if (item.burnt || !mintPattern.test(item.id)) continue;
         if (!known.has(item.id)) known.set(item.id, "unknown");
+        // Some indexed assets expose their public card URL. Generic collection
+        // metadata is not a card ID; verify every candidate against its mint.
+        if (!ripIds.has(item.id) && !pending.has(item.id)) {
+          const urls = [item.content?.links?.external_url,item.content?.json_uri,item.content?.links?.image];
+          for (const url of urls) {
+            const match = /^https:\/\/(?:www\.)?trix\.market\/(?:shop\/c\/|api\/mkt\/rips\/|api\/mkt\/cards\/)([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})(?:\.webp)?(?:[?#].*)?$/i.exec(url || "");
+            if (match) { pending.set(item.id,match[1]); break; }
+          }
+        }
         const image = item.content?.links?.image;
         if (!art.has(item.id) && generationArt.test(image || "")) art.set(item.id, image);
       }
@@ -100,6 +109,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     try {
       const row = await detail(id);
       if (row?.cardMint === mint && row.id === id) {
+        ripIds.set(mint,id);
         recordCoin(mint, row.meme?.tokenMint, row.meme?.coin?.symbol);
         if (row.meme?.id && /^https:\/\//i.test(row.meme.imageUrl || "") && !/preorder-mystery/i.test(row.meme.imageUrl)) {
           art.set(mint, row.meme.imageUrl);

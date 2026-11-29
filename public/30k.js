@@ -118,7 +118,7 @@ function showSnapshot(sources, savedUnlisted) {
   for (const c of verifiedCards) {
     if (!(facts.get(c.mint)?.checked >= c.checked)) facts.set(c.mint,c);
   }
-  const ripIds = new Map([...(inventory?.pending || []),...(inventory?.ripIds || [])]);
+  const ripIds = new Map(inventory?.ripIds || []);
   for (const c of [...(listings?.geoffCards || []),...(listings?.listings || [])]) {
     if (c.mint && c.ripId) ripIds.set(c.mint,c.ripId);
   }

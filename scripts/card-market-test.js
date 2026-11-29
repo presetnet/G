@@ -2,6 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readCardMarket, readCardInventory } from "../server/trix-card-inventory.js";
 
+test("collection pages recover public card URLs only when TRIX confirms the indexed mint", async () => {
+  const mint = "A".repeat(32), other = "B".repeat(32), id = "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08";
+  const items = [mint,other].map(idMint => ({id:idMint,content:{links:{external_url:`https://www.trix.market/shop/c/${id}`}}}));
+  const inventory = await readCardInventory([],null,async () => ({id,cardMint:mint,claimedAt:"2026-11-26T22:41:47Z"}),async () => ({items}));
+  assert.deepEqual(inventory.ripIds,[[mint,id]]);
+  assert.equal(new Map(inventory.facts).get(mint).claimedAt,"2026-11-26T22:41:47Z");
+  assert.ok(!new Map(inventory.facts).has(other));
+});
+
 test("unlisted comparison requires the last cursor page, including older listings", async () => {
   const row = char => ({kind:"card",cardMint:char.repeat(32)});
   const cards = await readCardMarket(async path => path.includes("cursor=older")
