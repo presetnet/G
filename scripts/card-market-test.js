@@ -1,7 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readCardMarket, readCardInventory, matchClaimPayout } from "../server/trix-card-inventory.js";
+import { readCardMarket, readCardInventory, readMintProgram, matchClaimPayout } from "../server/trix-card-inventory.js";
 import { PACK_PROGRAM, SHOP_VAULT } from "../server/pack-flow.js";
+
+test("mint backfill keeps earlier pages and retries the exact cursor after an RPC failure", async () => {
+  const prior = {start:100,end:200,cursor:"previous"};
+  const cursors = [];
+  const pass = await readMintProgram(async (_method,[,options]) => {
+    cursors.push(options.paginationToken);
+    if (options.paginationToken === "second") throw Error("RPC unavailable");
+    return {data:[],paginationToken:"second"};
+  },prior,Date.now());
+  assert.deepEqual(cursors,["previous","second"]);
+  assert.equal(pass.state.cursor,"second");
+  const resumed = await readMintProgram(async (_method,[,options]) => {
+    assert.equal(options.paginationToken,"second");
+    assert.deepEqual(options.filters.blockTime,{gte:100,lte:200});
+    return {data:[]};
+  },pass.state,Date.now());
+  assert.deepEqual(resumed.state,{through:200});
+});
 
 test("mint-program history discovers a shop card omitted by the collection index", async () => {
   const mint = "A".repeat(32);

@@ -299,20 +299,27 @@ function showSnapshot(sources, savedUnlisted) {
   }
   showArt();
   el("moreArt").onclick = () => { artLimit += memeGridBatch; showArt(); };
-  if (inventory?.counts && currentMints) {
-    const tiers = Object.entries(inventory.counts);
-    const absent = tiers.reduce((sum,[,t]) => sum + t.known - t.listed,0);
-    const listed = Array.isArray(inventory.listedMints) ? new Set(inventory.listedMints) : null;
-    el("inventoryNote").textContent = `${number(absent)} known card mints absent from the public listing feed at ${listings.checkedAt}. Partial collection index. Absence does not establish a sale, burn or owner.`;
-    el("inventoryTiers").innerHTML = tiers.map(([tier,t]) => `<article>
+  if (currentMints) {
+    const tiers = new Map(["base","hype","viral","grail","unknown"].map(tier => [tier,{known:0,listed:0}]));
+    for (const [mint,tier] of cardEntries) {
+      const counts = tiers.get(tier) || tiers.get("unknown");
+      counts.known++;
+      if (currentMints.has(mint)) counts.listed++;
+    }
+    const mints = cardEntries.filter(([mint]) => !currentMints.has(mint));
+    const found = number(cardEntries.length);
+    const scan = inventory?.mintScan;
+    const progress = scan?.cursor ? "The Solana mint-history scan is still paging."
+      : scan?.through ? `Mint history scanned through ${new Date(scan.through*1000).toISOString()}.` : "Mint-history coverage unavailable.";
+    el("inventoryNote").textContent = `${found} observed card mints · ${number(mints.length)} absent from the complete marketplace scan at ${listings.checkedAt}. ${progress} An absent listing does not establish a sale or current holder.`;
+    el("inventoryTiers").innerHTML = [...tiers].map(([tier,t]) => `<article>
       <a href="${esc(tierLink(tier))}">${esc(tier)} · browse unlisted <b>${number(t.known-t.listed)}</b></a>
       <small>${number(t.listed)} listed / ${number(t.known)} observed</small></article>`).join("");
-    const mints = inventory.entries.filter(([mint,tier]) => listed ? !listed.has(mint) : inventory.counts[tier]?.listed === 0);
     let pageSize = memeGridBatch;
     function showMints() {
       const query = el("mintSearch").value.trim();
       const found = mints.filter(([mint]) => mint.includes(query));
-      el("mintCount").textContent = `${number(found.length)} matching mints.${listed ? "" : " This older snapshot identifies individual absent mints only for tiers with zero listings."}`;
+      el("mintCount").textContent = `${number(found.length)} matching mints.`;
       el("absentMints").innerHTML = found.slice(0,pageSize).map(([mint,tier]) =>
           `<article>${art.has(mint) && /^https:\/\//i.test(art.get(mint)) ? `<img loading="lazy" src="${esc(art.get(mint))}" alt="Matched card artwork">` : "<small>Art not identified</small>"}<small>${esc(tier)} tier</small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</article>`).join("");
       el("moreMints").hidden = pageSize >= found.length;
@@ -333,6 +340,22 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
   const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
     .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
+  // Keep the background varied; every face comes from an identified shop claim.
+  const backdropCoins = new Set();
+  const backdrop = el("soldBackdrop");
+  for (const [mint,c] of soldFaces) {
+    const coin = coins.get(mint)?.tokenMint || mint;
+    if (!c.ripId || backdropCoins.has(coin)) continue;
+    backdropCoins.add(coin);
+    const image = document.createElement("img");
+    image.alt = "";
+    image.decoding = "async";
+    image.setAttribute("fetchpriority","low");
+    image.onerror = () => { image.remove(); };
+    image.src = `https://www.trix.market/api/mkt/cards/${encodeURIComponent(c.ripId)}.webp`;
+    backdrop.append(image);
+    if (backdropCoins.size === 5) break;
+  }
   const salesByCoin = new Map();
   for (const row of soldFaces) {
     const coin = coins.get(row[0]);

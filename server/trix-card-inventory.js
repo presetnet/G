@@ -11,32 +11,39 @@ const mintProgram = "4DxSKmtCWaw9LxZL5t9cBHdkNTekNXgnx6qapD6bfcTv";
 const fiveDays = 5 * 86400;
 const collectionVerification = new RegExp(`^Program log: NFT ([1-9A-HJ-NP-Za-km-z]{32,44}) verified as a member of collection ${collection}$`);
 
-async function readMintProgram(rpc,previous,now) {
+export async function readMintProgram(rpc,previous,now) {
   // Leave finalization time before closing a block-time range.
   const end = previous?.end ?? Math.floor(now/1000)-45;
   const start = previous?.start ?? previous?.through ?? end-fiveDays;
   if (start >= end) return {mints:[],state:previous};
-  const cursor = previous?.cursor;
+  let cursor = previous?.cursor;
+  let state = previous;
+  const mints = new Set();
+  const deadline = Date.now()+5000;
   try {
-    const result = await rpc("getTransactionsForAddress",[mintProgram,{
-      transactionDetails:"full",commitment:"finalized",sortOrder:"asc",encoding:"jsonParsed",maxSupportedTransactionVersion:1,
-      limit:100,filters:{status:"succeeded",blockTime:{gte:start,lte:end}},
-      ...(cursor ? {paginationToken:cursor} : {}),
-    }],{timeoutMs:6000});
-    if (!Array.isArray(result?.data) || (cursor && result.paginationToken === cursor)) throw Error("Incomplete mint program page");
-    const mints = new Set();
-    for (const tx of result.data) {
-      if (!tx.meta || tx.meta.err || !tx.transaction?.message?.instructions?.some(ix => ix.programId === mintProgram)) continue;
-      for (const line of tx.meta.logMessages || []) {
-        const mint = collectionVerification.exec(line)?.[1];
-        if (mint && tx.meta.postTokenBalances?.some(balance => balance.mint === mint && balance.uiTokenAmount?.amount === "1")) mints.add(mint);
+    for (let page = 0; page < 4; page++) {
+      const result = await rpc("getTransactionsForAddress",[mintProgram,{
+        transactionDetails:"full",commitment:"finalized",sortOrder:"asc",encoding:"jsonParsed",maxSupportedTransactionVersion:1,
+        limit:100,filters:{status:"succeeded",blockTime:{gte:start,lte:end}},
+        ...(cursor ? {paginationToken:cursor} : {}),
+      }],{timeoutMs:Math.max(500,deadline-Date.now())});
+      if (!Array.isArray(result?.data) || (cursor && result.paginationToken === cursor) ||
+          result.data.some(tx => !tx?.meta || !tx.transaction?.message)) throw Error("Incomplete mint program page");
+      for (const tx of result.data) {
+        if (tx.meta.err || !tx.transaction.message.instructions?.some(ix => ix.programId === mintProgram)) continue;
+        for (const line of tx.meta.logMessages || []) {
+          const mint = collectionVerification.exec(line)?.[1];
+          if (mint && tx.meta.postTokenBalances?.some(balance => balance.mint === mint && balance.uiTokenAmount?.amount === "1")) mints.add(mint);
+        }
       }
+      cursor = result.paginationToken;
+      state = cursor ? {start,end,cursor,through:previous?.through} : {through:end};
+      if (!cursor || Date.now() >= deadline) break;
     }
-    const next = result.paginationToken;
-    return {mints,state:next ? {start,end,cursor:next} : {through:end}};
   } catch {
-    return {mints:[],state:previous};
+    // Preserve successfully processed pages if a later page needs retrying.
   }
+  return {mints,state};
 }
 
 // Corroboration, not a mint identifier encoded in the payout instruction.

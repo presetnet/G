@@ -412,7 +412,7 @@ export function renderOverview(latest, events = []) {
 
 export function renderPackCounters(mints, census, now = Date.now()) {
   const rows = [];
-  for (const [source, at, label] of [[mints, mints?.dataUpdatedAt, "TRIX minted"], [census, census?.checkedAt, "On-chain receipts"]]) {
+  for (const [source, at, label] of [[mints, mints?.dataUpdatedAt, "TRIX pack mints"], [census, census?.checkedAt, "Current on-chain pack receipts"]]) {
     const elapsed = now - Date.parse(at);
     if (!source?.ok || source.stale || !(elapsed >= 0 && elapsed <= 15 * 60000)) continue;
     const counts = ["base", "hype", "viral", "grail"].map(tier => {
@@ -422,7 +422,7 @@ export function renderPackCounters(mints, census, now = Date.now()) {
     rows.push(`<tr><th scope="row">${link(source.sourceUrl, label)}<br><small>${esc(at)}</small></th>${counts.join("")}</tr>`);
   }
   if (!rows.length) return "";
-  return `<h3>Pack counters</h3><p class="activity-footnote">These sources update independently. Neither records a pack opening.</p>
+  return `<h3>Pack counters</h3><p class="activity-footnote">TRIX reports pack mints; Solana counts receipt accounts currently held by the program. The difference is not a count of opened packs or missing cards.</p>
     <table class="sc-table"><thead><tr><th>Source · as of</th><th>Base</th><th>Hype</th><th>Viral</th><th>Grail</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 

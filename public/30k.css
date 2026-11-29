@@ -1,9 +1,25 @@
 :root { color-scheme:dark; font:16px/1.5 system-ui,sans-serif; background:#100e14; color:#f4eef4; --line:#493543; --gold:#f5cc9d; }
 * { box-sizing:border-box; }
-body { margin:0; }
+body { margin:0; isolation:isolate; }
+.sold-backdrop {
+  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:clamp(.85rem,2.5vw,3rem);
+  padding:0 clamp(.6rem,2vw,2.5rem);
+  background:radial-gradient(ellipse at 16% 28%,#2c1d39 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 64%,#261923 0%,transparent 50%),#100e14;
+}
+.sold-backdrop img {
+  width:100%; min-width:0; max-height:72vh; object-fit:contain; opacity:.12;
+  filter:saturate(.65); transform:translateY(14%) rotate(-9deg);
+}
+.sold-backdrop img:nth-child(even) { transform:translateY(-13%) rotate(7deg); }
+@media(max-width:40rem) {
+  .sold-backdrop { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .sold-backdrop img:nth-child(n+4) { display:none; }
+}
 header,main { max-width:76rem; margin:auto; padding:1rem clamp(1rem,4vw,3.5rem); }
 header,nav,.controls { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
-header { justify-content:space-between; border-bottom:1px solid var(--line); }
+header { justify-content:space-between; border-bottom:1px solid var(--line); background:#100e14; }
 .masthead nav { gap:.35rem; }
 .masthead nav a { padding:.35rem .65rem; border-radius:6px; }
 .masthead nav a:hover { background:#372539; }
@@ -11,7 +27,8 @@ a { color:#f5cc9d; }
 header a { text-decoration:none; }
 .catalog-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem;
   padding:.9rem 1rem; border:1px solid #b77a991f; border-radius:12px;
-  background:linear-gradient(115deg,#271823,#18171e 50%,#172725); }
+  background:linear-gradient(115deg,#271823,#18171e 50%,#172725);
+  box-shadow:0 12px 30px #0a080d66; }
 .catalog-bar h1 { margin:0; font-size:clamp(1.5rem,4vw,2.15rem); }
 .catalog-bar p { margin:.3rem 0 0; color:#e5ccd6; font-size:.85rem; }
 .catalog-bar nav { gap:.5rem; }
