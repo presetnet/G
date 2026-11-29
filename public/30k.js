@@ -593,9 +593,10 @@ function showSnapshot(sources, savedUnlisted) {
 let sources = {};
 let salesRequest = 0;
 const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
-async function loadProfileSales() {
+async function loadProfileSales(name = el("salesProfile").value) {
+  name = name.trim();
+  if (!name) return;
   const request = ++salesRequest;
-  const name = el("salesProfile").value.trim();
   el("salesReceipts").replaceChildren();
   el("salesResult").textContent = "Reading TRIX profile…";
   try {
@@ -611,9 +612,9 @@ async function loadProfileSales() {
     const receiptsAvailable = data.payoutScan?.complete || rows.length > 0;
     const paid = rows.reduce((sum,row) => sum + row.lamports,0) / 1e9;
     el("salesReceipts").innerHTML = `<div class="metrics">
-      <article><small>Artist earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>Reported by TRIX for this profile.</small></article>
-      <article><small>Card sales · profile credit</small><b>${esc(amount(data.totalSol))}</b><small>TRIX card-sales count: ${number(data.cards)}. This does not establish who opened packs or sold cards to the shop.</small></article>
-      <article><small>Sold to house · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} observed wallet payout instructions. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete."}</small></article></div>
+      <article><small>Creator earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>TRIX artwork buyback: ${esc(amount(data.artworkBuybackSol))} · Void: ${esc(amount(data.artworkVoidSol))}</small></article>
+      <article><small>Creator earnings · card-sales credit</small><b>${esc(amount(data.totalSol))}</b><small>${number(data.cards)} in TRIX’s card-sales counter. TRIX doesn’t expose which packs other people opened or a per-opening earnings breakdown.</small></article>
+      <article><small>Personal shop sellbacks · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} verified payouts to this profile’s wallet. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete; total unknown."}</small></article></div>
       <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
     renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
   } catch (error) {
@@ -621,7 +622,11 @@ async function loadProfileSales() {
   }
 }
 const profilePicker = el("salesProfile");
-profilePicker.onchange = loadProfileSales;
+profilePicker.onchange = () => loadProfileSales();
+el("salesProfileForm").onsubmit = event => {
+  event.preventDefault();
+  loadProfileSales(el("salesQuery").value.trim() || profilePicker.value);
+};
 try {
   const response = await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(20000)});
   if (!response.ok) throw new Error("Snapshot unavailable");
@@ -629,7 +634,7 @@ try {
   if (!data.latest?.sources) throw new Error("No source readings");
   sources = data.latest.sources;
 } catch { /* Use the dated market comparison below. */ }
-const profileNames = new Set(["Bologna"]);
+const profileNames = new Set(["Bologna","UmpaLumpa"]);
 const packFlow = sources["trix.packflow"];
 for (const profile of [...Object.values(packFlow?.profiles || {}), ...Object.values(sources["trix.geoff"]?.topMemers?.profiles || {})]) {
   if (profile?.username) profileNames.add(profile.username);
@@ -652,7 +657,7 @@ el("salesQuery").oninput = () => {
     loadProfileSales();
   } else {
     salesRequest++;
-    el("salesResult").textContent = "No matching profiles.";
+    el("salesResult").textContent = "No matching saved profiles. Use Look up profile to search TRIX directly.";
     el("salesReceipts").replaceChildren();
   }
 };

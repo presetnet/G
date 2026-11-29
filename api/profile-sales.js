@@ -27,6 +27,8 @@ export default async function profileSales(req, res) {
       cards:Number.isSafeInteger(sales?.cards) && sales.cards >= 0 ? sales.cards : null,
       totalSol:solAmount(sales?.totalSol),
       artworkSol:solAmount(profile.artworkRevenue?.totalSol),
+      artworkBuybackSol:solAmount(profile.artworkRevenue?.totalBuyback),
+      artworkVoidSol:solAmount(profile.artworkRevenue?.totalVoid),
       payoutScan,checkedAt:new Date().toISOString()});
   } catch {
     return res.status(502).json({error:"TRIX profile unavailable. Try again."});
