@@ -316,8 +316,7 @@ function showSnapshot(sources, savedUnlisted) {
 let sources = {};
 let salesRequest = 0;
 const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
-el("salesLookup").onsubmit = async event => {
-  event.preventDefault();
+async function loadProfileSales() {
   const request = ++salesRequest;
   const name = el("salesProfile").value.trim();
   el("salesReceipts").replaceChildren();
@@ -336,7 +335,9 @@ el("salesLookup").onsubmit = async event => {
   } catch (error) {
     if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
   }
-};
+}
+const profilePicker = el("salesProfile");
+profilePicker.onchange = loadProfileSales;
 try {
   const response = await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(20000)});
   if (!response.ok) throw new Error("Snapshot unavailable");
@@ -344,6 +345,18 @@ try {
   if (!data.latest?.sources) throw new Error("No source readings");
   sources = data.latest.sources;
 } catch { /* Use the dated market comparison below. */ }
+const profileNames = new Set(["Bologna"]);
+const packFlow = sources["trix.packflow"];
+for (const profile of [...Object.values(packFlow?.profiles || {}), ...Object.values(sources["trix.geoff"]?.topMemers?.profiles || {})]) {
+  if (profile?.username) profileNames.add(profile.username);
+}
+const options = [...profileNames].sort((a,b) => a.localeCompare(b)).map(name => new Option(`@${name}`,name));
+for (const wallet of new Set((packFlow?.payouts || []).map(row => row.seller))) {
+  if (wallet && !packFlow.profiles?.[wallet]?.username) options.push(new Option(wallet,wallet));
+}
+profilePicker.replaceChildren(...options);
+profilePicker.value = "Bologna";
+loadProfileSales();
 const listingSource = sources["trix.cardlistings"];
 let savedUnlisted;
 if (!listingSource?.ok || listingSource.stale || !listingSource.marketComplete || !Array.isArray(listingSource.inventory?.listedMints)) {
