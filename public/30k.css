@@ -27,6 +27,9 @@ figure { margin:1rem 0; }
 #bars div { flex:1; min-width:0; text-align:center; font:clamp(.5rem,1.8vw,.8rem) monospace; }
 #bars i { display:block; background:linear-gradient(#94e6be,#418768); border-bottom:1px solid #72b090; }
 #packs { overflow:auto; }
+#soldToHouse { grid-column:1/-1; padding:.8rem; border:1px solid var(--line); border-radius:8px; background:#18201b; }
+#soldToHouse summary { color:var(--gold); font-weight:650; }
+#soldToHouse summary small { display:inline; }
 table { border-collapse:collapse; font-size:.85rem; }
 th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); }
 #readings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.4rem; margin:.75rem 0; }

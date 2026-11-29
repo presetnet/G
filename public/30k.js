@@ -279,17 +279,33 @@ function showSnapshot(sources, savedUnlisted) {
   const history = flow?.buybackHistory;
   const indexedSlot = history?.cursor ? history.lastSlot : history?.through;
   const newerReceipts = (flow?.payouts || []).filter(p => p.slot > indexedSlot).length;
+  const payouts = flow?.payouts || [];
+  const soldCount = history?.checkedAt || payouts.length
+    ? Math.max((history?.count || 0) + newerReceipts,payouts.length) : null;
   el("marketFacts").innerHTML = [
     tile("Marketplace asks",listings?.count,note(listings)),
     tile("Packs bought · 24h",flow?.packs24h,`Partial scan · ${note(flow)}`),
     tile("Retained house payouts",flow?.payouts?.length,note(flow)),
-    tile("SOLD TO HOUSE",flow?.buybackHistory?.checkedAt || flow?.payouts?.length
-      ? Math.max((history?.count || 0) + newerReceipts,flow.payouts?.length || 0) : null,
-      `Verified shop payout instructions, not unique packs. ${flow?.buybackHistory?.checkedAt
-        ? `Historical scan: ${number(flow.buybackHistory.count)} through ${flow.buybackHistory.cursor ? "a page in slot "+flow.buybackHistory.lastSlot : "finalized slot "+flow.buybackHistory.through}.`
-        : "Historical scan pending."} Includes verified recent receipts without double-counting overlapping history. The displayed count is a minimum.`),
     tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
+    `<details id="soldToHouse"><summary>SOLD TO HOUSE · ${number(soldCount)} <small>View payout receipts (${payouts.length})</small></summary>
+      <p>The total is a minimum count of payout instructions. Individual receipts below cover the retained 24-hour window; older indexed payouts are counted in aggregate.</p>
+      <label>Seller <select id="houseSeller"><option value="">All sellers</option></select></label>
+      <div id="houseRows" class="tiles"></div></details>`,
   ].join("");
+  const sellerName = wallet => flow?.profiles?.[wallet]?.username || wallet;
+  for (const wallet of [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)))) {
+    el("houseSeller").add(new Option(sellerName(wallet),wallet));
+  }
+  function showHouseRows() {
+    const wallet = el("houseSeller").value;
+    el("houseRows").innerHTML = payouts.filter(row => !wallet || row.seller === wallet).map(row =>
+      `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>
+       ${link(`https://www.trix.market/profile/${encodeURIComponent(row.seller)}`,sellerName(row.seller))}
+       <small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</small></article>`).join("") ||
+      "<p>No individual receipts available in this snapshot.</p>";
+  }
+  el("houseSeller").onchange = showHouseRows;
+  showHouseRows();
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
   el("pulls").innerHTML = renderRankedPulls(flow?.rankedPulls);
   el("readings").innerHTML = Object.entries(sources).sort(([a],[b]) => a.localeCompare(b)).map(([id,s]) =>
