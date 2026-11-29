@@ -9,16 +9,31 @@
 </head>
 <body>
   <div id="soldBackdrop" class="sold-backdrop" aria-hidden="true"></div>
-  <header class="masthead"><a href="/" aria-label="Back to Geoff Thermometer">← Geoff Thermometer</a><nav aria-label="Page sections"><a href="#sales">What sold</a><a href="#cardData">Catalog</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a><button id="backdropMotion" type="button" hidden>Pause art</button></nav></header>
+  <header class="masthead">
+    <h1>TrixBeckett</h1>
+    <nav aria-label="Page sections"><a href="#cardData">Catalog</a><a href="#sales" id="catalogSales">What sold</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a></nav>
+    <details class="masthead-tools">
+      <summary>Tools</summary>
+      <div class="masthead-menu">
+        <a href="/">← Geoff Thermometer</a>
+        <button type="button" id="exportCards" disabled>Cards CSV</button>
+        <button type="button" id="exportSales" disabled>Sales CSV</button>
+        <button id="backdropMotion" type="button" hidden>Pause art</button>
+        <small id="catalogCoverage" role="status">Loading the catalog…</small>
+      </div>
+    </details>
+  </header>
   <main>
-    <section class="catalog-bar"><div><h1>TrixBeckett</h1><p id="catalogCoverage" role="status">Loading the catalog…</p></div><nav aria-label="Downloads"><a href="#sales" id="catalogSales">Shop sales ↓</a><button type="button" id="exportCards" disabled>Cards CSV</button><button type="button" id="exportSales" disabled>Sales CSV</button></nav></section>
-    <section id="cardData"><h2 id="binderTitle">All observed cards</h2><p id="cardNote"></p><div class="controls">
-      <label>Card ID <input type="search" id="cardSearch" placeholder="Mint address or rip ID"></label>
+    <section id="cardData"><h2 id="binderTitle">All observed cards</h2><p id="cardNote"></p>
+      <div class="controls binder-search">
+        <label>Search by coin <input type="search" id="cardCoin" list="binderCoins" placeholder="Ticker or token mint"><datalist id="binderCoins"></datalist></label>
+        <label>Card ID <input type="search" id="cardSearch" placeholder="Mint or rip ID"></label>
+      </div>
+      <details class="binder-filters"><summary>Filters</summary><div class="controls">
       <label>Market <select id="cardMarket"><option value="">All observed cards</option><option value="Absent">Unlisted in snapshot</option><option>Listed</option><option>Unknown</option></select></label>
       <label>Pack tier <select id="cardTier"><option value="">All tiers</option><option>base</option><option>hype</option><option>viral</option><option>grail</option><option>unknown</option></select></label>
       <label>Card rarity <select id="cardRarity"><option value="">All rarities</option></select></label>
-      <label>Search by coin <input type="search" id="cardCoin" list="binderCoins" placeholder="$COPE, UMPA, HOE or token mint"><datalist id="binderCoins"></datalist></label>
-      <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label></div>
+      <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label></div></details>
       <div class="binder-tabs" aria-label="Card record view"><button type="button" id="resetBinder">Show all unlisted · clear filters</button><button type="button" id="allCards" aria-pressed="true">All matching cards</button><button type="button" id="withArt" aria-pressed="false">Card gallery</button><button type="button" id="withoutArt" aria-pressed="false">Mint records without artwork</button></div>
       <nav class="binder-nav" aria-label="Binder pages"><button id="prevCards" type="button">← Previous</button><label>Page <select id="cardPage"></select></label><button id="nextCards" type="button">Next →</button><span id="cardRange" aria-live="polite"></span></nav>
       <div id="cardRows" class="tiles"></div><button type="button" id="nextCardsBottom" hidden>Next page of cards →</button></section>
