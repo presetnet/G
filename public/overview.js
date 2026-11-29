@@ -249,6 +249,45 @@ function updateCreatorTimeline(snapshot, evidence) {
     render();
   }
 }
+export function renderCreatorActivity(snapshot, timestamps) {
+  const end = Date.parse(snapshot?.checkedAt);
+  if (!Number.isFinite(end) || !Array.isArray(timestamps)) return "Creator observations unavailable.";
+  const days = Number.isInteger(snapshot.windowDays) && snapshot.windowDays > 0 ? Math.min(snapshot.windowDays,31) : 1;
+  const day = 86400000;
+  const bins = Array(days).fill(0);
+  for (const at of timestamps) {
+    const elapsed = end-at;
+    if (Number.isFinite(at) && elapsed >= 0 && elapsed < days*day) bins[days-1-Math.floor(elapsed/day)]++;
+  }
+  const peak = Math.max(1,...bins);
+  return bins.map((count,i) => {
+    const date = new Date(end-(days-1-i)*day);
+    const label = date.toISOString().slice(0,10);
+    return `<div title="24h ending ${date.toISOString()}"><span>${count.toLocaleString("en-US")}</span><i style="height:${Math.round(54*count/peak)}px"></i><small>${label.slice(5)}</small></div>`;
+  }).join("");
+}
+
+function updateMemerChart(snapshot) {
+  const chart = document.getElementById("memerChart");
+  if (!chart) return;
+  const select = document.getElementById("memerChartCreator");
+  const rows = Array.isArray(snapshot?.rows) ? snapshot.rows.slice(0,10) : [];
+  const selected = select.value;
+  const options = '<option value="">All observed creators</option>' + rows.map(r =>
+    `<option value="${esc(r.user)}">${esc(r.username ? `@${r.username}` : r.user.slice(0,8))}</option>`).join("");
+  if (select.dataset.options !== options) {
+    select.innerHTML = options;
+    select.dataset.options = options;
+    if (rows.some(r => r.user === selected)) select.value = selected;
+  }
+  function render() {
+    const timestamps = snapshot?.entries?.filter(([,user]) => !select.value || select.value === user).map(([, ,at]) => at);
+    chart.innerHTML = renderCreatorActivity(snapshot,timestamps);
+  }
+  select.onchange = render;
+  render();
+}
+
 export function renderOverview(latest, events = []) {
   const sources = latest?.sources || {};
   updateCreatorTimeline(sources["trix.geoff"]?.topMemers, sources["trix.geoff"]?.records);
@@ -259,6 +298,7 @@ export function renderOverview(latest, events = []) {
       `<small>${m.windowDays === 14 ? "Rolling 14 days" : "24h"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users · sampled across generators${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}${m.capped ? " · newest 10,000 observed images retained" : ""}</small><ol>${m.rows.map(r =>
         `<li>${r.username ? link(`https://www.trix.market/profile/${encodeURIComponent(r.username)}`, `@${r.username}`) : link(`https://www.trix.market/profile/${encodeURIComponent(r.user)}`, r.user.slice(0,8))} <b>${esc(r.count)}</b></li>`).join("")}</ol>`;
   }
+  updateMemerChart(sources["trix.geoff"]?.topMemers);
   const watch = document.getElementById("geoffEvidence");
   if (watch) {
     const { summary, html } = generationWatch(sources["trix.geoff"], sources["trix.cardlistings"]?.geoffCards);

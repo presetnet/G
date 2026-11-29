@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderOverview, renderPackActivity, renderPackCounters, compactChange, packSalesFeed, generationWatch } from "../public/overview.js";
+import { renderOverview, renderCreatorActivity, renderPackActivity, renderPackCounters, compactChange, packSalesFeed, generationWatch } from "../public/overview.js";
+
+test("creator activity bins creation times in rolling UTC days, oldest first", () => {
+  const checkedAt = "2026-11-29T06:00:00.000Z";
+  const end = Date.parse(checkedAt), day = 86400000;
+  const html = renderCreatorActivity({checkedAt,windowDays:3},[end,end-1,end-day,end+1,end-3*day]);
+  assert.deepEqual([...html.matchAll(/<span>(\d+)<\/span>/g)].map(m => Number(m[1])),[0,1,2]);
+  assert.match(html,/11-27/);
+  assert.match(html,/11-29/);
+  assert.match(renderCreatorActivity(null,[]),/unavailable/);
+});
 
 test("asynchronous Grail counters never become reported openings", () => {
   const now = Date.parse("2026-11-28T01:00:00Z");

@@ -27,6 +27,13 @@ body { background:#080808; color:#eeeee8; }
 #geoffWatch + h3 { margin-top:.8rem; }
 #topMemers ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.25rem 1.6rem; margin:.45rem 0; padding-left:1.6rem; font-size:.8rem; }
 #topMemers li b { color:#ffe69a; font-variant-numeric:tabular-nums; }
+.memer-activity { margin:.8rem 0; padding:.75rem; border:1px solid #ffffff24; border-radius:8px; }
+.memer-activity figcaption { margin-bottom:.55rem; }
+.memer-activity figcaption small { display:block; }
+.creator-activity-chart { display:flex; align-items:end; gap:3px; min-height:5.75rem; overflow-x:auto; }
+.creator-activity-chart div { flex:1 0 1.75rem; text-align:center; font:clamp(.6rem,1vw,.8rem) monospace; }
+.creator-activity-chart i { display:block; background:linear-gradient(#94e6be,#418768); border-bottom:1px solid #72b090; }
+.creator-activity-chart small { font:inherit; opacity:.75; }
 #creatorTimeline { margin-top:.6rem; }
 #creatorTimeline summary { cursor:pointer; }
 #creatorTimeline select { max-width:80%; }

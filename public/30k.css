@@ -33,9 +33,10 @@ article { background:#201922; border:1px solid var(--line); border-radius:8px; p
 small { display:block; }
 .tiles img { width:100%; height:8rem; object-fit:contain; background:#101512; display:block; margin-bottom:.4rem; }
 figure { margin:1rem 0; }
-#bars { display:flex; gap:3px; align-items:end; min-height:5rem; }
-#bars div { flex:1; min-width:0; text-align:center; font:clamp(.5rem,1.8vw,.8rem) monospace; }
+#bars { display:flex; gap:3px; align-items:end; min-height:5.75rem; overflow-x:auto; }
+#bars div { flex:1 0 1.75rem; text-align:center; font:clamp(.6rem,1vw,.8rem) monospace; }
 #bars i { display:block; background:linear-gradient(#94e6be,#418768); border-bottom:1px solid #72b090; }
+#bars small { font:inherit; opacity:.75; }
 #packs { overflow:auto; }
 #soldToHouse,.research { padding:.85rem 1rem; border:1px solid var(--line); border-radius:10px; background:#1d1721; }
 .research { margin:.6rem 0; }

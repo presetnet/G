@@ -1,5 +1,5 @@
 import { evidenceState } from "./evidence.js";
-import { memeGridBatch, renderPackCounters, renderRankedPulls } from "./overview.js";
+import { memeGridBatch, renderCreatorActivity, renderPackCounters, renderRankedPulls } from "./overview.js";
 import * as catalogSeed from "./30k-verified-cards.js";
 const { verifiedCards, marketCheckedAt, catalogAudit } = catalogSeed;
 
@@ -95,14 +95,7 @@ function showSnapshot(sources, savedUnlisted) {
       tile("Images with posts",sample ? selected.filter(r => r.post).length : null),
       tile("Distinct linked coins",sample ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
     ].join("");
-    const bins = Array(days).fill(0);
-    const end = Date.parse(sample?.checkedAt);
-    for (const r of selected) {
-      const i = days - 1 - Math.floor((end-r.at)/day);
-      if (i >= 0 && i < days) bins[i]++;
-    }
-    const peak = Math.max(1,...bins);
-    el("bars").innerHTML = sample ? bins.map((count,i) => `<div title="24h ending ${esc(new Date(end-(days-1-i)*day).toISOString())}">${number(count)}<i style="height:${Math.round(54*count/peak)}px"></i></div>`).join("") : "";
+    el("bars").innerHTML = renderCreatorActivity(sample,selected.map(r => r.at));
     el("coverage").textContent = sample ? `${days}-day sample ending ${sample.checkedAt}. Showing ${Math.min(limit,selected.length)} of ${number(selected.length)} matching images, newest first.${sample.capped ? " Retention cap reached." : ""}` : "No creator snapshot available.";
     el("tiles").innerHTML = selected.slice(0,limit).map(r => {
       const photo = r.url ? `<img loading="lazy" decoding="async" src="${esc(r.url)}" alt="Generation ${esc(r.id)}">` : "";
