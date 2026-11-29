@@ -1,6 +1,7 @@
 import { evidenceState } from "./evidence.js";
 import { memeGridBatch, renderPackCounters, renderRankedPulls } from "./overview.js";
-import { verifiedCards, marketCheckedAt } from "./30k-verified-cards.js";
+import * as catalogSeed from "./30k-verified-cards.js";
+const { verifiedCards, marketCheckedAt, catalogAudit } = catalogSeed;
 
 const el = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
@@ -334,12 +335,19 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
   const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
     .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
+  const salesByCoin = new Map();
+  for (const row of soldFaces) {
+    const coin = coins.get(row[0]);
+    const key = coin?.tokenMint || "unknown-coin";
+    if (!salesByCoin.has(key)) salesByCoin.set(key,{label:coinNames.get(key) || "Unknown coin",cards:[]});
+    salesByCoin.get(key).cards.push(row);
+  }
+  const rankedCoins = [...salesByCoin].sort(([,a],[,b]) => b.cards.length-a.cards.length || a.label.localeCompare(b.label));
   const receiptCoverage = Array.isArray(flow?.payouts120h)
     ? `${number(payouts.length)} shop payout receipts observed in the past 120 hours.`
     : "The 120-hour payout count is unavailable for this snapshot.";
   el("soldCoverage").textContent = `${receiptCoverage} ${number(soldFaces.length)} individual cards have both a dated shop claim and an identified face. The gallery is not a count of all cards sold.`;
   el("soldFaceCount").textContent = `${number(soldFaces.length)} identified`;
-  el("openHouseReceipts").onclick = () => { el("soldToHouse").open = true; };
   const checks = new Map(inventory?.claimChecks || []);
   const receiptUses = new Map();
   const cardByReceipt = new Map();
@@ -396,11 +404,13 @@ function showSnapshot(sources, savedUnlisted) {
   ].join("");
   el("saleLedger").innerHTML = `<details id="soldToHouse" name="sales-view"><summary>SOLD TO HOUSE · ${number(payouts.length)} receipts <small>Past 120 hours</small></summary>
       <p>${number(matchedCount)} matched receipts · ${number(payouts.length-matchedCount)} unresolved · <a href="#soldCards">Browse ${number(soldFaces.length)} identified sold cards</a></p>
-      <p>Indexed payout minimum across all covered dates: ${number(soldCount)}.</p>
-      <div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label></div>
-      <label>Card match <select id="houseMatch"><option value="">All receipts</option><option value="matched">Wallet + time match (${matchedCount})</option><option value="unknown">Unresolved (${payouts.length-matchedCount})</option></select></label>
-      <p id="houseLookupStatus" role="status"></p><p id="houseRange" role="status"></p>
+      <p>Indexed payout minimum across all covered dates: ${number(soldCount)}.${catalogAudit ? ` Mint sweep: ${number(catalogAudit.checked)} of ${number(catalogAudit.total)} checked; TRIX identified ${number(catalogAudit.resolved)}.` : ""}</p>
+      <div class="controls"><label>Coin sold · past 120 hours <select id="houseCoin"><option value="coins">All coins · sales counts</option><option value="receipts">All payout receipts</option></select></label></div>
+      <div id="houseReceiptFilters" hidden><div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label>
+      <label>Receipt evidence <select id="houseMatch"><option value="">All receipts</option><option value="matched">Wallet + time match (${matchedCount})</option><option value="unknown">Unresolved (${payouts.length-matchedCount})</option></select></label></div>
+      <p id="houseLookupStatus" role="status"></p></div><p id="houseRange" role="status"></p>
       <div id="houseRows" class="tiles"></div></details>`;
+  for (const [key,{label,cards}] of rankedCoins) el("houseCoin").add(new Option(`${label} · ${number(cards.length)} sold`,key));
   const lookupNames = new Map();
   const sellerName = wallet => lookupNames.get(wallet) || flow?.profiles?.[wallet]?.username || wallet;
   const sellers = [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)));
@@ -424,6 +434,23 @@ function showSnapshot(sources, savedUnlisted) {
     for (const w of matchedSellers) el("houseSeller").add(new Option(sellerName(w),w));
   }
   function showHouseRows() {
+    const coin = el("houseCoin").value;
+    el("houseReceiptFilters").hidden = coin !== "receipts";
+    if (coin !== "receipts") {
+      const group = salesByCoin.get(coin);
+      el("houseRange").textContent = group
+        ? `${number(group.cards.length)} ${group.label} cards sold · identified TRIX claims`
+        : `${number(soldFaces.length)} identified cards sold · ${number(rankedCoins.filter(([key]) => key !== "unknown-coin").length)} coins · choose a coin to see its cards`;
+      if (group) {
+        el("houseRows").innerHTML = group.cards.slice(0,houseLimit).map(renderSoldFace).join("");
+      } else {
+        el("houseRows").innerHTML = rankedCoins.slice(0,houseLimit).map(([key,{label,cards}]) =>
+          `<article><button type="button" data-sale-coin="${esc(key)}"><strong>${esc(label)}</strong><small>${number(cards.length)} sold</small></button></article>`).join("") || "<p>No identified sales in this window.</p>";
+      }
+      el("moreHouse").textContent = group ? "More sold cards" : "More coins";
+      el("moreHouse").hidden = (group?.cards.length ?? rankedCoins.length) <= houseLimit;
+      return;
+    }
     const wallet = el("houseSeller").value;
     const mode = el("houseMatch").value;
     const scoped = [...sessionReceipts.values()].filter(row => wallet ? row.seller === wallet : matchedSellers.has(row.seller));
@@ -441,6 +468,7 @@ function showSnapshot(sources, savedUnlisted) {
     }).join("") ||
       "<p>No matching payout receipts.</p>";
     el("moreHouse").hidden = matches.length <= houseLimit;
+    el("moreHouse").textContent = "More payout receipts";
   }
   let houseLimit = memeGridBatch;
   const more = document.createElement("button");
@@ -448,6 +476,19 @@ function showSnapshot(sources, savedUnlisted) {
   more.textContent = "More payout receipts";
   el("houseRows").after(more);
   more.onclick = () => { houseLimit += memeGridBatch; showHouseRows(); };
+  el("houseCoin").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
+  el("openHouseReceipts").onclick = () => {
+    el("houseCoin").value = "receipts";
+    el("houseCoin").onchange();
+    el("soldToHouse").open = true;
+  };
+  el("houseRows").onclick = event => {
+    const button = event.target.closest("[data-sale-coin]");
+    if (!button) return;
+    el("houseCoin").value = button.dataset.saleCoin;
+    el("houseCoin").onchange();
+    el("houseCoin").focus();
+  };
   el("houseMatch").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
   let timer, lookupVersion = 0;
   function lookupSeller(query) {

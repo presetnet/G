@@ -12,7 +12,7 @@ const generationArt = /^https:\/\/[^/]+\/trix\/generated\/[^/]+\/original\.(?:pn
 export async function matchClaimPayout(mint,claimedAt,rpc) {
   const second = Math.floor(Date.parse(claimedAt)/1000);
   if (!Number.isFinite(second)) return null;
-  const options = {transactionDetails:"full", commitment:"finalized", encoding:"jsonParsed",maxSupportedTransactionVersion:0};
+  const options = {transactionDetails:"full", commitment:"finalized", encoding:"jsonParsed",maxSupportedTransactionVersion:1};
   const windowOptions = {...options,limit:100,filters:{status:"succeeded",blockTime:{gte:second-12,lte:second+12}}};
   const [issuance,first] = await Promise.all([
     rpc("getTransactionsForAddress",[mint,{...options,sortOrder:"asc",limit:10,filters:{status:"succeeded"}}],{timeoutMs:6000}),
@@ -190,7 +190,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     const prior = claimChecks.get(mint);
     return prior?.claimedAt !== at || (!prior.receipt && now-prior.checked >= 3600000);
   }).sort(([a],[b]) => (claimChecks.get(a)?.checked || 0)-(claimChecks.get(b)?.checked || 0));
-  await Promise.all(due.slice(0,2).map(async ([mint,claimedAt]) => {
+  await Promise.all(due.slice(0,4).map(async ([mint,claimedAt]) => {
     const receipt = await matchClaimPayout(mint,claimedAt,rpc).catch(() => null);
     claimChecks.set(mint,{claimedAt,checked:now,receipt});
   }));

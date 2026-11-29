@@ -41,6 +41,9 @@ figure { margin:1rem 0; }
 .research { margin:.6rem 0; }
 .research > summary { color:#f0cadf; font-weight:650; }
 #houseRows { grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr)); }
+#houseRows article:has([data-sale-coin]) { padding:0; }
+[data-sale-coin] { width:100%; border:0; padding:.7rem; text-align:left; color:var(--gold); background:transparent; }
+[data-sale-coin]:hover { background:#372539; }
 #cardNote,#soldToHouse p { color:#d8c5d2; font-size:.9rem; }
 #soldToHouse summary { color:var(--gold); font-weight:650; }
 #soldToHouse summary small,#soldCards summary small { display:inline; margin-inline-start:.35rem; }
