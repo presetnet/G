@@ -3,19 +3,19 @@
 body { margin:0; isolation:isolate; }
 .sold-backdrop {
   position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:clamp(.85rem,2.5vw,3rem);
-  padding:0 clamp(.6rem,2vw,2.5rem);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-content:start; gap:clamp(.85rem,2.5vw,3rem);
+  padding:1rem clamp(.6rem,2vw,2.5rem);
   background:radial-gradient(ellipse at 16% 28%,#2c1d39 0%,transparent 50%),
     radial-gradient(ellipse at 90% 64%,#261923 0%,transparent 50%),#100e14;
 }
 .sold-backdrop img {
-  width:100%; min-width:0; max-height:72vh; object-fit:contain; opacity:.12;
-  filter:saturate(.65); transform:translateY(14%) rotate(-9deg);
+  width:100%; min-width:0; height:clamp(9rem,31vw,25rem); object-fit:contain; opacity:.12;
+  filter:saturate(.65); transform:rotate(-8deg);
 }
-.sold-backdrop img:nth-child(even) { transform:translateY(-13%) rotate(7deg); }
+.sold-backdrop img:nth-child(even) { transform:rotate(7deg); }
+#backdropMotion { font-size:.8rem; padding:.35rem .55rem; }
 @media(max-width:40rem) {
   .sold-backdrop { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .sold-backdrop img:nth-child(n+4) { display:none; }
 }
 header,main { max-width:76rem; margin:auto; padding:1rem clamp(1rem,4vw,3.5rem); }
 header,nav,.controls { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }

@@ -9,6 +9,44 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+function renderSoldBackdrop(sales) {
+  const backdrop = el("soldBackdrop");
+  const button = el("backdropMotion");
+  const ids = [...new Set(sales.map(([,card]) => card.ripId).filter(Boolean))].slice(0,500);
+  const images = ids.map(id => {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.decoding = "async";
+    image.loading = "lazy";
+    image.setAttribute("fetchpriority","low");
+    image.onerror = () => { image.style.visibility = "hidden"; };
+    image.src = `https://www.trix.market/api/mkt/cards/${encodeURIComponent(id)}.webp`;
+    return image;
+  });
+  backdrop.replaceChildren(...images);
+  if (ids.length <= 5) return;
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame, lastTime, offset = 0;
+  function tick(time) {
+    const end = backdrop.scrollHeight-backdrop.clientHeight;
+    if (lastTime !== undefined && end > 0) offset = (offset+Math.min(time-lastTime,100)*.023)%end;
+    backdrop.scrollTop = offset;
+    lastTime = time;
+    frame = requestAnimationFrame(tick);
+  }
+  function setMotion(enabled) {
+    cancelAnimationFrame(frame);
+    frame = undefined;
+    lastTime = undefined;
+    button.textContent = enabled ? "Pause art" : "Play art";
+    if (enabled) frame = requestAnimationFrame(tick);
+  }
+  button.hidden = false;
+  button.onclick = () => setMotion(frame === undefined);
+  reducedMotion.addEventListener("change", event => setMotion(!event.matches));
+  setMotion(!reducedMotion.matches);
+}
 function downloadCsv(filename, headers, rows) {
   const cell = value => {
     const text = String(value ?? "");
@@ -340,22 +378,7 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
   const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
     .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
-  // Keep the background varied; every face comes from an identified shop claim.
-  const backdropCoins = new Set();
-  const backdrop = el("soldBackdrop");
-  for (const [mint,c] of soldFaces) {
-    const coin = coins.get(mint)?.tokenMint || mint;
-    if (!c.ripId || backdropCoins.has(coin)) continue;
-    backdropCoins.add(coin);
-    const image = document.createElement("img");
-    image.alt = "";
-    image.decoding = "async";
-    image.setAttribute("fetchpriority","low");
-    image.onerror = () => { image.remove(); };
-    image.src = `https://www.trix.market/api/mkt/cards/${encodeURIComponent(c.ripId)}.webp`;
-    backdrop.append(image);
-    if (backdropCoins.size === 5) break;
-  }
+  renderSoldBackdrop(soldFaces);
   const salesByCoin = new Map();
   for (const row of soldFaces) {
     const coin = coins.get(row[0]);
