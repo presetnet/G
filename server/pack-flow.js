@@ -102,7 +102,7 @@ export function parseShopPayouts(tx) {
           info?.source === DESTINATIONS[0] && info.destination === seller &&
           Number.isSafeInteger(info.lamports) && info.lamports > 0) lamports += info.lamports;
     }
-    if (lamports > 0) payouts.push({ signature, index: group.index, seller, lamports, at: new Date(tx.blockTime * 1000).toISOString() });
+    if (lamports > 0) payouts.push({ signature, index: group.index, seller, lamports, slot:tx.slot, at: new Date(tx.blockTime * 1000).toISOString() });
   }
   return payouts;
 }
@@ -143,7 +143,7 @@ export async function scanLiveSellbacks(rpc, previous, now = Date.now()) {
 
 // Count disjoint pages of finalized program history. The live 24h feed can
 // overlap these pages; it must never be added to the historical count.
-export async function scanBuybackHistory(rpc, previous = null, now = Date.now()) {
+async function scanBuybackPage(rpc, previous, now) {
   const scan = previous || { count: 0, through: 0 };
   try {
     const end = scan.end || await rpc("getSlot", [{ commitment: "finalized" }]);
@@ -166,6 +166,16 @@ export async function scanBuybackHistory(rpc, previous = null, now = Date.now())
   } catch {
     return { ...scan, ok:false };
   }
+}
+
+export async function scanBuybackHistory(rpc, previous = null, now = Date.now()) {
+  let scan = previous;
+  const deadline = Date.now() + 6000;
+  for (let page = 0; page < 4; page++) {
+    scan = await scanBuybackPage(rpc, scan, now);
+    if (!scan.ok || !scan.cursor || Date.now() >= deadline) break;
+  }
+  return scan;
 }
 
 export async function collectPackFlow(rpc, previous = null, now = Date.now()) {

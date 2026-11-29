@@ -181,6 +181,9 @@ app.get("/api/assets", async (req, res) => {
   }
 });
 
+import profileSales from "../api/profile-sales.js";
+app.get("/api/profile-sales", profileSales);
+
 app.get("/api/sim-listing", async (req, res) => {
   const raw = req.query.wallets ?? req.query.address ?? "";
   const wallets = String(raw).split(/[,\s;]+/).map((v) => v.trim()).filter(Boolean);

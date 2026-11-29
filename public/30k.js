@@ -276,12 +276,18 @@ function showSnapshot(sources, savedUnlisted) {
     el("inventoryNote").textContent = "Listing comparison unavailable; absence cannot be determined.";
     el("unlisted").querySelector("details").hidden = true;
   }
+  const history = flow?.buybackHistory;
+  const indexedSlot = history?.cursor ? history.lastSlot : history?.through;
+  const newerReceipts = (flow?.payouts || []).filter(p => p.slot > indexedSlot).length;
   el("marketFacts").innerHTML = [
     tile("Marketplace asks",listings?.count,note(listings)),
     tile("Packs bought · 24h",flow?.packs24h,`Partial scan · ${note(flow)}`),
     tile("Retained house payouts",flow?.payouts?.length,note(flow)),
-    tile("Verified buyback instructions · history",flow?.buybackHistory?.checkedAt ? flow.buybackHistory.count : null,
-      flow?.buybackHistory?.checkedAt ? `${flow.buybackHistory.ok ? "Indexed" : "Last successful scan"} through ${flow.buybackHistory.cursor ? "a page in slot "+flow.buybackHistory.lastSlot : "finalized slot "+flow.buybackHistory.through}. Receipt count, not unique cards.` : "Historical scan pending · lifetime card total unknown"),
+    tile("SOLD TO HOUSE",flow?.buybackHistory?.checkedAt || flow?.payouts?.length
+      ? Math.max((history?.count || 0) + newerReceipts,flow.payouts?.length || 0) : null,
+      `Verified shop payout instructions, not unique packs. ${flow?.buybackHistory?.checkedAt
+        ? `Historical scan: ${number(flow.buybackHistory.count)} through ${flow.buybackHistory.cursor ? "a page in slot "+flow.buybackHistory.lastSlot : "finalized slot "+flow.buybackHistory.through}.`
+        : "Historical scan pending."} Includes verified recent receipts without double-counting overlapping history. The displayed count is a minimum.`),
     tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
   ].join("");
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
@@ -292,6 +298,29 @@ function showSnapshot(sources, savedUnlisted) {
 }
 
 let sources = {};
+let salesRequest = 0;
+const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
+el("salesLookup").onsubmit = async event => {
+  event.preventDefault();
+  const request = ++salesRequest;
+  const name = el("salesProfile").value.trim();
+  el("salesReceipts").replaceChildren();
+  el("salesResult").textContent = "Reading TRIX profile…";
+  try {
+    const response = await fetch(`/api/profile-sales?profile=${encodeURIComponent(name)}`,{signal:AbortSignal.timeout(12000)});
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || "Profile unavailable.");
+    if (request !== salesRequest) return;
+    const total = data.totalSol === null ? "amount unavailable" : `${formatSol(Number(data.totalSol))} SOL`;
+    el("salesResult").textContent = `@${data.username} · TRIX reports ${data.cards ?? "unknown"} cards in Card Sales · ${total}. The profile total does not identify the mints or buyers.`;
+    const flow = sources["trix.packflow"];
+    const rows = (flow?.payouts || []).filter(row => data.wallet && row.seller === data.wallet);
+    el("salesReceipts").innerHTML = `<p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · ${flow?.checkedAt && Array.isArray(flow.payouts) ? `${rows.length} matching shop payout instructions in the snapshot at ${esc(flow.checkedAt)}` : "Shop payout snapshot unavailable"}</p>` +
+      rows.map(row => `<p>${esc(row.at)} · ${esc(formatSol(row.lamports / 1e9))} SOL · ${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,"Payout receipt")}</p>`).join("");
+  } catch (error) {
+    if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
+  }
+};
 try {
   const response = await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(20000)});
   if (!response.ok) throw new Error("Snapshot unavailable");
