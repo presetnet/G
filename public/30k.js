@@ -374,12 +374,16 @@ function showSnapshot(sources, savedUnlisted) {
         id && `https://www.trix.market/api/mkt/cards/${encodeURIComponent(id)}.webp`,art.get(mint),
         currentMints ? listings.checkedAt : savedUnlisted?.checkedAt || marketCheckedAt];
     }));
+  function matchedPayout(mint,c) {
+    const check = checks.get(mint);
+    const p = check?.claimedAt === c.claimedAt ? check.receipt : null;
+    return p && receiptUses.get(receiptKey(p)) === 1 ? p : null;
+  }
   const renderSoldFace = ([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
-    const check = checks.get(mint);
-    const p = check?.claimedAt === c.claimedAt ? check.receipt : null;
-    const evidence = p && receiptUses.get(`${p.signature}:${p.index}`) === 1
+    const p = matchedPayout(mint,c);
+    const evidence = p
       ? `<small>Wallet + time match: ${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,`${formatSol(p.lamports/1e9)} SOL payout`)} · ${link(`https://solscan.io/tx/${encodeURIComponent(p.mintSignature)}`,"Mint receipt")}</small>`
       : "<small>Payout not matched</small>";
     return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small>${evidence}</article>`;
@@ -405,12 +409,21 @@ function showSnapshot(sources, savedUnlisted) {
   el("saleLedger").innerHTML = `<details id="soldToHouse" name="sales-view"><summary>SOLD TO HOUSE · ${number(payouts.length)} receipts <small>Past 120 hours</small></summary>
       <p>${number(matchedCount)} matched receipts · ${number(payouts.length-matchedCount)} unresolved · <a href="#soldCards">Browse ${number(soldFaces.length)} identified sold cards</a></p>
       <p>Indexed payout minimum across all covered dates: ${number(soldCount)}.${catalogAudit ? ` Mint sweep: ${number(catalogAudit.checked)} of ${number(catalogAudit.total)} checked; TRIX identified ${number(catalogAudit.resolved)}.` : ""}</p>
-      <div class="controls"><label>Coin sold · past 120 hours <select id="houseCoin"><option value="coins">All coins · sales counts</option><option value="receipts">All payout receipts</option></select></label></div>
+      <div class="controls"><label>Coin sold · past 120 hours <select id="houseCoin"><option value="coins">All coins · sales counts</option><option value="receipts">All payout receipts</option></select></label><button type="button" id="exportSoldCards"${soldFaces.length ? "" : " disabled"}>Sold cards CSV</button></div>
       <div id="houseReceiptFilters" hidden><div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label>
       <label>Receipt evidence <select id="houseMatch"><option value="">All receipts</option><option value="matched">Wallet + time match (${matchedCount})</option><option value="unknown">Unresolved (${payouts.length-matchedCount})</option></select></label></div>
       <p id="houseLookupStatus" role="status"></p></div><p id="houseRange" role="status"></p>
       <div id="houseRows" class="tiles"></div></details>`;
   for (const [key,{label,cards}] of rankedCoins) el("houseCoin").add(new Option(`${label} · ${number(cards.length)} sold`,key));
+  el("exportSoldCards").onclick = () => downloadCsv("trix-sold-cards-120h.csv",
+    ["claim_utc","coin","coin_mint","card_mint","rip_id","original_face","payout_sol","payout_transaction","payout_match"],
+    soldFaces.map(([mint,c]) => {
+      const coin = coins.get(mint);
+      const p = matchedPayout(mint,c);
+      return [c.claimedAt,coin?.symbol,coin?.tokenMint,mint,c.ripId,
+        `https://www.trix.market/api/mkt/cards/${encodeURIComponent(c.ripId)}.webp`,
+        p && (p.lamports/1e9).toFixed(9),p?.signature,p ? "Wallet + time" : "Unresolved"];
+    }));
   const lookupNames = new Map();
   const sellerName = wallet => lookupNames.get(wallet) || flow?.profiles?.[wallet]?.username || wallet;
   const sellers = [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)));
