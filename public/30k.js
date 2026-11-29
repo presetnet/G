@@ -9,6 +9,15 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+function catalogFacts(inventory) {
+  const cards = new Map(verifiedCards.map(card => [card.mint,card]));
+  for (const [mint,fact] of inventory?.facts || []) {
+    const saved = cards.get(mint);
+    if (!saved || fact.checked >= saved.checked) cards.set(mint,{...saved,...fact,artist:fact.artist || saved?.artist});
+  }
+  return cards;
+}
+const noShopClaim = card => card?.claimedAt === null;
 function renderSoldBackdrop(sales) {
   const backdrop = el("soldBackdrop");
   const button = el("backdropMotion");
@@ -158,11 +167,8 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,url] of inventory?.art || []) art.set(mint,url);
   const artwork = new Map();
   const currentMints = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints) ? new Set(inventory.listedMints) : null;
-  const facts = new Map(inventory?.facts || []);
+  const facts = catalogFacts(inventory);
   const verified = new Map(verifiedCards.map(c => [c.mint,c]));
-  for (const c of verifiedCards) {
-    if (!(facts.get(c.mint)?.checked >= c.checked)) facts.set(c.mint,c);
-  }
   const ripIds = new Map(inventory?.ripIds || []);
   for (const c of [...(listings?.geoffCards || []),...(listings?.listings || [])]) {
     if (c.mint && c.ripId) ripIds.set(c.mint,c.ripId);
@@ -219,7 +225,11 @@ function showSnapshot(sources, savedUnlisted) {
   const queryMarket = new URLSearchParams(location.search);
   if (queryMarket.get("holder") === "shop") el("holder").value = "Shop";
   el("cardSearch").value = queryMarket.get("mint") || "";
-  if (queryMarket.get("market") === "unlisted" || queryMarket.has("coin") || requestedTier) el("cardMarket").value = "Absent";
+  el("cardArtist").value = queryMarket.get("artist") || "";
+  el("cardClaim").value = queryMarket.get("claim") || "";
+  if (el("cardArtist").value || el("cardClaim").value) el("cardClaim").closest("details").open = true;
+  if (queryMarket.get("market") === "listed") el("cardMarket").value = "Listed";
+  else if (queryMarket.get("market") === "unlisted" || (!queryMarket.has("market") && (queryMarket.has("coin") || requestedTier))) el("cardMarket").value = "Absent";
   let view = "all";
   for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
   el("binderCoins").append(new Option("Unknown coin","Unknown coin"));
@@ -229,12 +239,18 @@ function showSnapshot(sources, savedUnlisted) {
     const rarity = el("cardRarity").value, holder = el("holder").value;
     const search = el("cardSearch").value.trim(), market = el("cardMarket").value;
     const coin = el("cardCoin").value.trim().replace(/^\$/,"");
+    const artist = el("cardArtist").value.trim().replace(/^@/,"").toLowerCase();
+    const claim = el("cardClaim").value;
     const matchingCoins = new Set([...coinNames].filter(([token,name]) =>
       token === coin || name.toLowerCase().includes(coin.toLowerCase())).map(([token]) => token));
     const scoped = cardEntries.filter(([mint,tier]) => (mint.includes(search) || ripIds.get(mint)?.includes(search)) && (!market || marketState(mint) === market) &&
       (!coin || matchingCoins.has(coins.get(mint)?.tokenMint) || (!coins.has(mint) && "unknown coin".startsWith(coin.toLowerCase()))) &&
       (!tierFilter || tier === tierFilter) && (!rarity || rarityOf(mint) === rarity));
-    const matches = scoped.filter(([mint]) => !holder || holderOf(mint) === holder);
+    const matches = scoped.filter(([mint]) => {
+      const card = facts.get(mint);
+      return (!holder || holderOf(mint) === holder) && (!artist || card?.artist?.toLowerCase() === artist) &&
+        (!claim || (claim === "none" ? noShopClaim(card) : Boolean(card?.claimedAt)));
+    });
     const illustrated = [], unresolved = [];
     for (const row of matches) (ripIds.has(row[0]) || /^https:\/\//i.test(art.get(row[0]) || "") ? illustrated : unresolved).push(row);
     const filtered = view === "all" ? matches : view === "gallery" ? illustrated : unresolved;
@@ -291,7 +307,7 @@ function showSnapshot(sources, savedUnlisted) {
   },true);
   function resetPage() { page = 1; showCards(); }
   el("resetBinder").onclick = () => {
-    for (const id of ["cardSearch","cardCoin","cardRarity","cardTier","holder"]) el(id).value = "";
+    for (const id of ["cardSearch","cardCoin","cardRarity","cardTier","holder","cardArtist","cardClaim"]) el(id).value = "";
     el("cardMarket").value = "Absent";
     view = "all";
     const url = new URL(location.href);
@@ -299,15 +315,17 @@ function showSnapshot(sources, savedUnlisted) {
     url.searchParams.delete("tier");
     url.searchParams.delete("holder");
     url.searchParams.delete("mint");
+    url.searchParams.delete("artist");
+    url.searchParams.delete("claim");
     history.replaceState(null,"",url);
     resetPage();
   };
   el("allCards").onclick = () => { view = "all"; resetPage(); };
   el("withArt").onclick = () => { view = "gallery"; resetPage(); };
   el("withoutArt").onclick = () => { view = "unresolved"; resetPage(); };
-  for (const id of ["cardTier","cardRarity","holder","cardMarket","cardCoin"]) el(id).onchange = resetPage;
+  for (const id of ["cardTier","cardRarity","holder","cardMarket","cardCoin","cardClaim"]) el(id).onchange = resetPage;
   el("cardTier").onchange = () => { view = "all"; resetPage(); };
-  el("cardCoin").oninput = el("cardSearch").oninput = resetPage;
+  el("cardArtist").oninput = el("cardCoin").oninput = el("cardSearch").oninput = resetPage;
   el("cardPage").onchange = () => { page = Number(el("cardPage").value); showCards(); };
   el("prevCards").onclick = () => { page--; showCards(); };
   el("nextCards").onclick = () => { page++; showCards(); };
@@ -597,13 +615,7 @@ function creatorCardSales(profile) {
   const inventory = sources["trix.cardlistings"]?.inventory;
   const coins = new Map(inventory?.coins || []);
   const checks = new Map(inventory?.claimChecks || []);
-  const cards = new Map(verifiedCards.map(card => [card.mint,card]));
-  for (const [mint,fact] of inventory?.facts || []) {
-    const saved = cards.get(mint);
-    if (!saved || fact.checked >= saved.checked) {
-      cards.set(mint,{...saved,...fact,artist:fact.artist || saved?.artist});
-    }
-  }
+  const cards = catalogFacts(inventory);
   const receiptUses = new Map();
   for (const [mint,{claimedAt,receipt}] of checks) {
     if (!receipt || claimedAt !== cards.get(mint)?.claimedAt) continue;
@@ -614,14 +626,21 @@ function creatorCardSales(profile) {
   const now = Date.now();
   let total = 0, credited = 0;
   for (const [mint,card] of cards) {
-    if (!withinSalesWindow(card.claimedAt,now)) continue;
-    total++;
-    if (card.artist) credited++;
+    const recent = withinSalesWindow(card.claimedAt,now);
+    if (recent) {
+      total++;
+      if (card.artist) credited++;
+    }
     if (card.artist?.toLowerCase() !== profile.username.toLowerCase()) continue;
+    if (!recent && !noShopClaim(card)) continue;
     const coin = coins.get(mint);
     const key = coin?.tokenMint || card.tokenMint || "";
-    if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,other:0,own:0,receipts:[]});
+    if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,noClaim:0,other:0,own:0,receipts:[]});
     const group = groups.get(key);
+    if (!recent) {
+      group.noClaim++;
+      continue;
+    }
     group.count++;
     const check = checks.get(mint);
     const receipt = check?.claimedAt === card.claimedAt ? check.receipt : null;
@@ -633,22 +652,26 @@ function creatorCardSales(profile) {
     }
   }
   const entries = [...groups].sort(([,a],[,b]) => b.count-a.count || a.symbol.localeCompare(b.symbol));
-  return {entries,total,credited,count:entries.reduce((sum,[,group]) => sum+group.count,0)};
+  return {entries,total,credited,count:entries.reduce((sum,[,group]) => sum+group.count,0),
+    noClaim:entries.reduce((sum,[,group]) => sum+group.noClaim,0)};
 }
 
 function renderCreatorCardSales(profile) {
-  const {entries,total,credited,count} = creatorCardSales(profile);
-  return `<details class="creator-card-sales"${count ? " open" : ""}>
-    <summary>Card sales by artwork &amp; coin <small>${number(count)} identified sellbacks · 120h</small></summary>
-    <p>Share is the portion of this artist’s identified sellbacks by coin, not a royalty rate. Seller columns use wallet + time matches. TRIX doesn’t publish per-sale artist payouts.</p>
+  const {entries,total,credited,count,noClaim} = creatorCardSales(profile);
+  const catalog = `/30k.html?market=all&claim=none&artist=${encodeURIComponent(profile.username)}`;
+  return `<details class="creator-card-sales"${entries.length ? " open" : ""}>
+    <summary>Cards by artwork &amp; coin <small>${number(count)} sellbacks · 120h</small></summary>
+    <p><a href="${catalog}#cardData">${number(noClaim)} cards with no shop sale recorded</a>. These may still have traded on the marketplace.</p>
+    <p>Share is the portion of this artist’s identified sellbacks by coin, not a royalty rate. Seller columns use wallet + time matches.</p>
     <small>Artist identified on ${number(credited)} of ${number(total)} observed shop claims across all creators.</small>
-    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">Sold</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Unresolved</th></tr></thead>
+    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">No shop sale</th><th scope="col">Sold · 120h</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Seller unresolved</th></tr></thead>
     <tbody>${entries.map(([key,g]) => `<tr>
       <th scope="row">${key ? link(`https://www.trix.market/coin/${encodeURIComponent(key)}`,`$${g.symbol}`) : esc(g.symbol)}</th>
-      <td>${number(g.count)}</td><td>${(g.count/count*100).toFixed(1)}%</td>
+      <td>${g.noClaim && key ? `<a href="${catalog}&amp;coin=${encodeURIComponent(key)}#cardData">${number(g.noClaim)}</a>` : number(g.noClaim)}</td>
+      <td>${number(g.count)}</td><td>${count ? (g.count/count*100).toFixed(1)+"%" : "—"}</td>
       <td>${g.other ? `<details><summary>${number(g.other)}</summary>${g.receipts.map(p => `<small>${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,p.seller.slice(0,6)+"…"+p.seller.slice(-4))}</small>`).join("")}</details>` : "0"}</td>
       <td>${number(g.own)}</td><td>${number(g.count-g.other-g.own)}</td>
-    </tr>`).join("")}</tbody></table></div>` : "<p>No artist-identified sellbacks for this profile in the window.</p>"}
+    </tr>`).join("")}</tbody></table></div>` : "<p>No cards identified for this profile in these categories.</p>"}
   </details>`;
 }
 

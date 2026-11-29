@@ -33,7 +33,9 @@
       <label>Market <select id="cardMarket"><option value="">All observed cards</option><option value="Absent">Unlisted in snapshot</option><option>Listed</option><option>Unknown</option></select></label>
       <label>Pack tier <select id="cardTier"><option value="">All tiers</option><option>base</option><option>hype</option><option>viral</option><option>grail</option><option>unknown</option></select></label>
       <label>Card rarity <select id="cardRarity"><option value="">All rarities</option></select></label>
-      <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label></div></details>
+      <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label>
+      <label>Artwork creator <input type="search" id="cardArtist" placeholder="Exact TRIX handle"></label>
+      <label>Shop sale <select id="cardClaim"><option value="">Any status</option><option value="none">No shop sale recorded</option><option value="sold">Shop sale recorded</option></select></label></div></details>
       <div class="binder-tabs" aria-label="Card record view"><button type="button" id="resetBinder">Show all unlisted · clear filters</button><button type="button" id="allCards" aria-pressed="true">All matching cards</button><button type="button" id="withArt" aria-pressed="false">Card gallery</button><button type="button" id="withoutArt" aria-pressed="false">Mint records without artwork</button></div>
       <nav class="binder-nav" aria-label="Binder pages"><button id="prevCards" type="button">← Previous</button><label>Page <select id="cardPage"></select></label><button id="nextCards" type="button">Next →</button><span id="cardRange" aria-live="polite"></span></nav>
       <div id="cardRows" class="tiles"></div><button type="button" id="nextCardsBottom" hidden>Next page of cards →</button></section>
