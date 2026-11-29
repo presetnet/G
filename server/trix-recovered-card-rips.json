@@ -1,0 +1,2145 @@
+{
+  "checkedAt": "2026-11-29T05:18:46.954Z",
+  "marketCheckedAt": "2026-11-29T05:17:13.779Z",
+  "marketSource": "https://www.trix.market/api/market?kind=card&limit=100",
+  "doswapzSource": "https://doswapz.com/api/trix-boxes?market=1",
+  "links": [
+    {
+      "mint": "Cvy2jJfxEKqSMNr9Hx5QKFvDdaALNirZYV7ttg57cPov",
+      "ripId": "7819189a-f50d-4de3-957d-d192839c16be",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "JDDF5U1gMccsN4fdqLneENM5DHzotvxZWB57ak82suui",
+      "ripId": "10416654-2dc0-478b-ad5e-2477f923c0c2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GmCsvj5nkMgsBVZigsi6FUoEi8agqamiEKki4e3MQAD6",
+      "ripId": "23920fa5-7f3e-4da3-b601-7544c117ac84",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BSH4J2qs4SUbe31GL36PfNXqndDZ8wPCEtofzJGwaQ5c",
+      "ripId": "b9dae506-d04b-4725-a230-339be2bcd931",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Axn1pnPjokHTgxYjhMsvBnDSkXCqVf9arQMFEdX1jZQS",
+      "ripId": "9022d993-8fef-4280-a6bd-6e00c3630486",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EWBSpVmATmFN7PKyPkwn3xfc1QnFkangTkjqFxDmNqxd",
+      "ripId": "0f97708e-89d4-4c4c-b031-ce4f121b260a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2kSmK8eaHDapRXQEH4H4wkppqMeuCLPzXNndS48293r7",
+      "ripId": "6d624473-8245-4433-bdea-d4189b7ed4e8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FU1jtLUZqW2DqvQ6Nf2vWgk5TUcfoPwnEz31how5vJ3q",
+      "ripId": "b475cc84-0159-4f4e-8e71-97e52139dcf6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "77i9r28ZKLjKJAyAQWT5j9N311RAGGxbmPwZsJXUEgym",
+      "ripId": "78592d75-d54b-4b8b-a4ec-019f177ab4d4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9aRuX5cAnBSFPEEjexrj9Zes6mfqMqq5YTeMo2VuUTsq",
+      "ripId": "e62e53a3-ed8d-4dc8-b096-15cdba2cc1ee",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5H2nH7MY1Avd9UCQ3cxGduKM1ivkdCurVTz3tYAAuRSB",
+      "ripId": "4918d192-90aa-46dd-8e37-200ed6e6a7fd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DURRA2rJpH8NqQ2r9yxxF9A6KXZVo6ZmaS2SQw8YK71a",
+      "ripId": "101b7952-5e46-4180-b3c0-4795b3084fee",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DDiywx2FWbkEbC3Byb847hrMnZ6V8YKGaRN6Xs1B2RNg",
+      "ripId": "e96c816d-364d-427d-8772-da478246e4d9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "B6f2qeRui8shC3JdaxzK3E8QYreLp5rgajS88Z7DsvD9",
+      "ripId": "25cf9b7e-c621-4357-9545-61c318e3ddad",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "92WFD22bWaNngcErR3rC3ByP1AVaoE8hYc1roEpnwNUq",
+      "ripId": "3690d288-0e19-426a-9372-396939992e42",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "23iumowwrpcdbBvYjeuesboYXVCGjBuCfphm1g5VKHQY",
+      "ripId": "621bec87-3a64-471f-ad1e-14d2fef5d15b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G3mDa7hrLG6BT7K6h8KJWXKLD3cEWuknTdQ18rxLLFBR",
+      "ripId": "6ed06f86-f7db-4b27-a19d-b82c6f32fe99",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4zgkpNVNUgxgtkSyBcReqb6PTjsoty8XKg3UeXDwrkKL",
+      "ripId": "52504a3c-5d6e-46d9-8519-27681c7ec8ee",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2sybaKigvT17RXGievpEysCk29K6JPA8uBf8PaEez6tC",
+      "ripId": "c756dabe-d8b3-40cf-9222-3650103ff210",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5LxGqw6t5EZSrSM6QXjzmd8SQGDuZJjhH71GeFaaryfV",
+      "ripId": "fffa6da1-96cc-459c-b52d-f1b31e6657a7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C7XAWBDhiJ3rsBnXL3QtUwn5kSDZKfJZtRi2yHKBxHjQ",
+      "ripId": "d02fab54-47c8-4b43-a8f8-de3319b2beb3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A9kkFbjVdizbRvdxqwcDM698o7wpwgy3xqrJjrXG78GP",
+      "ripId": "3550da49-e1fc-4d67-a215-09fc1eea5f35",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "43BrSkt9A3RN6tJrHVGnP1Cd1PFpW8mcq4d8HZFGU2yp",
+      "ripId": "a0ad42c9-9c7e-4c91-bdd1-348453d012d2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6qe9fMaYJ7M6Hwg6DA4CScrnnMyGbM5sr7N2huYRcZtf",
+      "ripId": "abf53204-2c32-476f-8837-e2e38fe496c7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Ao6Mj52vQ2zVxS8TaVRAxbi9PMV45Dizvfc11rA91E7q",
+      "ripId": "e6f30538-18fe-4d18-ba46-8c157de1c59e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "rC1p7ntk3degg92AHJPmKxfAQyeu7b4nFbijtjEPDBr",
+      "ripId": "e0f0c8bc-c9d3-48dd-aa83-826993deee41",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EGkMfqoWsbdDJdBNhHQvH1GNihTscFPeJ3XJa5UY7vKu",
+      "ripId": "5ac32ea8-86ab-467a-a1a0-c9b1f61b9697",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2k7BXF3tmD5nLvddMxtVtfWJ1mx8UNJkLtPSZ672gMry",
+      "ripId": "0b227bcd-6f5d-435e-8b32-950f382312cc",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "APU"
+    },
+    {
+      "mint": "DmBYcsrbB91merSYQ5uSbTP5h8GDvqMjNj6DeJLVDmX4",
+      "ripId": "f6bb4b03-791c-4e6e-adff-804312cb5a7c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8HbNHbQMwV6zVPoj9LcbWw7KVmcZ5Yqy84KfEXftvzPM",
+      "ripId": "206cd1ab-1ea2-468e-a335-c7cbd19dac8e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "86LQC8no9yg792WpyvYcvWFrZLJ1PoduxMPyURnbuaVK",
+      "ripId": "1ae18374-c3a6-47a3-afc3-71f8eb101ec1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CjH25BMgKR14h6C5kXUiGVrWEDw5CSXffoGKdvDG8oNg",
+      "ripId": "289e246a-3a84-4002-b368-85e5b943d24e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7hKzpsdAu7PHoUAEjsKuDKLrPfm1T4k41sAFFmGwd5RC",
+      "ripId": "421f904f-4754-4379-b771-fd7113fd9bb8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "82ZLyj4tYBT3GnStaNtnf2MvqneKamgMA8F56FspzHgH",
+      "ripId": "d4eaf778-007f-45e2-b2cd-ae755d48a707",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EKgpYHJdnmfKHERc3bWVLGqPLvvbY1wNVLRyRnjwSFpw",
+      "ripId": "6e9d5d29-3e7f-4666-9523-f56c2c27addf",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "NORDIC"
+    },
+    {
+      "mint": "96xURNhf1vMLNP7juuFNqPQ6rkbfA9kX52aPKjYU6LQ5",
+      "ripId": "1a81592a-46a4-4669-8732-d9e1ec88b16f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4axbrPYKXpbieyJL4262euytps1Zh9tNZQw4Vt1XE5Hq",
+      "ripId": "c252f51a-65cd-4d7e-bd82-8ed002a83a48",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4W2PQvSuqgAM3Zvxse1hxmW91whACAHsYtuBcug5J8UJ",
+      "ripId": "74418c24-9ac4-40c1-a501-403bd62a3c24",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4KU5rAbiyW7F4u1FouJQhiN6Kdn5RDefjBmMtKmL8t8b",
+      "ripId": "9dcdb95e-7061-4a6b-81f4-4da9d35eeeb3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EyyYKGi17bkGtgKpV2GUcjxA3cY2BrXgr9FpMGCZ3Zfr",
+      "ripId": "eba12157-6e99-4e4d-94d1-665a007e9dfd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ByGJYv7p24AXjaktrt17gMcguHaAQBiPGNeVaMLtNkF1",
+      "ripId": "e4c99792-b522-474c-b984-34a3250fd8bd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GtQrps8u568WSKyDUkX8fDSvUdyAN3eYGi682mpdiAD6",
+      "ripId": "69e35dc7-9ec1-46a5-bcb9-b38b98fd76ff",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4sJAYM48ctHaMBVKU9Ye4ipMZJckfbymxm4bdYHeNMPF",
+      "ripId": "aed0a3e5-f960-4e2a-9d04-da552e9851eb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CQnAALBknBwCA2fb3wf3jTUg9XHsxJULPNXY7dHbQXvG",
+      "ripId": "9784992d-f4cb-4990-9051-e5264a165f0f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8kbKxB4gKfAjnzeHg14ByhF7UTmyMNMiuSzSncn7vtui",
+      "ripId": "a5c2e210-4b45-47fd-a901-0c701b31a595",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BM9w2hFz2174gsv6BJ9vQ4DucMHqRVrtDvA1AzhX1vAC",
+      "ripId": "7221ba95-d91e-4ffb-a6d3-aedb509cba6b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Ak9nrjgcESBgM1VBX8BwmBo8eFrGTVaxdjzNRigwmNL9",
+      "ripId": "afa4c3e1-3bbd-4afc-bd3c-8a735480f31e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HAbVxBUuw35TAkqyTPUNngHDRe1cC7X2gx23rKQvKrwf",
+      "ripId": "087cc9e7-6741-45b3-acd9-6f4008257346",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6ri2LbgkHj21eyh37Z9zKGCDQndzmDzMsxQRzJ3Gqq3w",
+      "ripId": "5c5fad2e-136b-40a8-becd-df6de720fc43",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2Pk9WsoSnNAzfWkcuUHST9bwUre3UpKNVz1PyFys6noP",
+      "ripId": "28f70e59-49ab-4edd-a1f3-1197768d42d9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AirRkGooaVdbyHS1Wyzry8Yfx279cQoF6Co65gZTiuzo",
+      "ripId": "aa0c1655-8d5c-4cfb-866d-452c164f8877",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4rHhnpR327uWMwvssG5KjT21jJMyu5FXftSoZ18v6hrQ",
+      "ripId": "7c5fe760-7071-4f5a-b919-f73ac7743349",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BSBGQvQrGnRW5C4hQ3JCVyBd2PgtWr7hgg1WfJ52mXWv",
+      "ripId": "7c9b4d5d-c3ff-47f8-9da0-ba94e48bebca",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G56AbQvVkbAd1ZrtLG3KvNgvBQaCRGoVZ2vJXYfAbV5S",
+      "ripId": "9a1b35f5-cfd3-435d-8b95-65aceae32f59",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DqTw7h7JJLXZf7uWfG4egzCbBt9X8w2i54PZ9XwbSCbJ",
+      "ripId": "2c772002-472a-44f2-824d-6c5863459894",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "JApt97LUxCQSZNu4m32EFaE9m5AkcPNoPdFAUY8skR5x",
+      "ripId": "4fb7e33d-834c-4722-a46e-71e53d58140d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ubzsVbX98Ddz6LewUqsoz3VTHAE4PvguX6zdyu2S6KP",
+      "ripId": "61c03687-6849-41d1-84eb-4b8aebf6ff00",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9j4WCCaLN5FCsL3iyrnN2dQVXYjNvj1efkddjTmT8aFb",
+      "ripId": "25632e6a-5ce3-42f2-b2c3-f5baf1b34297",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9hxE7Hy1AVRJcapgAcNN3QAsHjnckwYFGLxocw2utsz9",
+      "ripId": "d56df44e-8f5a-4279-b0b5-01676812fc0e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HNnjzpxSowm4wwjgPZZGfFEGzQjuaDYtSncqquRXQ1TL",
+      "ripId": "bfef16e3-9f94-417f-864f-bbed4ade3444",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2HWeZ3GkjMAHtEYz4KMAQAeqbnRTf48Ju8CerssymkLk",
+      "ripId": "d6dbb989-0540-4d11-b473-b2843d180695",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BbP3gfwgoVxcqwTG7WdoT1P1GosE9ogBRNgqUJs1zeXf",
+      "ripId": "b8489757-1079-4042-84c2-acddd541845a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8Y3UDXknDxKHouVYL7LRbuZbBAgJyBn4P7CKkYJFnCBK",
+      "ripId": "026c85de-4f67-47d1-a442-c8769ce70a1a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8Mwh4ebFnCUxFZK759UN1LbqAAAo38eSbr4irmgRH6vK",
+      "ripId": "4255e578-7824-4b17-883e-1af842ff2f82",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Hnx36i76aWuj3Cxf4dZ1fkCoBY6Xu1EP2tvZ1SyTKnGX",
+      "ripId": "26655e19-2474-4710-b1b4-5f5c7d34cd0e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5ALA67EtgQjpmpin9GA1xQbnvjj4SUqMdrb1sHuXiimu",
+      "ripId": "4d5ae94e-fe7c-480e-a763-2a8c9b64260e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ChugtUQ8LLHHVVSJnBFqKLnXn8iwJjYQRYTXDcTZ5wcP",
+      "ripId": "8b234407-895a-4b88-b2df-73787b8f67bb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2ae9Ptn4zpkFiBqrUZ1oQzudrNNCu3ykD3CD7cBBK62P",
+      "ripId": "3fed07a2-ebce-43e5-8b51-4ce3a6ed8334",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7Bm9JWYU9XSgj3iqzLrHbjYNTwH3XvLgymw4GU2HsLTn",
+      "ripId": "fd5780f0-c283-4ede-97b6-346e75238d13",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "COPE"
+    },
+    {
+      "mint": "5F1Xd3gF8oygwciQfPBXV14TD8k7mcbdU4vVeWTx8H1Q",
+      "ripId": "f018b82b-f105-47da-b61e-7bb0f525fecf",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6Ho41F6ufYigx3J1grmz6NzWatSovUwtR8CU6ksmeuia",
+      "ripId": "2a0c6567-57c5-490c-ad28-8d5535cf9e1e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BQwD9q9JGWoNsvLGtPRWXoBgxXPkk6ov7cJCbUG75szi",
+      "ripId": "01ba63dd-e2b2-4a4e-b45c-ee7ce9aa116b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5TfvFq6GtDo2d4WkgRSq4FqeUTLLo6NmjiVPGzen1gXR",
+      "ripId": "0e5357fb-87d5-4336-a429-34a9bdf5adf9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "925WUVnAUEkQYNyczoRi291hGjA2iDTyYFpzm2h28zz5",
+      "ripId": "3f9f06ca-1c8e-47bd-9b97-0e832287e549",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "COPE"
+    },
+    {
+      "mint": "4tfn5aB1v8AFvb8tHde1TSJVNsMAUzaX9yHP2ZzzBK6G",
+      "ripId": "9f3a8eb5-a33c-46ab-8d08-463e58f1c97f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4CU3HfmLxxGR6fPRA5J3VPQXR7ATHdfvmLLaHUnanY79",
+      "ripId": "a3b54a60-f6eb-433c-bda6-a59e4868990d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5d8yycpdkj7d1aDqqG1AwLXtZ6LLsN2G4gRztamVYvsC",
+      "ripId": "b6c8687e-5a06-4e48-b4c6-8bf21a4363d1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "92nGzV4p5YPbRzRzdumC96cpJ1wqaLvHwimEZKbiTdJP",
+      "ripId": "621a2e43-a249-4c96-811a-2dbc5eb35add",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HwUy3war4p3bTz3hfdtRsc1k19XoMfGQQ9zbgXusk5XN",
+      "ripId": "eb46b995-0e52-4000-ae3a-5c009fb44c50",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "45jkQiFrrpq1GEGD2DngbEE16yDt34mwNuPMQCsS2MxW",
+      "ripId": "7cbbeef4-a5c8-492e-b204-d74296c5b0f5",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "HOE"
+    },
+    {
+      "mint": "C3xfmezhxW6nxapzD9RKhq4LWcwDBGXA39DwEkoAyexL",
+      "ripId": "e3d63dea-5229-4bb9-a5e5-2de922466c33",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3iDuk7EYUqNBDg8BJiH6Jy2yfZZZJDRnRF9xXGpZgDiB",
+      "ripId": "e4be7b89-a960-496a-b735-9bb66884283b",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "YS"
+    },
+    {
+      "mint": "238Ft6MvgJqGKHU6WFXRKhoxkEiuyp8kNgrix3445iZN",
+      "ripId": "e290b2b9-feb0-4d13-b29d-7aa93da7df0c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4jeUjWNfsWXbgaUSGDYw5SXWE9syT7SPvEWPsQuQV8ud",
+      "ripId": "3ae39971-49d8-4ec7-a0d4-12b5af8a02af",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CZm5y2yTaZ2oM8SPU64jUiCyiah9csyrCU7Knq7DizoS",
+      "ripId": "01df1473-aef4-4b09-96bd-ec130e81b434",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7JFWRcLuVHAbkBzsWFcdtk3Qf8hyt5cACEVAhUresMxW",
+      "ripId": "5726ddfb-1b07-4950-b210-e0b0c2b85fb6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "uXWP9EAYokMpJT7MpwLzhYwpFT63cmdQprxATYWSkHh",
+      "ripId": "2cfc1381-7e70-44b0-884e-5a76b5651f84",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "H2LwGh65HyKM91xvsPY1vX2WBwLxovCNoJR2v7cpLwpk",
+      "ripId": "5f033237-b2c5-499a-bb7e-8b7b97b4db1e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GvPBofSfRrex1LZyNsSSY57xG23EmBS43UJiX8jCGmJo",
+      "ripId": "9d1b57f6-d9f2-46df-8cfb-a4dace6c80df",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GWEy51kNyUVmpumeBmCdWXGzgW6ANtHs8rSdWrfLxfph",
+      "ripId": "3284f073-aa69-43f9-9938-bef45f7fe975",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FcnwSwuAd2Bg53fYK1ZZnzZeX4x6C4LLdr6ZwTmPKBEb",
+      "ripId": "abcdf407-e3d5-42af-8e97-df69b3760673",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "aUcSPbjKS1tLD4mybnGqegogAKewt5G6Y7U45dDu3NS",
+      "ripId": "63351251-1aed-406a-8818-8d65d6905f5a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DRmtkoR7boi77isRAGzoMyUTN7oLKHW3EogwjegyrkG4",
+      "ripId": "2f01f0dd-660a-4776-91f1-251af7fd4164",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5sPxYRfjmykfSSoaMwdqgNFEgCDUkUvweJLURr5Bshn7",
+      "ripId": "dde084ae-f838-4c81-94ee-4c8985c6444c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6euqMWxQ4Hh7MniETqJvNdjp7f5RuDpLL11UyZfu3Yrn",
+      "ripId": "8c6a031d-3072-49a4-a2cc-9496f0baafdb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DC3LB9XgEzTXaB7JCPHEXqr9ztVJdPbVT3bszYdBQQJ6",
+      "ripId": "8b3e883f-c0cb-4358-9d6c-c1b35722fa3c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "D3WafLavqi3HwFVVqgwLx4Hiw6b12SLXajrSFGvMBx8",
+      "ripId": "a9fa6cf0-e261-477c-9873-bc45b8c3e65e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CgNP6KbroT3dv6oGtQFsvtakXpr2vYfNkgpdPmA2ZYBw",
+      "ripId": "325c2a56-e0cd-478b-81d4-6ace695d827b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A6iULQC9z64xtLwFnZaULysG22t5QHci5wVvD19Uqr78",
+      "ripId": "8d5c3462-79d7-4f4d-9c91-dc0df7c4a4b4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9XLP7yQa4yHTjaPZzsHQqt6twHBiqkpDvshWAgWfu6eL",
+      "ripId": "e20892ac-9dfc-4803-8fd8-5ba2725fc5bb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9g8HstdE8EGPyiNMi91Cq9hJ6jwoUTcULTzYDF9gowbL",
+      "ripId": "25b7e9da-e9ed-46cf-8496-a3b653d02ac3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5Lw9zNifgsaSAfxFDat9GF1zC6HFNdjYCx96ob55LqTJ",
+      "ripId": "3bd94a9b-b45a-4f25-b524-b0fd8dede56d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9ijmFYgKhKtkka4v19DyQAqk9jQyi6YK6vQNJK1TugaL",
+      "ripId": "16955582-d169-43a2-93f8-5578ea091ccc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DWFBEaFSMs711bW3FMmFutiZ56iSqVYBgiwndni1PZ4D",
+      "ripId": "8b4da66e-e820-42a1-991d-052adc215876",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4ZBS12GzrqP5NeH2o14sskxU5mD7skZQat8r6Br5Qz2Y",
+      "ripId": "8da859f8-25dd-475d-93a3-1c84ecdefed0",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GBaJizAmWabzPhXSU2ibMsdfXBuZeA6ymdfEZjFXRdCd",
+      "ripId": "a60f70d3-9de5-4841-93c3-836c95d40f4e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6Q5VAKE6m31SuqGtjraoKhe9wGQBWfWB9JTJf9VfdbSS",
+      "ripId": "0a954b56-0629-4786-97ff-75ff87ee956e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "D6DtciJC6LKz23nGqfkjLR6GDTiNxW8PqPWCBfXesLxc",
+      "ripId": "c22f3d3c-76da-4134-9a92-7ef368ad7031",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BWaTqhqoKZLMDLH9f8mKxssUgD39PcKHzMugaUYD7ZYq",
+      "ripId": "65fb360f-e709-478a-bbc6-fd46fd9439bc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GnJ9wR3CsM7VrWFqpjYVmPN6JpYYg9nxyMPJcRFEnUQ8",
+      "ripId": "91fa9c64-68ee-4b75-9a27-6456ab8e37d3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EqA2i3jQGTbmo2FtUZsRiDNeM7juYZwXfYTrdJ9RN1bk",
+      "ripId": "6fa6b7fe-59dc-4a34-852f-b7d559b85942",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C6imPYsCiasqpgHbeDZT7z6YxKdnpWWainKXenqN9wfA",
+      "ripId": "76eec75d-660c-4bc3-93ae-bf0d17f678f3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "VDQUS1uGTv6R7jKfyBC6TB7Zs4uM4pjtkLSZqr73ZJc",
+      "ripId": "9afbb559-a0d5-499b-a199-890a5a6e513a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BLWCt3s1GENvv3G2FZ9sMfA4oyANLK7zkAEz3k99dJaA",
+      "ripId": "a7589d4b-ecf7-48b9-b40c-9088b52aaa86",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BAj1M1PrfomcPx5h7MCEiaCjm1betJDbvHMXrKF71kUw",
+      "ripId": "e48c8580-9e8e-4552-a2fe-90c72ae1ff88",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "59F14vitcCWi5KxxmWUhFr8CNxbnBYbBCei1u2oxCKh",
+      "ripId": "710d9949-4d72-4f4e-ac02-82f338538550",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "DCA"
+    },
+    {
+      "mint": "2dPo95kvCcmiaGpfUUr7FR9eFSvedQB5uJeD4WvRq2K8",
+      "ripId": "35206934-9c91-4911-91c3-120c0ca52ce5",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "viral",
+      "symbol": "CELL"
+    },
+    {
+      "mint": "9V5fuGae5bxkG9TNWurEfVJfYxbJg1CiQ8m3KRPXzVXf",
+      "ripId": "c4e87c2d-1334-4bd1-b02b-57f47a04ed5c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6k8tg8bWpGfJJPB7TWfGZwh1HZncSwwSq35nfrMJai8E",
+      "ripId": "d70d66dd-c0a7-416b-80b7-0acb8f763c8d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3KnVJfiUZGzH7PSQtGnaR6Z8pZKitzdBUrPwK8SFUgHr",
+      "ripId": "aed513bf-4761-4dee-aae4-bc9ab7cac750",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5JR4DrAK2bMVFpQRqYTgW31zDBQfdNcvp2SL4FG6TAhK",
+      "ripId": "a0012dee-12c8-43b2-a3b8-2c0058c3d2a5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3X6oZ4ctCCNked2YRQjGCQrKbzzW9gTymUUayx48asWb",
+      "ripId": "8f08d28e-64f7-41ee-8d99-3b931d0b67a3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4bRqjk2ox9eJR8hXLJzzffuiHfsMa9XMc57cQy2cogGR",
+      "ripId": "29d42261-8f5f-447f-8cb3-804d451fa0e7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6rNpA8wr8HfKFHKWRKo5XqKM7KGf8TzJPpyVRGdoChkH",
+      "ripId": "c27bd822-4eaa-4bab-9355-94a3aeccabf1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6S3U4ADu99HoW2254Q9UsJicrK8kBu37yKKU6Ld2g11D",
+      "ripId": "55d0c600-39ca-41dd-b92c-5b77f68022de",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Cp4HuwyrVZuNbXsuF7c7fQphtA5xpmmLksJHxSU2ViqY",
+      "ripId": "b129c64b-c197-4924-87f6-a6549ee8c9aa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8ot8Phnm2kp8Pu8RA93Qz16YJ8HKbuDiny2gSfW2J3m7",
+      "ripId": "dd3aea0b-78cf-40ed-b4c4-b0c7160fddaf",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CpvMnFHQzoisGX9syPPdXU3CD5DxVLf5vcE4Nb1Bd48W",
+      "ripId": "ea6369da-8c09-41ac-9a64-a289204f8380",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CZR6PsiLf6VengW9HTZFJHhfmnnjqFV4HyonFsWvx5JZ",
+      "ripId": "6748b7ab-0890-4c08-a2ee-9a2eaed14d6c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7qX7PMfU8PhENgZDnL8tQE2oURdMcLFYitMjWcYr9QiS",
+      "ripId": "2892a57f-8054-41d2-80c9-8536dcd43b2a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DYrWzxYMS9tzFGFcBZCX8WzYVZRkibtBEnsntyjSLExK",
+      "ripId": "388fbe39-b421-439b-b8b0-6d4fa997d143",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3cQdLijBr4pzSyynx5fV6ihrAZsA17JZoMxdCWFpCK6E",
+      "ripId": "98740b06-261f-4c30-8b41-9ec87c88989b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8g1jsFqQ8BHqFpdus74bUScq3Zy267msi6pXQ8wbRz9o",
+      "ripId": "6427fd39-0dd3-4511-9896-9fe1518c43fa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8E84AfTQpTKmyXmD8wYub71bfmAyPKMNKgz7idzScrea",
+      "ripId": "720f24ba-4651-4a5e-95f2-57b0d680d7aa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EjUyeopBPsUTgTqysMKyhoc9PdH7nxGB4x85TWAvPsjr",
+      "ripId": "1bdfeb13-be98-461d-b9e5-fe853905b302",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2xrkepKjRHn9oqL5NrDGHcu3qD33zg51em5jezbxjsNJ",
+      "ripId": "b7e95e51-e6f4-4ce2-b316-329dfcb1e920",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HWcSg7gCemZqGgczEiJ6fZHQtitQqboeKR8Nxw9McvY4",
+      "ripId": "d8a06d7c-b350-4688-88f0-b87dd8e8d63c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "SFZNow3HwaqUKmhff1nqNNhKn4kjuGQyNpimdv2xWdq",
+      "ripId": "e8817a5c-ff56-4591-a039-7c0dcf08f8df",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7R8tEQxTHkvWBbNRK8135aHUD8kJpcNVXuTdfvKaz1kj",
+      "ripId": "3abb8c13-57b5-47c6-871e-719cdd75490b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3EtZpLqBgz9oFkKQC5ueLWKSQK3hduT9YDevp3igUe6t",
+      "ripId": "518a48c7-1573-4282-bef1-f7f2184a997a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "wWXrEYCoAAxxiQFrpPCrvTwDxR798E53M7A7zTwPRc3",
+      "ripId": "364b6cda-2666-4798-a009-b5a2106591e0",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CAsEfkCwnMb7cfuApPp8x5aD6Meg1mARPeucfqGXXwFJ",
+      "ripId": "df859369-9ed8-45b7-af7f-a948cac68516",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "vkjimARAZhvjSrukBGtLGECS7nNtVX7pn3rRFWtN7mN",
+      "ripId": "010228f9-16f4-4468-b4cf-030694b971bc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Dd7S3AW7hUzqpRY1TrhutYcQEiUdMirzKsXBMDyMAM1i",
+      "ripId": "d91bebb0-5891-4a0a-93b3-7fc8b664659d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "NZULv7fkXmjhjkn2z9eooY8issWKRfmxkPWt77Hqcd3",
+      "ripId": "84bf7306-e46b-43db-a9bc-e40a1d384ff2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "z7PU4sn8KsDSSurpkmkMjaqvdXkUHHZivbK8nrjBkVV",
+      "ripId": "a004079e-b7ef-4d28-b4b7-839fc6a5a45a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FWP21rJS1K4F198Kk39pkrRYLUaLGzjQuEsAhXqD84vE",
+      "ripId": "038ffafe-5eef-4df9-b3fb-8b85782e59f1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6guvhMbFuB8hGBbarbHEooP8SPrrzYve9BDXdX97U9Mu",
+      "ripId": "18408b73-201f-49fb-8057-819649e3b9a7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5vh7MS3Td36Ab2F8gbG3k81JiFkdnpnkd9XrppND9tXR",
+      "ripId": "5f628cd4-f0bf-4e98-b265-8fab03b35aaa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Fvm654DtHbELkaXg96k1uVzYLRbuLQ2YnjJQ6A7uXACG",
+      "ripId": "6bf4f885-65c3-49a7-9f98-e2cbe160769c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FgRKGmCphn5pDkjtY44VNsNw1ScBL3GwV7u5SBY6KM7r",
+      "ripId": "e6f91624-c7b5-4591-aaa1-d713e1a14c25",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3A2MHxkFcNNyVnYhdYYhzWxDYKiTWQdw7WgXhKgHFHRE",
+      "ripId": "2c3f00a8-0e4d-4714-bea5-ee5aa8c33feb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6gsxCHQxVuRsojkf9xXA37byEdiBs18y1nfpvvRWcX5t",
+      "ripId": "3bb1cb62-4c23-4b65-9d8c-e08ea0ffadc6",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "COOK"
+    },
+    {
+      "mint": "8n1Nxyb2iPE9eCaAQ1qeiBPFkws5zJBeK5rZy1tHP6Ed",
+      "ripId": "792a37de-8f85-43aa-98ab-c2011adecb06",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "911fwPJtD3mar1TXXfuizsWhPtN793RMko2wDXJVi1GS",
+      "ripId": "e4a29b97-9046-4509-9246-3ea8d8e228a5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BiMP1n4m3kwLViAmz36BYRNgUZ5EME62QsM9VVxPcy49",
+      "ripId": "5f077706-1f64-4540-aa89-f524325ee062",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BNtJWzj6M6BKiconvmnt9dbADSRREBHCyXdUES5nWLE9",
+      "ripId": "1a48b460-7be0-4343-bd1d-a0b0396878de",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6DZwS4PG5SyDEaQqwoXX156pk5T3YSkdjLAyPQu3qsXr",
+      "ripId": "b3bf5b77-9586-4309-bcc0-10dc113a558c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "F5zxKD9H7aq3x42WJRHCbo7waNiThpG3FJ8iHQaaBJ4U",
+      "ripId": "f29e1468-91fa-477f-b904-f00aff97a16c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3bUGn7ZdKdKy8BxHcqUvZbKoosmaiwT8zVMTck9xXrRB",
+      "ripId": "56cee51a-4659-40b7-bebb-6ed62237a31f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HkHo669bCZPaRes7K1E6gxbMnsqe3dqSpGTJrTFW1Awp",
+      "ripId": "86db7535-dfc6-4d5c-bc2d-77f46da858cb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2caGn3itGjJTxkNvLs84nGPV276gNVhs1oAeLtRxCjKC",
+      "ripId": "a6d14b74-a555-4f31-aae9-4993cbce6102",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GzJG1xndASYYDhcCoXT8gA6tJx1TbUGU3eWK4tsgpsu",
+      "ripId": "ab492545-e0e7-49c1-9c75-3ab9aa0f3e3d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "cSHTEnjQmAT6cLGfMRJNhrLnPn5dsn3KQHBCKEiHEF8",
+      "ripId": "0bc94f4a-8e3f-4cb1-93b9-19ab6c562094",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5hEqpC1pL4wPhd5xHULWLDQoZgkQTdcWuWngtQNVJfFQ",
+      "ripId": "686a0f20-6a50-4b6b-bfbe-03d31ff3e5e6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CdRQUbWCAtF9Y5nmnog3Qp4Kmx6tEFQjDKq4UrwnoiT4",
+      "ripId": "3fba4ba7-1a14-4846-b604-b5afe6f74f92",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "D9p6KoMe5PMaxmNDdX1BJuQbg9SqUiZv3wP9BCpuDXHR",
+      "ripId": "d91f9a61-2321-4e03-9a05-721581f348e6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BqXBCu2JZ3EH9sjT4yFeyJDjoiHsm3VgF8Jc64Wd4STs",
+      "ripId": "7145bc11-dcc8-4d86-860f-addd2ca21a22",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HyiZUhSBMgSoTibnimW65PUPwvH3TkcHDr2gjzqsR4GL",
+      "ripId": "91ec925b-973a-4a9a-b6ed-8bad7ba84efc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FSVna7QRPB5BGedMmTDLCxCGH23qFXYkYcMwXaQiukHD",
+      "ripId": "1964b637-bd6c-4c75-a2e7-de61ba17cb9c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5D434pF1jJe5LWJn19vQUPS6M4XvdevhqpCeX3Ws6jWw",
+      "ripId": "c6335941-867e-47f6-8ec5-d66244d1e508",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8EBNTd6Bef5bVfrdFdVgFF8nU1AKjeGxDheac6MAKN28",
+      "ripId": "f703fca3-5656-45a5-822d-81ae1e22618f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2iYy2u7RvjmJHeZ85VwYUxFTfv6N57cXanJzXmrb8tgz",
+      "ripId": "84b8aaf3-b678-42f2-8ceb-1dcb1b7b0f91",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5oQFcrzSsQiJXFFg9pvks9qoTDSAio67BdBhPXADGgKB",
+      "ripId": "540700e7-eba7-461e-b80e-295f877c5765",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Dug2F4PbeMvoRJvcXuK3KVLPnGnzb9wFVyH2Jq78yvYo",
+      "ripId": "f40e8e56-637d-4420-9cc1-53173b04c007",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9vwF9bYkKdcgHZd71D6JYYP79dLTu6y5DshmdQwLa4EJ",
+      "ripId": "64bb79af-de2a-408c-abfe-10184cc08027",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DMMA5KChenzH584KCamen1JFWsTvYvkp6ia4UntCfYeV",
+      "ripId": "cc8632c8-1222-4a43-a366-8ae0043465ad",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5JkVnLxwHzWmAjjwyjv73XogA9hRkkVZMgS4pDRJ7AZX",
+      "ripId": "b76fe757-a463-4fb5-8ac2-75e72320dfae",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EHUEnrjo6DSE351fL2JGNNEiCgPR195yc68TGCGbvfuK",
+      "ripId": "152d2ca3-ec76-4665-975a-98489b52270a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2ZK4EKEGQCLM21ztu7tjp9vHfLG3bzdn9jcFvPyPvhSv",
+      "ripId": "eaa959a3-22f9-41f2-834a-43f7f98d8f51",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "F9DpPBVf9tMQqkKf4kcN5vZAtTSbxeo8u38EyJ4tDcVC",
+      "ripId": "8e8328b2-f170-452d-8446-661c03a8d694",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7D68FTMCGHj1kbnkfEGpwzgB98EzLiqwoT8xXGpyYk1V",
+      "ripId": "83e55505-8262-4ffe-8536-68a9383a1549",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9P4S4Gi6U1qzAKjYpxwpRetXmjGnnuQBF1aSn1mZhcTJ",
+      "ripId": "f83442d4-31b8-43c0-a06c-a2e7cb272602",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "B2iNpB2nYfqa5SnND3PBcaaBCmUyRBzWr2EhsEQaPqo3",
+      "ripId": "2931ddc5-d554-48b6-bf8c-65588b629762",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FSzojse4NnDoBCL6sxWcpDM997df7JnZm8FWokPU6BfC",
+      "ripId": "9d37c6ea-d059-49aa-b094-3d465c9dc8ae",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3sskAeWRGCu8pGpcaACKJmozLpWAaR5wJFfrBdFEzAJB",
+      "ripId": "e408e1a4-1e6d-4c78-b179-caf3ac4c018c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EsKm9KJH8DokKwjEo3sNDUjEc87PfRndVesjHvHzB9hG",
+      "ripId": "b50db5ac-e29b-4bfb-be4e-b3b38cb4cddb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BuSDykxqkWLtwCTVZ31DDrqJyLz3EADefWuJHLX5tZc",
+      "ripId": "64dfe31f-68ff-4958-a577-879c87a0bd59",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2dxEtqU188casrH1JmP73GuRZiwmiiCwPMBtPanKNWZP",
+      "ripId": "d49a047c-c6d2-45e4-8e5c-55be4dab11b4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A1CWoddNdX82eip1hpCrK3oR5NCU76h3EuCt3yMwkA2F",
+      "ripId": "07f303ef-cd0c-4406-9f77-412b268e6c9a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6WXa96xzQeuPq1Fj82yNQCXyuZzRZW529nbMRPAZRoDd",
+      "ripId": "f9d4f385-dbd3-47d2-a489-8baba6f91db9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4EKgrLLPiabzug9Wz9bRUFsdQRoKPre7YvbpBYqUrKaP",
+      "ripId": "9ecb10fa-b3cb-461f-8782-a9257ca2bffd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CtwPHs8yBWdn7ABdkHadFgEGGEjXNS2pECWV1w5romHn",
+      "ripId": "17fc0d56-a888-4b2c-ab2f-fd97b26dda23",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5LU6QEkwQrpnKM1KYWLouVszs3qg4Q2f8E75oWG2wWN8",
+      "ripId": "4b336898-97c5-4623-9bd0-8e309882c28c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Cv1M54XMadkX3VWQBq7BsoGdabm37JXdEdYRAthBA2V8",
+      "ripId": "a514eb35-4174-4a4e-badc-7560797cca92",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DUVcu3sz4zkHmT1DWikDjgmHQuTJ6QWbeHT8qZzZuXAP",
+      "ripId": "c0b03901-2cee-4672-b5b5-d60b7d86d0fc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ezQ5zUyytRWet8xxPX9hzFwCHhw6y56Z4whnPS7Rypj",
+      "ripId": "81627f7b-3331-41a3-8a02-bf5df5af157c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "262qnHuuxBzVDcZm7oyX1xW8hVmtdxecGRX3GSVUXCrr",
+      "ripId": "bd87e906-3b69-48b8-91ef-accb08176820",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7TEWCZgc1YmQRhcDBEExKPPvPu8NKjyLndc2as5S7BWN",
+      "ripId": "3e031204-04d5-4b75-bbbe-d234b61e2511",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7DhVRBoG8kkHUydkNSsSNEksn5Yd8zBDkaS6w9PUkTrt",
+      "ripId": "415c9730-ac6b-4c66-95e7-0b8a23526f77",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8iZDaeSknzovnumTXggBNjARqd49HKny42cCKWjVYCip",
+      "ripId": "679141e1-f9c7-4784-8d33-44faebbc1ea2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7Gzr17muqShsNrybvX8rj7CAJUzsaFLHE9fad9TeewF8",
+      "ripId": "2f7de95c-e995-42f5-9b8f-db5674246fab",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "JBmw4NUBW7zpanLvxA2Jpk5MgXa2pbNy2CxDrbxnNCUq",
+      "ripId": "3a7dd978-9107-4093-814d-3f0bb5e88850",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8EQVJHN4ezkrgt7b8VEeGDFXEDxJQH31CDgg5YECRj4L",
+      "ripId": "8d48dc29-4a25-405d-88e9-4fceb7f27563",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6poCEy1LP6XP5n418czjzbaGsVWvGoAtiAHDWW7YAZSz",
+      "ripId": "b72bcce3-fd75-4471-adde-0e6fe666a331",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2igWjv36cV2LKzgi7jDSc8CCxSjMhQ5hjQWb6oyQSGkE",
+      "ripId": "bb50c061-0b12-4dcb-93c9-7d1cc1a054c7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GSJZwcqMAUYmZykBjEPy4dBBEVkjfRhSoSvGpUuP256C",
+      "ripId": "988e49e2-f768-4ce3-b9c7-7701bc750e50",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BnMtX1wpaQSoMo2Z6SCQ58x9YAHXkH3swj6EXip9PigB",
+      "ripId": "42c8ab7b-741e-49c2-a5c3-12f5db816bad",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2gRFtjFz6xzKdXKeGatczUuv5GbYMTzSfFQzs8cyhRkw",
+      "ripId": "56b12d12-ab0a-4ddd-a9c6-ca9d6dc7f1c3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Hx7atVTtEHJBpuHzpdgkz5H8n8emMFge5a3U77MvvVFu",
+      "ripId": "6d0206f4-5165-4271-9672-062daa62c9be",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "764Wdbyq1dqpSPbHiB38r5PKEy7Wb32zE5nLs7N2dw5S",
+      "ripId": "72b9b038-ade8-496c-bfc4-26147d8f9d4d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "H8a7bbHKRzBhXLfJbkuGsKERi2VVFTpEsej27mjmqsv6",
+      "ripId": "70d1e83f-59e7-43bc-b210-2474e239ac2e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7PhUvYU8PTnaJErw4WomM3UHJj9koaBCgUQ7FmxqMMz3",
+      "ripId": "66df7cbd-4f19-4fb6-a4b7-8e990fc4aa29",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2umtjBofTX7YSXfUneKkgr217qcVVaYMgtqSqmRW1HB7",
+      "ripId": "d8f3d280-aefe-4052-bcb4-d904bdb03cb4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BzT22bcWhG9tErcYVS11xDEscq5VzePJExh3o9hzFqKK",
+      "ripId": "34980323-98ac-4fc6-bc48-2bdfa7ff724d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5Nq3Jg2Lr3FtxzXnY4rrszvL91MbYfffF8qPUDesJUvV",
+      "ripId": "66923aae-294e-4085-9c2c-95b6a9fe8540",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8hkCDnpTiJMsCboRMSRbNzqjS7JmEPZg8qKGqSNWaVUT",
+      "ripId": "2d43ba9f-b31d-43e6-98f9-f7471e703eca",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ByHS2Xd2o3qA3Esym2GazMG2QjSskESjZscj93EArQvF",
+      "ripId": "dd08e8a6-6472-4de9-9a21-ea93b5a4ce5a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5QtnRNNDekwvKk4TfzVzPDWmRvnupYYK81gETZCHQibm",
+      "ripId": "038e7d5b-4d9b-49c7-b4e5-b7772a146017",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8bZ5EoaVguL72BhJhMuMQA7z89ny8dUXLPCR72LNFA5q",
+      "ripId": "1aa89fa4-b176-4884-bef6-02890fed9d96",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GbwU1ReYzdyVofRHUftQ4vGf5SVTTFKm7kvewmkgqECR",
+      "ripId": "1904ae84-06e0-439f-a93a-e19dc470aac9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GgJXgZ8xP5KeZ2yCNEKTikmCXT69ZbftCHw8fmXyvJca",
+      "ripId": "45325480-d797-4b32-ba3b-c0a3e09fffc7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5th9RKp6NApdyz3x66nVT6avWrUBYHkANHKqZqzF6MVY",
+      "ripId": "c0829375-52a1-4f2e-9211-ebec155efffe",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HHw1bfVY5dmhMNZQtYSrBijTQ4iAGBskbT7wmDkiWqiV",
+      "ripId": "8cd430ea-6cc6-4bfe-af29-6bbe20bdf1cc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "57SphK4ADGuY9iexRL8tMnQHwNJaAobTFuQ62vww2Fwz",
+      "ripId": "4d4613c5-dc20-4141-b8c6-ea508c38ecbb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GS7QBSHQhyw4nrkN4YPFy3eTvLDjuaHBaQ3quXEwAGQr",
+      "ripId": "3a420993-13e7-4a30-965c-27c3624ec162",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8y9AJbkGV8d6e6YoZFq4syazvqiUXVBJhdMsb1iwYVUe",
+      "ripId": "27fe4d2d-67c7-491d-b9d0-ef56dd9beba4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CCig34uLdE6Z8SvHr9HRcMa3N2j6oMZNtA7KVRHpi1mo",
+      "ripId": "c21249fa-b4bf-4c69-b01a-cd43477f9eee",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FPjN8RQ8QCAy94xXXRVznknoMMHpSdzgqPYr4AxzMAZh",
+      "ripId": "bb0f614a-a420-4edc-b548-cc8b9e44fe29",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7yGdkByQ3k2CgZv5oGjGgTmkZJkjXAZCUDPFL1vBPfVk",
+      "ripId": "9f7f34d2-044d-4f7f-bcfe-4c5ea8d84004",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9V2ck9DAS2H5u8yp1gvxtneTYnMZcHFJCC9qzfVPo63X",
+      "ripId": "35a8b891-4d3e-4663-aa2d-92d60a0095f2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CLuLzM1iXaqGKUCvEAkVLnf7cooHAmkSeLRRi95xd4k1",
+      "ripId": "8d4ef73b-271b-4fd0-9d44-c7352dde1139",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GSadHj2BwDzDGBaau4y6oW9iV3oRv33Cpxq1AvsbMZbz",
+      "ripId": "4b7ce029-e9a0-4176-9c8e-f0256b686c18",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FbC1mqJxhe1NLSqZFyZEXMWbYpktR5tyGyKXv64VyMqd",
+      "ripId": "ed766f59-070b-4e82-8a9a-22f350696f28",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8mJwLH9HCvevfwLv7c1kUQqkwnG5WFrEXknhhRfT9q3F",
+      "ripId": "c7a3a850-97bf-4e1b-bb7b-bb828c51fe4e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9BCWaqxB6knBrQepAJqmcQGqFMS73MVydtqy3xXsXqB4",
+      "ripId": "a757f625-0459-4586-8238-b10fd005f273",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7SaYMWibpcusH4EoQT43auXQVjNMTWvUdb2vwoxns6eQ",
+      "ripId": "a7d70695-b4be-4ea5-8420-b5a353f022d1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "94ANGxRp2x5kPNXQSJNSjtbD2frqY5wKx5bFVLMSLqp9",
+      "ripId": "6dae5702-a163-4874-9b4a-e2fdb50b2484",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6APy89eyH2oothmLEWqqdnGtXEFVcwPqedbxakFQvm4T",
+      "ripId": "97afb18d-d895-47c3-beb7-a36561670e2d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9BsfQGMevDDaHS6PvNmA6zFuMujqryMQbx4sKPzRw7W1",
+      "ripId": "fc52546b-a9c5-49a5-bc88-97a01109440b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3FLjBpNcwWu3fCe6RUYGuy3qxE2L9tqrDg47dv9QLzzz",
+      "ripId": "c0309d7c-4e2a-44cb-bd75-10b98e89fa8f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DgvKzc3ShHUaDdwZJ14ZTHBrVCrmzhx2DJfMPhhgHxNm",
+      "ripId": "3339718f-1a32-4ee4-a6d8-2ab0aac6d6d1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C8XHDyB9tBGuLpgDt9eDdVN3qyZbjffAoqyVZkHZovLX",
+      "ripId": "980a96ad-769a-4709-b837-d4f26c1b525d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5ko8QqYFLLVnR7s1njKkNC7dmxEG5NLeng3X4d8SCkrh",
+      "ripId": "7f0bd094-dbc3-4b9a-8c2c-af20e7abec24",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7RY7uj3GEmvWeiCQUp1teusrQT5tVLoqJJK56yGR7x52",
+      "ripId": "8809d6f5-508e-438d-90b8-42f48b2c4f31",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DDrGfZfAhxHhYyEGvVgtb8gfSr4Lun7zo4hUBV4vFTCs",
+      "ripId": "33cfb400-3bc1-4e6c-aaad-ae006639d10b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Hce78bhcJgxLDyy3RZbXCBCkcomAv15LAGA4i83b28xm",
+      "ripId": "00d0e45a-206d-4b40-a7b5-27d5a65ff570",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HpdANTv3KGv8RikRe32tZB5cyZXxSwXm8akZmDk2S8mM",
+      "ripId": "6295725c-35b1-42b8-9432-da2e910bb80a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "82dKUSNqsyDnhr6HD6rQW8EK1XcxDBXe9kduLRcqK2cG",
+      "ripId": "cc9d36c9-fabb-40c4-8cfc-603dee770270",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GJY3PbL3HW6nG4H47rc8XbLnVNd7uXGFkHwyqijTS4kD",
+      "ripId": "718eae29-4962-4b6e-a201-b7488515cd13",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FdyuHAn9YKcSQWSzaTwcxEhPrRR1j6J7ddumU5pGnGKj",
+      "ripId": "d4b91334-95fb-460c-9de1-1c0f3bec00c5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "E8zUU3vqkpV4SMUiqAoKEgMLD946bCGsBjdibiinw41L",
+      "ripId": "6cd6ee12-2ff2-450c-a4d2-16fce946443d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BmhRGXCR2jaiexVV34AoBqTjnef7CcLH4AkNNtjSKmkh",
+      "ripId": "75ece35d-4277-4750-b091-7fca87708251",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CJZBrs9muecb4w5F3mXVKkVKrc6rna237gFyuHsBznFX",
+      "ripId": "eefb3c23-1648-4bcb-afc5-a78903bb6374",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "DCA"
+    },
+    {
+      "mint": "FX4JwBPVq9eToGF1dEUNJnkwPe9qGJuwgktip74DRcso",
+      "ripId": "9114d876-d93f-4ddc-a696-38cd0c49c6ab",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6ESJVVss5Vgt49jcqAf5MtyHbaMb3Rrprbv9SrpFxmcv",
+      "ripId": "4f81f7ff-a9ce-4fdb-85fa-635a4289c30b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Cjn6eqDzwyAjipXegGJR3DtaZiRqvVFyJhNGWShKQ75B",
+      "ripId": "e0f1765b-14a0-4f0a-b157-21c710aa443c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8jBbgYPv45Dchnf4fuJSR9L49BHG6pBtMnoRojZiYS3e",
+      "ripId": "34f9f484-0e10-4b36-95d4-a23e69f610cd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2gLaXPnxPP5was5fvn6ccSi1MwfWSXMKpyHm3eLQufFA",
+      "ripId": "34d0452d-99bb-4494-b5fc-f3b8c5d590b2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3x7QKwQmZmz31f4aTmrirhw6kd1qYKffHXNh4yJ9uCTV",
+      "ripId": "54a81d99-a7a7-4d8d-af8a-63931f6709d1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5Yic1V8VE9xsKWcvcbUNoATNXM2UYccfYifVW4F648Mr",
+      "ripId": "8ee916c4-1932-457d-860d-37d5a300125a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "71btpzNa3Y7mS17fYTAJKhS6ExxY6BBXDkS2mnoga6tm",
+      "ripId": "bad96a50-8c31-4636-b308-d7384e60cda8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C3Yy4ouXLhSSws4p2cuztS3v1ZwNRm5GjgJk2FXxc2wU",
+      "ripId": "8a294760-bda5-4ce4-9788-4da69b302794",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "744eh4P1MJGLsKFWmhkHYRkedYzpc6BfrmarWc9dNDm4",
+      "ripId": "63c47009-417d-4e51-a126-d10d2e820bcb",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5GJcrwZKPb9yCPdZeS1seW3iEadrEjJQsJXPYg6KqwYv",
+      "ripId": "5a600448-1202-4414-b77f-594dd7df0149",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BQc6DjZHAPY2Wqpoh3VZBGPMCtVmT8veFrJGn3HhRPco",
+      "ripId": "4879ae6f-abe5-4a36-bd5c-9ed79284f559",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5My53HZ5knPoaYbijhk3aWfTqwvZsvQoUzxn36LirQ5T",
+      "ripId": "4fec3864-691d-4d95-a72f-51bcdb82178d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9vA8xKfhoojeuQF2vUNHkeyuh4DJwZHYuDARumxicAea",
+      "ripId": "8cc23059-61d0-4929-bfda-15348906978e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "321dPKPtSfQvgjWeYUduqcKrSTa9A93BvoAe7CHHuegn",
+      "ripId": "33f72e97-ddcc-4326-828d-02dc49e51ad8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7sv8WB9XjX5NTjhmun38ourrHyn1LyDvPMsaBahyYU2Z",
+      "ripId": "f4c3cd8c-043f-4b39-94d6-f7258a7142ad",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BhvT14XuihnhUFfpFsAhWdefNHMsDPjiB8MkWYoHbhAK",
+      "ripId": "ba9d5e70-286a-4bde-9e72-8c9fbfce54b6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CNjKHvJj6SD6XRksYRNnusfLmcivJPBE8v1eUGSSNd32",
+      "ripId": "15e60157-3cf6-4b9d-9c69-2e56a3e6bb5a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GYKNz4rWu2Nvc9yznbwDAqFBjMD5EgB7sLqi1Ug777En",
+      "ripId": "c6d36e92-64c7-4cff-8815-ce6667a75c54",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8ziyRbedLHSu1rERtV2YrNq8GMPneThf6H3Gyzdt9v5e",
+      "ripId": "67049c12-dd0b-4e25-b7aa-a13e3088c4cf",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HgNyCBLaGkaDaGeTFkMSTT9N9BQhei44MK1XRdnQKCam",
+      "ripId": "8b2e4b68-fcda-4a5e-a084-ef9b1a4a36fa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3fbcdBCU1BgdKd15Fbs8884ZDN9Fgd39JNiQwpKP3ibv",
+      "ripId": "c478f644-3685-4969-983d-4f73051e9740",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "89F7fHPW1GPFhrQw38C5qVnTbkGFXvWyxdVcjCuUvWdY",
+      "ripId": "9ba036bf-3945-46bc-9029-ede3eafcbcd4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4DHVnCmRjBbG1Jz6V2W5ir5xv6qQwh7kFCTrCeC6FSpU",
+      "ripId": "a7cbbf78-3a3e-4514-ba39-51292c85a56c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EPZAyWPNikfX7d5i9EaP18Uddayyv8R7qQ1ywqyhTwj4",
+      "ripId": "d10d2c1d-10ca-456c-a384-1941199d629b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4upJKAGMdYPw6M5v6CequZjDjkE9i9WofJYuNcWM13hK",
+      "ripId": "65ce0644-7ced-413d-bc8b-8d17e1dd3831",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G4u3A25oKewbmjqury4pj2ogBxbRFR8b1c5LWu2LEmby",
+      "ripId": "8f5e8c5c-390d-42ac-b150-b68d3ab576bc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4SaEv9MaFcJaCmCqxARe9xaoABaTRaWQ6bovLp73VX8N",
+      "ripId": "5df423ed-4d82-4822-8e4c-725cf075e50f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9xjgBhAVD5nFCRYTR7wru6tATMBgHJ6f6pEri2UYhYpi",
+      "ripId": "2ba18336-2308-4d10-aa21-b9312f53f783",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4VxMrn9zzf8pbWbne1muJrMFPrsoCkNAcVtCyuDXxaeG",
+      "ripId": "422ebe31-443b-4278-bd8b-015a8469979b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AdEdpAkv2561PCW49PHPLWJRQjkYxXogW8DN1jRdD9Mq",
+      "ripId": "c311d3d8-1626-4bf1-9a92-25f11f724bec",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EpEK5EXiDBXUB6JfndJUfpjdc88EP6kmUx1nz6YPKAdC",
+      "ripId": "b05189e7-9161-43d2-a8e8-09feb3118fd4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6SomQbTSWhStZssDry32KAufQFGBRoDAKUzhBXf2VAVp",
+      "ripId": "1f42d336-bdc1-4d0e-b947-904dd2ab4756",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C3KktEKEJJsZyDAvKe974tBWiC57XTJ5mtMqCpfQV7Rw",
+      "ripId": "09aa4ecc-62e4-4cf7-9bd8-7b2029a45ec8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7jzrskKufNmwD9itwvNm5aTsDiV6ikQ6UcFoTJUrKS42",
+      "ripId": "e6d7c5c1-2898-45b7-a1d6-f0142312a168",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GLSANP84uys4uES6mAiKKWJBHFqhNWxrt8eQoAo4mt46",
+      "ripId": "2abe4c29-692a-46d1-8f8c-a53fc8a253b7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C4c41Xu5whHBeCBKbqHNJPND8k2naccZjHxgWUcFwTVu",
+      "ripId": "66141e0f-013d-4a21-bf70-6ff4bc67c801",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2kxAM5Mo3J1ZcAeBLW9fA1sdw8XFNRAeV8PoFx7wYP8C",
+      "ripId": "b98a0ce9-d8e3-4928-9a3e-05b5cef3ee2f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Gbuzj89AUhLhCn9wCMNxoLWxsxK8RZX7Vbz7k429A2uE",
+      "ripId": "37f95819-67f3-4f83-b4d8-245f8574a30a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6DxtCxa4FHxWfHDgmxpwMcQggX7aMfLBQtgkz7QLS6Ci",
+      "ripId": "efb6baf2-9a93-430a-bec8-f511b6b96b79",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "XvtRC9RyyND1WWXmVg17DCm4XJjL6ZqByF6RUBsBLo6",
+      "ripId": "70bebfca-313e-45af-abb6-d942d3b6bece",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BKD8Yo7452XoweRVTaco9jSLCx6eAwy6sF3mbJqaqjKG",
+      "ripId": "e5327d9a-1458-4ad4-be83-312f25cfae54",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9ZKzfBHXw1Vsg6AN2de579kWTgTrq5fA31tcLTkRYXjo",
+      "ripId": "7a243cd8-3131-4d41-b7d3-6f0876eb2efd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5sCvaNHGs3crok5rjZ53TEDmcuu4bqum5JgXuag4eUJA",
+      "ripId": "5b29e9a2-6fe7-44df-b087-9550a361dc5a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8ec2DJsDDxm9oYredCDu9Xb4xbh6ShVbSi7HhUPogyM7",
+      "ripId": "61ace1a6-6968-4c2e-b940-8dadd90f5a1c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6iXvrAiiqh6Ph6GfJHa8M6uarQ7rnAWsJoeKS7jxCYXw",
+      "ripId": "3dd74683-7882-4b29-974d-6572a36fd38a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4KgEahvkrB5naWu7tsqFrzyVQfosHmRR6eswGUC2DMhW",
+      "ripId": "aaf49a1d-4ee2-4ebe-97fe-bf58a4dc7947",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "E7tJUsgYdwLGGicmojGrFFKDjruHf7WyBjqm4xbfkXBi",
+      "ripId": "63fc4953-f4ba-48ec-bde6-f461f9fe1602",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Dmx4vm8vxPhXHQ4u3LQ3YQ5LowMag3FJatSptA5GJpTZ",
+      "ripId": "f79fdaf6-bdac-42a6-9ff4-8eceb45375e4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "D8W8ZUMSto3igvWkJnzJAM8S5T4XWJ7eKC1zsv7aGnGa",
+      "ripId": "7df5fbe2-db00-4a11-9965-6b5357e08f4f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3yM5cRVt1hCyzb6JWa17DVxKTm5Tsrn2XqngGRVFavW7",
+      "ripId": "c377d46c-628c-4896-b262-bd07c793fb29",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AqXMftzbWTwuy8quE9Sq8yi9r18LKgQzNW97edkh5AWg",
+      "ripId": "53fb8308-75e6-441d-8576-fc2a4739bb84",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CyFePveMFhxj9knAgZzn4UvGFseEbxJV9JA5LcsTLzYP",
+      "ripId": "cdad97d3-959e-4379-a377-734c1b9b6d76",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6EBZu9oY5SQzaM5yRqw1orgoAwar2sRdGwqvbuvhHMuJ",
+      "ripId": "08e192d0-ca60-4a4a-be37-35ca34a1312b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "81EeBF95UigB4aqSouPyVrQqNFzz6ZzYfeQ7FpZ3PvJo",
+      "ripId": "c3aece86-920d-42e9-8ae8-8b4420d26aa2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "EAjQ6cUhSLLPhfLy4WcRom1uY8gF2CSGtXXPkHqs76pB",
+      "ripId": "40943892-6d48-42a9-a7b3-251624d45206",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DU9CjWwV1ZxyzTTcWStEVz1V6hh4smoxum3HMR7Mmt2T",
+      "ripId": "215305db-4060-40e0-887e-15b24763a38d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AfLaVmkCum9SzHVQEo1t2iWEXoXCh8EQs1fYsTXf2FK8",
+      "ripId": "6ba558ba-a42e-4610-9b72-30726140e288",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8fPeRUBUuA1DZZdCfJv5LiuJWF8b15vMu97BPfPWuij4",
+      "ripId": "d572ac16-3805-449a-a5b8-813ff1613223",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CykJUmcexkvFBh9SzZ6syiiHAwcKDsH93PdgXg2H464u",
+      "ripId": "d26c4c4f-694d-48a9-84d9-4ef0b2489794",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BjwysD7CVndPkucBMxPj4K2QzETT6AbgKdYnF4sA3CLr",
+      "ripId": "b4ac622e-d348-443f-bf09-618c8831ddef",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HepJSr678K7tMXAY5aPdmnKw6Nseq7JFb36X8W9PiGwi",
+      "ripId": "f0b5d3eb-7a57-461c-8c40-ea5444767221",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "ECN5ZYT9L5zjKbngSyDt7XSnv9Rfjh3ZQoa3WVFiRwyh",
+      "ripId": "7d79d17a-ae41-41d6-8237-3774495571dd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3jbnGe2SoqVS1HEL8fRGEN1c4VPW1XB4iaBdPeomxCYa",
+      "ripId": "88e225d2-9593-43ef-8512-6a3aa3dc6a05",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G8EpnPUiJJVQp5NwPwHkstutxaoNHpK6x4ZCXbETa2S3",
+      "ripId": "c663f981-320d-43f6-85eb-f65ab1bb9b73",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BBDBtx6yct9SRoGZCiLQnCBR11aZZZeDLTkQQoQKCyaW",
+      "ripId": "bdaf6d8b-0585-4470-8077-f50c70937ef7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DnGVkPeTtYFPsLeBUcduGF3qL792vScRUuZFfkM1eoC",
+      "ripId": "683ec1f9-c42f-4545-8151-55592dd787e9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "eFVvdxp2uzt2a7viB7vWmWs7TooMUwZgYtNrurV6QH2",
+      "ripId": "357867cf-b10e-420f-9289-d7984bb11db8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FiDSe4KMCjReJ7YMTrirMXFisqxa8UcaK8hN9t9nAQZ",
+      "ripId": "7f545917-30ee-4cb0-8536-a9a37d656275",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CM2ANbZpYSea7WB145TtE6BNoZ59N1buDjhRhWPxpjbw",
+      "ripId": "e2005046-25e0-44fd-beea-80e7612048c0",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "H4RUmFby4cNk2nUWXYzP8YReZ5aRoYJLkQXbjvVENuHt",
+      "ripId": "48da115f-7bf7-4009-82cf-eb809686b928",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "J2bxfZFmd2HwB7VfqbiZbzpGeLjNA6fwBvqKHE7zM4Et",
+      "ripId": "ae90c5cd-cc66-4ae6-8569-9963f7a70ffc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A1H3XMVWP1QB6PckJYkLmb84AfsRDNEEiPK8csn6YG9A",
+      "ripId": "85868d76-5a45-4f2e-a23d-9bb2815b1751",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DpA9WLsepXDze4jhHew3QLs2Fx8GAo27fG5Crhw9LYQz",
+      "ripId": "1896fb8d-e67c-4d32-ab65-026d5a5840d3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G8kLEti7cvTfGZ4CwTn764F6EKJrWgDK8hCmU1YnQyBD",
+      "ripId": "31019e04-c24f-4f5c-8000-278d19ecc4a2",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HtFH5SZFug7wCbvriDnQZLJwp5pupRjf7bEztnSWFJij",
+      "ripId": "a8e0f9dd-b94f-4399-8df5-b5f9f8cf18ec",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8btLJrPf5XBnogebvb2PNigqmU8Az4FNnGhn8XUyfb9g",
+      "ripId": "dd1a1345-0ace-43fd-9ac2-3be0afe19fbc",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Arw6XDUY2jYXGSa8LrLLmr1mqZ3SH4FFqw5BR5PE88Bn",
+      "ripId": "b7d59978-5c91-48fe-bb50-7783ceab490d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C85XTgFjSYfFEiNm1ZpA2MupF6VvxKZvvYqF2QDXZrWU",
+      "ripId": "ae4227bf-9132-41a8-a607-d5228560e1b7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "B7SZCicHhc3Q93dm84XsjZUL6CfcSD1iWAhGD39Tm8bQ",
+      "ripId": "91d31433-767b-46e1-88bc-066bd19264d3",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AdfQs7zN8TNttXwmfhrWyWzgX8u62jiacmj3Q3hVoC1q",
+      "ripId": "5d110a04-431a-4661-860f-2f24fea44b22",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DmCVBD3GHf9dtrCmuwUB86MPmJ318mrHjYWVmwDSG9j8",
+      "ripId": "a62f4408-33d2-40b2-984a-68af1e08b93c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7zzksmjyTyzjbzDDULfHFCBX6HUGnq5paXyb2fqd17rh",
+      "ripId": "6f2d98c7-d861-4b74-a743-b8ceb9495ff9",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3NFkQBFnvYYHciMFKeHy8JchfpYcJahQgE5AwBysszib",
+      "ripId": "0c0bf83d-8df1-4b70-b16c-2c7861ba9d3b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5fvNRQi8koEj5ErQFMxpszKS9gHz871317HCSfxPdHVr",
+      "ripId": "81c2e131-577a-4aa7-bbcf-c499639f4ae4",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "hype",
+      "symbol": "COPE"
+    },
+    {
+      "mint": "HhDxeoxFHmf22uvmwXUeJ4pmEBiV6rPzKXs6kuAyk7jB",
+      "ripId": "dd77a69a-bcf5-4e76-b785-772755b04acf",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "wE9wKo2Uds1grDhm2qBvFsEuoK7ispz715x8sapDj4M",
+      "ripId": "a9328919-4946-4be3-baec-f88ac9d3801c",
+      "source": "DOSWAPZ market + TRIX rip",
+      "tier": "base",
+      "symbol": "UMPALUMPA"
+    },
+    {
+      "mint": "2BmyZJx78WA2ew8pNU7QwBzKE3oDxqsMHSCr8f4ruCRS",
+      "ripId": "3630bdeb-da78-4d5e-a230-bc3ab2058140",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5NZXiwm3DJBKzTJ3N3J1GBaemGr1z5fFAKdcgmwzxAim",
+      "ripId": "e66855da-7c83-40e8-b850-7d1e4932ae7d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9WNTaEqcBMpha89H2wPexEcmtqFTd3eM6B4aJfyW2FcQ",
+      "ripId": "a5a4a2f0-d227-41a7-a76e-69a08b0a61db",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8kQKjwpb9KVQkh7TnMjqyWBXNRPcBpTnZbJpoUqcGm5e",
+      "ripId": "c57a6064-b1f8-4982-8feb-b842b56e74aa",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4x5tbgjdqAtfydCVeHU9UsEMPkEqAaRqUSDMg5NBQTM3",
+      "ripId": "2f9ca4bf-bb18-4195-9642-025480285d3a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3urVrKV2mtr833QmVRuURQ44i3rxvPB2ojwVuyXaoeU4",
+      "ripId": "1c8d4827-90f2-46ad-bde9-062af701e2d5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2o21f2USHufyKbDGR51ZePvon5BTizntwiqRGZwyw6vc",
+      "ripId": "911b7c0a-caa0-47af-9ee2-234f4bb8d050",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CNWnifknBAdSFnAHB7dMEjKXocP6k1cx8M9CE44QDDTc",
+      "ripId": "fd7b366b-e61a-4512-aea6-2646e6d3ab92",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HjASgA5Gtn6csBkWX4DqFErh6r6y5Fg3Cma1wWunw3te",
+      "ripId": "7906efcb-a112-4d54-bea6-dd261fd2052e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "KCnd8qJ7qDoRu7BsS71tz9PQD9DKrY3VFr4ywEeXSRR",
+      "ripId": "dd75e3b5-f144-4720-8101-352ca7297fc5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5GFqjJ5zrG4bTDF39PXv3Gxm45Jtr8CJcRsKoWb94iDr",
+      "ripId": "f82fb143-711f-4563-96d1-3d415cc090e4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "E3T9aLDdeYBB2DstN6s1exiH7jBfVztrskjhmEKMDMPH",
+      "ripId": "156a0f26-b96d-4d92-9b6a-6d8ab04a2974",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HY4E1wBz67gVnS3arK1VdEg3kWFQ37YfU9eTDYEQrgs1",
+      "ripId": "3a778fbc-56c8-4179-809e-c20adce10f8f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4adQRtxGMt9XHZnprW9CDdErCJxVjk5vjSdfaPvSRZky",
+      "ripId": "fa02a363-5afe-4f04-9bfb-2589fdb0b8be",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GqDiqR3RBZ8waav97bNf8cakZMaPNZBStQx4mF322JCt",
+      "ripId": "cef3628f-589b-473e-a09b-1e262053c482",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8NTsSh8XQnJk8w6K9nqe9cTQJKktbPLcK2ebEsRkTJ27",
+      "ripId": "ebfe5bee-e9a2-4bb2-962b-93404272c556",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8nsN5MdnX4jX67PFQVccFNHqYwDYjturxAEViPb894GA",
+      "ripId": "6dde9ba7-386a-4606-9c43-c5115224f99b",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7NkC5yidxCxNp6wSsRX2E5UuyaaEdV5o4vEvfFhmu2PA",
+      "ripId": "fcb40ffb-e632-46f8-a30a-4b293f617016",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Gp7wKjQz1qij7PX5Meq4ix6jC3mR895f488grhwT5ygH",
+      "ripId": "6d358a0f-7907-485e-92a7-54d440e5be6c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DASys5VtJoWa72BVnZEWR66owvPkbDn4h2iXt4rnTE2y",
+      "ripId": "cdc04183-67e9-4ee5-b710-e9de034260b7",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "B71fG2tnDNVe4Z1otuHHHEnmwsmYqPDAATFoGwrqXMpG",
+      "ripId": "56dbdd03-82f1-4eb7-aa58-a6abbc71807e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "3S9Tk7mTZH1ihJ7xkrBL4ybEYpAGnzxDDi48sZM4mrGi",
+      "ripId": "7a94c56f-8388-406f-91a6-1cb9bedf1926",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8GckGWPSwVeWnaUWhALdWGrBbtjDd428FbBjU93vjiL",
+      "ripId": "75137154-35ac-46fe-b6ce-23a678b2038d",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AsYicWcCfncBbT6kV233VQBCfWXipCbDvMrnQEHQv3jy",
+      "ripId": "e9487797-cf3b-43b6-b1eb-e626c2ba1898",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Ge5JDietC5bUHs2XfnqHsPUEkLUvncuDgqhsQhFUYvkv",
+      "ripId": "594fc34f-b860-4aa2-9cfe-b4b199d1057c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "J9Q4CgCm5x4g1eQiRpPdwKUaYQjF5tAAebSXDtuzhNjs",
+      "ripId": "96ba8e7e-e401-45ea-9710-d3fb4fe07097",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GvPDy4gjtkxev9znncmfWNQ9c8XhLnoKTJhbN9EWRtRo",
+      "ripId": "e2b74c63-bfe5-4c3b-9a70-ef1a54f25718",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CngxHPq563EjJXtqs93V4nggGqRMbR3mFjpwh9tv82MA",
+      "ripId": "aed3373c-801c-446e-bc04-a044c13986cf",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A2MT7UzMKPKAsW5L8WdFhkxVQJETLfc3ZCP22AXLPHM8",
+      "ripId": "52dcfeba-52b0-483b-84c7-e0e891e6aabd",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2mCUZTDKsTPUmoaeerYBRBQQF8SzWh4przXvGscJoM7C",
+      "ripId": "53b42f0f-8e62-4eec-aa09-46349f02d464",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "GoiWPNDh6Yg7N9HdMGsboZc3YCXuTMME5pmr2hKHzCYe",
+      "ripId": "fc6963be-fa9e-465b-80aa-288b7b0b5803",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8rgYzR92tv4KFrtCGymkrzV8soXPfSMm64uKNyK71RN1",
+      "ripId": "f6682d1f-5e97-4d47-b128-13aef5b8560a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "24fi3yX1FhrVRzGfUVHXP2Yzen2Q4cjRefM5tHcqNR7F",
+      "ripId": "016b8dc5-ad52-48d9-9ede-002d70912b83",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "G26cozJPNZGXCaqr6apy4Y5SQU9aG47Xi87ae11okeCG",
+      "ripId": "e52281ba-99be-4e23-9c5d-169c8330c62a",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DNjDmoD4qdRdTWJbpTgRjogA5Rr4WJ6iqfb6mRwtMShM",
+      "ripId": "9ed3f23e-65e8-4b86-8df5-1ae26e0fe461",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "8CHUnGJ6zvuWCcPnJuhgV9FerRf4C4epk7GrzvX24Ro7",
+      "ripId": "b0f0ae30-1032-4d1b-bd8a-7feee5ff8304",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6UxMpyx7RgVVmk8fjWaHrAeiGEctp2PgiAQWzp6CbF4a",
+      "ripId": "76bc6ab5-7af6-46aa-a052-703a8fe3c60e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6BZycegAWAv6hQBAjXsWaq77WQcXoUarogNLmPidse9E",
+      "ripId": "f348111d-9d34-4e34-8d55-f157615843f1",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CmnQX8KdDD3i1bVxVncMB4Nx4BPdAgUG2p1HYFADbG5G",
+      "ripId": "985ddfe5-702c-4720-884a-cbb6e9f1911f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9YXVxoYz4QS7hNGgd866VRUCGDrDdE6EmqZRfNw9jfaF",
+      "ripId": "5a5600df-644a-4f90-a8cd-d425ae268fa6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AaArbC3cDcd4UZvX6T9tTmwjKxsJCttGTVwZwLEN1UKa",
+      "ripId": "7dbef2da-21db-46ba-8dbb-c15b764e448e",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FY8ehdkCZLysEQP3SErhntBx5kiZL4aToz3Rb6684gmE",
+      "ripId": "d4a3aedd-e9d7-44b6-857e-1923f4bae656",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DfddwXVXEZih2zPQGAw7S4e9BRz9UqNxT3KdEoT92Zmt",
+      "ripId": "e2267e8f-82e6-440e-97c2-9f57ce4f396c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "APFNkhWukch4RjrFJtBFu2gFq9h6fWTpbsz7k7c9S1dC",
+      "ripId": "124701b3-189e-4fde-81dd-d404f1351210",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CnHgqmMVQTbWWdoCSaKJnzSP8K8JeSHnbem2nProYtsD",
+      "ripId": "15ce94ed-b99f-4ecd-832e-2a58e0f1c2e4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HJvaeWwNNQMNsKoWZjRu5zRJcQdhB2aSvxtH2RHRMQoP",
+      "ripId": "d34ceb88-7639-4015-9c15-dcded6ba94ea",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Dc4zi7KGpvfgTTXxuspS9MP94p6Zvj28SBwMpTE4ho4J",
+      "ripId": "81c307ca-0092-49b3-91cc-aaf47891d8ec",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "C6JU3xrbDEFQc2GNHbYNfknTY1MUKqAsAqhKUcJDqLdp",
+      "ripId": "c8490a1f-50d8-473c-9a57-e06232e5bc45",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "6PjKaVHQKrUZnTcXZ5PoaeDjNmGv14WyCufhjgefD8Mx",
+      "ripId": "43dd32af-70b4-438b-b3e9-021fef83ff48",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "7xtbbjqQNMe1jSyZWcc7pxnVmkxK6Ww1PmsFZ4YF9M3c",
+      "ripId": "0e446081-edf8-4ad8-a386-b555503e2845",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "BHt8e2JJfq1ZfZZb1yL1ZjLYrFBsm4RXGAWDyt5ito2a",
+      "ripId": "2ee874d5-ad86-4c43-ac26-188109e026ba",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "Doxdc83VevQ1SVrDfn9XRD9vuJmxV98bYVP7G4ejwbD1",
+      "ripId": "fb7bc945-f067-4866-8cc2-886b96a7ee4f",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "74eaSqro6v9wcbMDHUWRSx2XU64Ypvro4XvuvAtz9yQN",
+      "ripId": "d23f081a-cf35-4589-8c52-f0f2841d4658",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2N5H9Zq7iQhbP6m8CWqvYzyTHkjdmQMBnckGW8VMiQu7",
+      "ripId": "215cc8df-8901-4c28-b9e9-7ed158953580",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9LCBWsbwuPhM8wd8wL3sNcZRyQMCxYHfzPa7KE9r8fhn",
+      "ripId": "8b301c58-5482-4d44-870c-046b9f5d86d5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "A1FVqKne3DspaSqNGXtriCvSUZkqW1PTFzSb6xW8U4XV",
+      "ripId": "1fa964fd-6f5e-4e7c-b996-a3222615ea09",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "HgdNiLvZcWL4m6grCyM4Hvh4Xukz3ms8a4owfXoPFgfC",
+      "ripId": "5dbc7331-563a-4030-9871-ab025c149e94",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "DLFWfAiBnuv2KWmjoX45Y9SpW5u48E6nzE3hKWPDWyyN",
+      "ripId": "22001817-d3c8-43b2-96d6-f39322ed85f4",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2gqdATNXjqPxnRLgB13bcZe3gm3js4CkiswN8om6BsFT",
+      "ripId": "73f5bc31-838a-4b8b-95f7-bda7e2a47101",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "4Qi4PKjNc7YUQPvwHLKpiU26KyYbsLPKJno23ZdfNirV",
+      "ripId": "7f334c0a-864c-4c98-9a0c-6f7b68724bf6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5Z2gnFVcB9Nk7BHcnFKK8qzxCBhxRba6axX83mGFEwcc",
+      "ripId": "100b38c5-60dd-4379-b88a-aa6fe749ac2c",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "J71WMGK31jBcHaJoDFhqz9YZUmaLPAZPjQYHyxyPXKmF",
+      "ripId": "61f1bc1f-4a5b-442d-9830-c44f88d134d6",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "CVc4F7UPtWW46bn1eJWXHaJTRnpxDzbEcJJQFDr47uVs",
+      "ripId": "97bebaa3-bfd5-4957-857c-56bdaea2efb5",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "5YS4XuZDRmEG7BQMkaH45nCo1Fx3dKtjU57YGgisS9C2",
+      "ripId": "d193c049-f448-4aa0-9022-e1017a3c73f0",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "FKAzg6HgyQe7JmFDPi6XgWCZU5sm9hvYETgDHck2Yjfp",
+      "ripId": "5f8158d7-3d8f-4d19-83ae-324c90b635db",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "9L68Kkn3eKuT3kKh7CQynbfcF61hredkXuMM1YQiN9Z7",
+      "ripId": "830dad42-399f-4723-9c0e-44a8114a1bee",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "1LRBvantAgozwNuMfdQL5Dhf29NqHgxXAkJh33t3jjt",
+      "ripId": "d0e462af-3671-44ca-a5f5-bc8ccdc8d012",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2KkaJBdYeD1KhRnKTipgEpdZFVUKty6isGFkEKpZiQhX",
+      "ripId": "9bf337b6-4d7c-4aae-9dfb-ddecf4c7f9c8",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "AR8VU2LaVBERDmMDqt8Mzy6JDBpuTkyvPyFMrB3funW2",
+      "ripId": "2fe12fea-b7a5-47d2-843e-e106203c7891",
+      "source": "TRIX market"
+    },
+    {
+      "mint": "2oGNzyMJrMjgSFnYVcXd6hxVxSPaa8s7kmu2vnJY9go1",
+      "ripId": "cb00a672-0556-45b7-b16d-a97540df74ab",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "COPE"
+    },
+    {
+      "mint": "GsuTAEjjXrGZpf1uxA8rEuG5bYH7RHsp8hRozbnLRHKc",
+      "ripId": "50c19e85-c0fe-4b08-9543-1fa7c0266dfb",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "PEPE"
+    },
+    {
+      "mint": "4qKV7LqJhjsRZfPR6ZggLCmLpkH8js936JuxJjGj4p6u",
+      "ripId": "b2716244-aa66-4853-9974-ed5953d88edc",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "HOE"
+    },
+    {
+      "mint": "FWpMr1JLQuwKRTrab72dLD66XjYUy2kxaBcLACkbrd7G",
+      "ripId": "4e4ecc8e-f599-45bd-b193-6301e8f3e507",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "JIMMY"
+    },
+    {
+      "mint": "Giz7RVA1dLXBXH3CK2gbq77avcUrqDNp6uBVWrEGttmH",
+      "ripId": "4c488dbe-e508-4261-9f68-c05c7ac6c8a7",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "VPN"
+    },
+    {
+      "mint": "CZrkQtvUWKhswXY5W7sEhfvCU7BQXZgSWhPj3Z57gu79",
+      "ripId": "2aea99f1-ca34-44f9-b2a6-5f9456f59b9b",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "COPE"
+    },
+    {
+      "mint": "GVWUJe1CRoUsoaf3Yu79a1JvZCi3XxV1VKqv7mSoPjHo",
+      "ripId": "12126a2b-a8ec-42d7-a34c-5d8b59906ab5",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "IDM"
+    },
+    {
+      "mint": "4pVJJGeatkwYgM5LgjvckSajxChV3op8oQ4vnYbJy3fq",
+      "ripId": "24ce9782-e91d-43bb-b086-05748da83435",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "VOID"
+    },
+    {
+      "mint": "DSQyGPyYQm2E6haykqvPFhhUUJ3WycqgW8fsGtvFV2iv",
+      "ripId": "3bd969ca-85ad-4e78-bbf7-70c4ec6ffeb1",
+      "source": "Retained TRIX record + TRIX rip",
+      "tier": "base",
+      "symbol": "UMPALUMPA"
+    }
+  ]
+}

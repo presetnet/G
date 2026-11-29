@@ -271,7 +271,7 @@ const dependencies = {
   "pack-pace.js": packPace,
   "pack-flow.js": packFlow,
   "trix-holdings.js": { collectVoidHoldings: async () => ({ ok: false }) },
-  "trix-card-inventory.js": { readCardInventory: async () => ({}) },
+  "trix-card-inventory.js": { readCardInventory: async () => ({}), readCardMarket: async () => { throw Error("No listing fixture"); } },
   "config.js": { config },
   "store.js": {
     loadMiningSurfaceCache: async () => null, saveMiningSurfaceCache: noWrite,

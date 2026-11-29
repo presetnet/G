@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { packPace } from "../public/pack-pace.js";
 import { collectPackFlow, collectPackCensus } from "./pack-flow.js";
 import { collectVoidHoldings } from "./trix-holdings.js";
-import { readCardInventory } from "./trix-card-inventory.js";
+import { readCardInventory, readCardMarket } from "./trix-card-inventory.js";
 import { config } from "./config.js";
 import { collectVoids } from "./trix-voids.js";
 import { loadMiningSurfaceCache, saveMiningSurfaceCache } from "./store.js";
@@ -4333,20 +4333,24 @@ async function sniffCardListings(previous, generations = []) {
   const sourceUrl = `${TRIX_BASE_URL}/api/market`;
   const source = { source: "trix.cardlistings", sourceUrl, checkedAt: new Date().toISOString() };
   try {
-    const res = await fetchJson(sourceUrl, { timeoutMs: TRIX_TIMEOUT_MS });
-    if (!res.ok || !Array.isArray(res.json)) throw Error("Public listing feed unavailable");
-    const cards = res.json.filter(row => row?.kind === "card").map(row => ({
+    const market = await readCardMarket(async path => {
+      const res = await fetchJson(`${TRIX_BASE_URL}${path}`, { timeoutMs: TRIX_TIMEOUT_MS });
+      return res.ok ? res.json : null;
+    });
+    const cards = market.map(row => ({
       name: row.title || row.coin?.symbol || "Card", ripId: row.ripId, rarity: row.rarity, mint: row.cardMint,
+      imageUrl: row.imageUrl,
+      tokenMint: row.tokenMint, coinSymbol: row.coin?.symbol,
       ask: typeof row.priceSol === "number" && row.priceSol >= 0 ? row.priceSol : null,
     }));
     const priced = cards.filter(row => row.ask !== null).sort((a, b) => a.ask - b.ask);
     const inventory = await readCardInventory(cards, previous?.inventory, async id => {
       const res = await fetchJson(`${TRIX_BASE_URL}/api/mkt/rips/${encodeURIComponent(id)}`, { timeoutMs: TRIX_TIMEOUT_MS });
       return res.ok ? res.json : null;
-    }, solanaRpc);
+    }, solanaRpc, Date.now(), previous?.geoffCards || []);
     const matches = new Map((previous?.geoffCards || []).map(c => [c.ripId, c]));
     const byImage = new Map(generations.filter(g => g.id && g.imageUrl?.includes(`/generated/${g.id}/`)).map(g => [g.imageUrl, g]));
-    const candidates = res.json.filter(r => r?.kind === "card" && r.cardMint && r.ripId && !matches.has(r.ripId) && byImage.has(r.imageUrl));
+    const candidates = market.filter(r => r.ripId && !matches.has(r.ripId) && byImage.has(r.imageUrl));
     await Promise.allSettled(candidates.slice(0, 4).map(async row => {
       const g = byImage.get(row.imageUrl);
       const detail = await fetchJson(`${TRIX_BASE_URL}/api/mkt/rips/${encodeURIComponent(row.ripId)}`, { timeoutMs: TRIX_TIMEOUT_MS });
@@ -4357,7 +4361,7 @@ async function sniffCardListings(previous, generations = []) {
         symbol: row.coin?.symbol, tier: rip.pack?.level, round: rip.ripRound });
     }));
     const geoffCards = [...matches.values()].sort((a,b) => Date.parse(b.observedAt) - Date.parse(a.observedAt)).slice(0, 500);
-    return { ...source, ok: true, inventory, geoffCards, count: cards.length, lowest: priced[0]?.ask ?? null, listings: priced.slice(0, 5) };
+    return { ...source, ok: true, marketComplete: true, inventory, geoffCards, count: cards.length, lowest: priced[0]?.ask ?? null, listings: priced.slice(0, 5) };
   } catch (error) {
     return { ...source, ok: false, inventory: previous?.inventory, geoffCards: previous?.geoffCards, reason: error.message };
   }

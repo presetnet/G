@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30k View · Geoff Thermometer</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/30k.css">
+</head>
+<body>
+  <header><a href="/">← Geoff Thermometer</a><nav aria-label="Page sections"><a href="#cardData">Card binder</a><a href="#images">Images</a><a href="#market">Market</a><a href="#sources">Sources</a></nav></header>
+  <main>
+    <section class="hero"><p class="kicker">TRIX / OBSERVATION ATLAS</p><h1>30k View<span>.</span></h1><p>From the creator to the image, the post and the card.</p><small id="stamp" role="status">Reading the desk snapshot…</small></section>
+    <section id="images"><p class="kicker">01 / GENERATIONS</p><h2>Trace a collection</h2>
+      <div class="controls"><label>Creator <select id="creator"><option>All observed creators</option></select></label><label>Connection <select id="route"><option value="all">All images</option><option value="post">Matched post</option><option value="token">Coin-linked</option><option value="possible">Possible GEOFF</option><option value="labeled">TRIX-labeled GEOFF</option><option value="card">Exact card match</option></select></label></div>
+      <div id="metrics" class="metrics"></div><figure><figcaption>Images by creation time · rolling 24-hour bins, oldest first</figcaption><div id="bars"></div></figure>
+      <p id="coverage"></p><div id="tiles" class="tiles"></div><button id="more" type="button" hidden>Show more images</button>
+    </section>
+    <section id="market"><p class="kicker">02 / MARKET &amp; PACKS</p><h2>Beyond the image</h2><div id="marketFacts" class="metrics"></div><div id="packs"></div><h3>TRIX ranked pulls</h3><div id="pulls" class="tiles"></div></section>
+    <section id="unlisted"><p class="kicker">03 / COLLECTION INVENTORY</p><h2>Cards outside the market</h2><p id="inventoryNote"></p><div id="inventoryTiers" class="metrics"></div><details><summary>Browse absent mints</summary><label>Find a mint <input id="mintSearch" type="search" placeholder="Full or partial mint address"></label><p id="mintCount"></p><div id="absentMints" class="tiles"></div><button type="button" id="moreMints" hidden>More mints</button></details></section>
+    <section id="cardData"><p class="kicker">COLLECTION / ONE CARD PER MINT</p><h2 id="binderTitle">Unlisted cards</h2><p id="cardNote"></p><div class="controls">
+      <label>Mint address <input type="search" id="cardSearch" placeholder="Full or partial address"></label>
+      <label>Market <select id="cardMarket"><option value="Absent" selected>Unlisted in snapshot</option><option value="">All observed cards</option><option>Listed</option><option>Unknown</option></select></label>
+      <label>Pack tier <select id="cardTier"><option value="">All tiers</option><option>base</option><option>hype</option><option>viral</option><option>grail</option><option>unknown</option></select></label>
+      <label>Card rarity <select id="cardRarity"><option value="">All rarities</option></select></label>
+      <label>Search by coin <input type="search" id="cardCoin" list="binderCoins" placeholder="$COPE, UMPA, HOE or token mint"><datalist id="binderCoins"></datalist></label>
+      <label>Last reported holder <select id="holder"><option value="">All holder states</option><option>Outside shop</option><option>Shop</option><option>Unknown</option></select></label></div>
+      <div class="binder-tabs" aria-label="Card record view"><button type="button" id="allCards" aria-pressed="false">All matching cards</button><button type="button" id="withArt" aria-pressed="true">Card gallery</button><button type="button" id="withoutArt" aria-pressed="false">Mint records without artwork</button></div>
+      <nav class="binder-nav" aria-label="Binder pages"><button id="prevCards" type="button">← Previous</button><label>Page <select id="cardPage"></select></label><button id="nextCards" type="button">Next →</button><span id="cardRange" aria-live="polite"></span></nav>
+      <div id="cardRows" class="tiles"></div></section>
+    <section id="cardArt"><p class="kicker">COLLECTION / ARTWORK</p><h2>Copies by artwork</h2><p id="artCoverage"></p><div id="artGroups" class="tiles"></div><button id="moreArt" type="button" hidden>More artwork</button></section>
+    <section id="sources"><p class="kicker">04 / PROVENANCE</p><h2>Source readings</h2><p>Public observations, not a lifetime census. Possible GEOFF means a matching payment route; only a TRIX provider label identifies a generation as GEOFF in these records.</p><details><summary>Inspect source timestamps</summary><div id="readings"></div></details><a href="/api/status" target="_blank" rel="noopener noreferrer">Open source snapshot ↗</a></section>
+  </main><script type="module" src="/30k.js"></script>
+</body></html>

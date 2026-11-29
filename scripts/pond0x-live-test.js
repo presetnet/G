@@ -68,6 +68,8 @@ for (const [key, exports] of Object.entries({
   "trix-voids.js": trixVoids,
   "pack-pace.js": packPace,
   "pack-flow.js": packFlow,
+  "trix-holdings.js": await import("../server/trix-holdings.js"),
+  "trix-card-inventory.js": await import("../server/trix-card-inventory.js"),
   "config.js": { config: { stacknetBaseUrl: "https://stacknet.fixture", pollIntervalMs: 60000 } },
   "store.js": readOnlyStore,
 })) {

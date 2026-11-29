@@ -1,18 +1,73 @@
+import { readFileSync } from "node:fs";
+
+const recovered = JSON.parse(readFileSync(new URL("./trix-recovered-card-rips.json", import.meta.url), "utf8")).links;
 const collection = "AtepVKUtuS7ecWr4GLqGJEzJmBZMFXihqjpoSSfABxTJ";
 const mintPattern = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const tiers = ["base", "hype", "viral", "grail"];
+const generationArt = /^https:\/\/[^/]+\/trix\/generated\/[^/]+\/original\.(?:png|webp|jpe?g)$/i;
+
+// The legacy array contains only the first 200 mixed market items. Never
+// classify absent mints unless the card-specific cursor has been exhausted.
+export async function readCardMarket(getPage) {
+  const byMint = new Map();
+  const cursors = new Set();
+  let cursor = "";
+  for (let page = 0; page < 12; page++) {
+    const params = new URLSearchParams({ kind: "card", limit: "100" });
+    if (cursor) params.set("cursor", cursor);
+    const body = await getPage(`/api/market?${params}`);
+    if (!Array.isArray(body?.items) || !Object.hasOwn(body,"nextCursor")) throw Error("Incomplete card market page");
+    for (const row of body.items) {
+      if (row?.kind !== "card" || !mintPattern.test(row.cardMint || "")) throw Error("Invalid card market record");
+      byMint.set(row.cardMint,row);
+    }
+    if (body.nextCursor === null) return [...byMint.values()];
+    cursor = body.nextCursor;
+    if (typeof cursor !== "string" || !cursor || cursors.has(cursor)) break;
+    cursors.add(cursor);
+  }
+  throw Error("Card market scan incomplete");
+}
 
 // The ledger records observed cards, not guaranteed outstanding supply. A
 // missing listing is not a sale, burn, or change of ownership.
-export async function readCardInventory(cards, previous, detail, rpc, now = Date.now()) {
+export async function readCardInventory(cards, previous, detail, rpc, now = Date.now(), historicalRips = []) {
   const known = new Map(previous?.entries || []);
   const pending = new Map(previous?.pending || []);
+  const art = new Map(previous?.art || []);
+  const facts = new Map(previous?.facts || []);
+  const ripIds = new Map(previous?.ripIds || []);
+  const asks = new Map();
+  const coins = new Map(previous?.coins || []);
+  function recordCoin(mint, tokenMint, symbol) {
+    if (!mintPattern.test(tokenMint || "") && !/^0x[\da-fA-F]{40}$/.test(tokenMint || "")) return;
+    const prior = coins.get(mint);
+    coins.set(mint, { tokenMint, symbol: typeof symbol === "string" && symbol.trim() ? symbol.trim() : prior?.tokenMint === tokenMint ? prior.symbol : null });
+  }
+  const rarities = new Map(previous?.rarities || []);
   const listed = new Set();
+  for (const {mint,ripId} of [...recovered,...historicalRips]) {
+    if (!known.has(mint) || !ripId) continue;
+    ripIds.set(mint,ripId);
+    if (!facts.has(mint)) pending.set(mint,ripId);
+  }
   for (const card of cards) {
     if (!mintPattern.test(card.mint || "")) continue;
     listed.add(card.mint);
+    if (card.ripId) ripIds.set(card.mint,card.ripId);
+    recordCoin(card.mint, card.tokenMint, card.coinSymbol);
+    if (typeof card.rarity === "string" && card.rarity) rarities.set(card.mint,card.rarity);
+    if (Number.isFinite(card.ask) && card.ask >= 0) asks.set(card.mint, card.ask);
     if (!known.has(card.mint)) known.set(card.mint, "unknown");
-    if (known.get(card.mint) === "unknown" && card.ripId) pending.set(card.mint, card.ripId);
+    // Use mint-bound card art, never the collection's shared mystery wrapper.
+    if (generationArt.test(card.imageUrl || "")) {
+      art.set(card.mint, card.imageUrl);
+    }
+    if (card.ripId && (!facts.has(card.mint) || now - facts.get(card.mint).checked >= 3600000)) pending.set(card.mint, card.ripId);
+  }
+  // Rotate previously verified rips too: points can change after delisting.
+  for (const [mint, value] of facts) {
+    if (now - value.checked >= 3600000 && !pending.has(mint)) pending.set(mint, value.ripId);
   }
   let page = previous?.page || 1;
   let scannedAt = previous?.scannedAt || null;
@@ -23,8 +78,10 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
       const result = await rpc("getAssetsByGroup", { groupKey: "collection", groupValue: collection, page, limit: 250 });
       if (!Array.isArray(result?.items)) throw Error("Collection index unavailable");
       for (const item of result.items) {
-        if (item.burnt || !mintPattern.test(item.id) || known.has(item.id)) continue;
-        known.set(item.id, "unknown");
+        if (item.burnt || !mintPattern.test(item.id)) continue;
+        if (!known.has(item.id)) known.set(item.id, "unknown");
+        const image = item.content?.links?.image;
+        if (!art.has(item.id) && generationArt.test(image || "")) art.set(item.id, image);
       }
       page = result.items.length === 250 ? page + 1 : 1;
       indexAvailable = true;
@@ -35,9 +92,18 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     pending.delete(mint);
     try {
       const row = await detail(id);
-      if (row?.cardMint === mint && tiers.includes(row.pack?.level)) {
-        known.set(mint, row.pack.level);
-        return;
+      if (row?.cardMint === mint) {
+        recordCoin(mint, row.meme?.tokenMint, row.meme?.coin?.symbol);
+        if (row.meme?.id && /^https:\/\//i.test(row.meme.imageUrl || "") && !/preorder-mystery/i.test(row.meme.imageUrl)) {
+          art.set(mint, row.meme.imageUrl);
+        }
+        if (tiers.includes(row.pack?.level)) known.set(mint, row.pack.level);
+        if (row.rarity) rarities.set(mint,row.rarity);
+        facts.set(mint, { ripId: id, rarity: row.rarity || null,
+          ownerIsShop: typeof row.ownerIsShop === "boolean" ? row.ownerIsShop : null,
+          redeemedAt: row.redeemedAt || null,
+          points: Number.isSafeInteger(row.cardPoints) ? row.cardPoints : null, checked: now });
+        if (art.has(mint) && known.get(mint) !== "unknown") return;
       }
     } catch { /* Preserve the unresolved ID for a later tick. */ }
     pending.set(mint, id);
@@ -47,5 +113,5 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     counts[tier].known++;
     if (listed.has(mint)) counts[tier].listed++;
   }
-  return { entries: [...known], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
+  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
 }

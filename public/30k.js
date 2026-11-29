@@ -1,0 +1,268 @@
+import { evidenceState } from "./evidence.js";
+import { renderPackCounters, renderRankedPulls } from "./overview.js";
+
+const el = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
+const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
+const day = 86400000;
+
+function showSnapshot(sources) {
+  const geoff = sources["trix.geoff"];
+  const sample = geoff?.topMemers;
+  const entries = sample?.entries || [];
+  const evidence = new Map((geoff?.records || []).map(r => [r.id,r]));
+  const listings = sources["trix.cardlistings"];
+  const cards = new Map();
+  for (const c of listings?.geoffCards || []) {
+    if (!c.generationId || !c.mint || !c.ripId || !c.imageUrl) continue;
+    if (!cards.has(c.generationId)) cards.set(c.generationId, []);
+    cards.get(c.generationId).push(c);
+  }
+  const names = sample?.profiles || {};
+  const creators = new Map();
+  const rows = entries.map(([id,user,at,image,post,mint]) => {
+    creators.set(user,(creators.get(user) || 0) + 1);
+    const record = evidence.get(id);
+    const url = /^original\.(png|jpe?g|webp)$/i.test(image || "")
+      ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}`
+      : /^https:\/\//i.test(image || "") ? image : "";
+    return { id,user,at,url,post:post || record?.postId,token:/^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[\da-fA-F]{40})$/.test(mint || "") ? mint : null,
+      possible:record?.inferred === true,labeled:Boolean(record && !record.inferred),signature:record?.txSignature,
+      matches:(cards.get(id) || []).filter(c => c.imageUrl === url) };
+  });
+  const chooser = el("creator");
+  chooser.replaceChildren(new Option("All observed creators",""));
+  for (const [user,count] of [...creators].sort((a,b) => b[1]-a[1])) {
+    chooser.add(new Option(`${names[user]?.username || user} · ${count}`,user));
+  }
+  let limit = 12;
+  function render() {
+    const route = el("route").value;
+    const selected = rows.filter(r => (!chooser.value || r.user === chooser.value) &&
+      (route === "all" || (route === "card" ? r.matches.length : r[route])));
+    const days = sample?.windowDays || 1;
+    el("metrics").innerHTML = [
+      tile("Images",sample ? selected.length : null),tile("Creators",sample ? new Set(selected.map(r => r.user)).size : null),
+      tile("Images with posts",sample ? selected.filter(r => r.post).length : null),
+      tile("Distinct linked coins",sample ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
+    ].join("");
+    const bins = Array(days).fill(0);
+    const end = Date.parse(sample?.checkedAt);
+    for (const r of selected) {
+      const i = days - 1 - Math.floor((end-r.at)/day);
+      if (i >= 0 && i < days) bins[i]++;
+    }
+    const peak = Math.max(1,...bins);
+    el("bars").innerHTML = sample ? bins.map((count,i) => `<div title="24h ending ${esc(new Date(end-(days-1-i)*day).toISOString())}">${number(count)}<i style="height:${Math.round(54*count/peak)}px"></i></div>`).join("") : "";
+    el("coverage").textContent = sample ? `${days}-day sample ending ${sample.checkedAt}. Showing ${Math.min(limit,selected.length)} of ${number(selected.length)} matching images, newest first.${sample.capped ? " Retention cap reached." : ""}` : "No creator snapshot available.";
+    el("tiles").innerHTML = selected.slice(0,limit).map(r => {
+      const photo = r.url ? `<img loading="lazy" decoding="async" src="${esc(r.url)}" alt="Generation ${esc(r.id)}">` : "";
+      const dest = r.post && `https://www.trix.market/posts/${encodeURIComponent(r.post)}`;
+      return `<article>${dest ? `<a href="${esc(dest)}" target="_blank" rel="noopener noreferrer">${photo}Like or comment ↗</a>` : `${photo}<small>Post not matched</small>`}
+        <small>${link(`https://www.trix.market/profile/${encodeURIComponent(names[r.user]?.username || r.user)}`,names[r.user]?.username || r.user)}</small>
+        <small>${esc(new Date(r.at).toISOString().slice(0,16).replace("T"," "))} UTC</small>
+        ${r.token ? `<small>${link(`https://www.trix.market/coin/${encodeURIComponent(r.token)}`,`Coin ${r.token.slice(0,6)}…`)}</small>` : ""}
+        ${r.possible || r.labeled ? `<small>${r.possible ? "Possible GEOFF · payment route" : "TRIX-labeled GEOFF"} ${r.signature ? link(`https://solscan.io/tx/${encodeURIComponent(r.signature)}`,"Receipt") : ""}</small>` : ""}
+        ${r.matches.map(c => `<small>${link(`https://www.trix.market/shop/c/${encodeURIComponent(c.ripId)}`,"Matched card")}</small>`).join("")}</article>`;
+    }).join("");
+    el("more").hidden = limit >= selected.length;
+  }
+  chooser.onchange = el("route").onchange = () => { limit = 12; render(); };
+  el("more").onclick = () => { limit += 12; render(); };
+  render();
+  const flow = sources["trix.packflow"];
+  const note = s => `${evidenceState(s)} · ${s?.checkedAt || "time unknown"}`;
+  const inventory = listings?.inventory;
+  const art = new Map((listings?.geoffCards || []).map(c => [c.mint,c.imageUrl]));
+  for (const [mint,url] of inventory?.art || []) art.set(mint,url);
+  const artwork = new Map();
+  const currentMints = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints) ? new Set(inventory.listedMints) : null;
+  const facts = new Map(inventory?.facts || []);
+  const ripIds = new Map([...(inventory?.pending || []),...(inventory?.ripIds || [])]);
+  for (const c of [...(listings?.geoffCards || []),...(listings?.listings || [])]) {
+    if (c.mint && c.ripId) ripIds.set(c.mint,c.ripId);
+  }
+  for (const [mint,f] of facts) if (f.ripId) ripIds.set(mint,f.ripId);
+  const asks = new Map(inventory?.asks || []);
+  const coins = new Map(inventory?.coins || []);
+  for (const c of listings?.geoffCards || []) {
+    const g = evidence.get(c.generationId);
+    if (!coins.has(c.mint) && g?.tokenMint && g.imageUrl === c.imageUrl) {
+      coins.set(c.mint,{tokenMint:g.tokenMint,symbol:c.symbol || g.tokenSymbol});
+    }
+  }
+  for (const c of listings?.listings || []) {
+    if (c.tokenMint && !coins.has(c.mint)) coins.set(c.mint,{tokenMint:c.tokenMint,symbol:c.coinSymbol});
+  }
+  const coinNames = new Map();
+  for (const {tokenMint,symbol} of coins.values()) {
+    if (symbol || !coinNames.has(tokenMint)) coinNames.set(tokenMint,symbol ? `$${symbol.replace(/^\$/,"")}` : "Unnamed coin");
+  }
+  const cardEntries = [...(inventory?.entries || [])].sort(([a],[b]) =>
+    Number(ripIds.has(b))-Number(ripIds.has(a)) || Number(art.has(b))-Number(art.has(a)) || Number(facts.has(b))-Number(facts.has(a)) || a.localeCompare(b));
+  const visibleListings = new Set((listings?.listings || []).map(c => c.mint));
+  const marketState = mint => {
+    if (!listings?.ok || listings.stale) return "Unknown";
+    if (currentMints) return currentMints.has(mint) ? "Listed" : "Absent";
+    if (visibleListings.has(mint)) return "Listed";
+    return "Unknown";
+  };
+  const rarities = new Map(inventory?.rarities || []);
+  for (const c of listings?.listings || []) if (c.mint && c.rarity && !rarities.has(c.mint)) rarities.set(c.mint,c.rarity);
+  const rarityOf = mint => rarities.get(mint) || facts.get(mint)?.rarity || "unknown";
+  const holderOf = mint => {
+    const shop = facts.get(mint)?.ownerIsShop;
+    return shop === true ? "Shop" : shop === false ? "Outside shop" : "Unknown";
+  };
+  for (const rarity of new Set(["mythic","legendary","epic","rare","uncommon","common","trix",...rarities.values(),"unknown"])) {
+    el("cardRarity").add(new Option(rarity,rarity));
+  }
+  const pageSize = 24;
+  let page = 1;
+  const requestedTier = new URLSearchParams(location.search).get("tier");
+  const tierLink = tier => `/30k.html?tier=${encodeURIComponent(tier)}#cardData`;
+  if ([...el("cardTier").options].some(o => o.value === requestedTier)) el("cardTier").value = requestedTier;
+  let view = el("cardTier").value ? "all" : "gallery";
+  for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
+  el("binderCoins").append(new Option("Unknown coin","Unknown coin"));
+  function showCards() {
+    const tierFilter = el("cardTier").value;
+    const rarity = el("cardRarity").value, holder = el("holder").value;
+    const search = el("cardSearch").value.trim(), market = el("cardMarket").value;
+    const coin = el("cardCoin").value.trim().replace(/^\$/,"");
+    const matchingCoins = new Set([...coinNames].filter(([token,name]) =>
+      token === coin || name.toLowerCase().includes(coin.toLowerCase())).map(([token]) => token));
+    const scoped = cardEntries.filter(([mint,tier]) => mint.includes(search) && (!market || marketState(mint) === market) &&
+      (!coin || matchingCoins.has(coins.get(mint)?.tokenMint) || (!coins.has(mint) && "unknown coin".startsWith(coin.toLowerCase()))) &&
+      (!tierFilter || tier === tierFilter) && (!rarity || rarityOf(mint) === rarity));
+    const matches = scoped.filter(([mint]) => !holder || holderOf(mint) === holder);
+    const illustrated = [], unresolved = [];
+    for (const row of matches) (ripIds.has(row[0]) || /^https:\/\//i.test(art.get(row[0]) || "") ? illustrated : unresolved).push(row);
+    const filtered = view === "all" ? matches : view === "gallery" ? illustrated : unresolved;
+    el("binderTitle").textContent = ({Absent:"Unlisted cards",Listed:"Listed cards",Unknown:"Listing status unknown"})[market] || "All observed cards";
+    el("withArt").textContent = `Card gallery (${number(illustrated.length)})`;
+    el("withoutArt").textContent = `Mint records without artwork (${number(unresolved.length)})`;
+    el("allCards").textContent = `All matching cards (${number(matches.length)})`;
+    el("allCards").setAttribute("aria-pressed",String(view === "all"));
+    el("withArt").setAttribute("aria-pressed",String(view === "gallery"));
+    el("withoutArt").setAttribute("aria-pressed",String(view === "unresolved"));
+    el("cardNote").textContent = `${number(matches.length)} matching observed mints${market === "Absent" ? " absent from the TRIX market feed" : ""} · ${listings?.checkedAt || "snapshot unavailable"}. ${market === "Absent" ? "Unlisted does not mean sold back." : ""}`;
+    if (coin) {
+      const unknown = cardEntries.filter(([mint]) => marketState(mint) === "Absent" && !coins.has(mint)).length;
+      if (unknown) el("cardNote").textContent += ` Coin coverage is incomplete: ${number(unknown)} unlisted mints have no identified coin.`;
+    }
+    const pages = Math.ceil(filtered.length/pageSize);
+    el("cardPage").innerHTML = Array.from({length:pages},(_,i) => `<option value="${i+1}">${i+1} / ${pages}</option>`).join("");
+    el("cardPage").value = String(page);
+    el("cardPage").disabled = pages < 2;
+    el("prevCards").disabled = page <= 1;
+    el("nextCards").disabled = page >= pages;
+    const offset = (page-1)*pageSize;
+    el("cardRange").textContent = pages ? `${number(offset+1)}–${number(Math.min(offset+pageSize,filtered.length))} of ${number(filtered.length)}` : "No matching mints";
+    el("cardRows").innerHTML = filtered.slice(offset,offset+pageSize).map(([mint,tier]) => {
+      const f = facts.get(mint);
+      if (!ripIds.has(mint) && !/^https:\/\//i.test(art.get(mint) || "")) return `<article class="mint-slip"><strong>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</strong><small>${esc(tier)} pack · ${esc(rarityOf(mint))} rarity</small><small>Artwork not identified</small></article>`;
+      const image = art.get(mint);
+      const rip = ripIds.get(mint);
+      const cardUrl = rip && `https://www.trix.market/shop/c/${encodeURIComponent(rip)}`;
+      const face = rip ? `<a href="${esc(cardUrl)}" target="_blank" rel="noopener noreferrer"><img class="original-face" loading="lazy" decoding="async" src="https://www.trix.market/api/mkt/cards/${esc(encodeURIComponent(rip))}.webp" alt="Original TRIX card for ${esc(mint)}"></a>` : "";
+      const price = currentMints?.has(mint) ? asks.get(mint) : null;
+      const ask = Number.isFinite(price) ? `${price > 0 && price < .001 ? "&lt;0.001" : price.toFixed(3)} SOL` :
+        currentMints && !currentMints.has(mint) ? "Not listed" : "Unavailable";
+      return `<article class="binder-card">
+        <div class="binder-face"><span>TRIX<br><small>Original face unavailable</small></span>${/^https:\/\//i.test(image || "") ? `<div class="art-only"><img loading="lazy" src="${esc(image)}" alt="Artwork for ${esc(mint)}"><small>Artwork only</small></div>` : ""}${face}</div>
+        <div class="binder-top"><b>${esc(coinNames.get(coins.get(mint)?.tokenMint) || "Unknown coin")}</b><span>${esc(rarityOf(mint))}</span></div><small>Pack: ${esc(tier)}</small>
+        <strong>${esc(mint.slice(0,6))}…${esc(mint.slice(-6))}</strong><small>Market: ${marketState(mint)}</small><small>Card points: ${number(f?.points)}</small>
+        <small>Last reported holder: ${holderOf(mint)}</small>${f?.redeemedAt ? `<small>Redeemed: ${esc(f.redeemedAt)}</small>` : ""}
+        ${marketState(mint) === "Listed" ? `<small>Seller asking price: ${ask}</small>` : ""}
+        ${rip ? `<small>${link(cardUrl,"Open card on TRIX")}${f ? ` · detail ${esc(new Date(f.checked).toISOString())}` : ""}</small>` : ""}
+        <small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</small></article>`;
+    }).join("") || `<p>${view === "gallery" ? "No linked faces or artwork for these filters. Check All matching cards." : "No matching mint records."}</p>`;
+  }
+  el("cardRows").addEventListener("error", event => {
+    const img = event.target;
+    if (img.matches?.(".original-face")) img.parentElement.remove();
+    else if (img.matches?.(".art-only img")) img.parentElement.remove();
+  },true);
+  function resetPage() { page = 1; showCards(); }
+  el("allCards").onclick = () => { view = "all"; resetPage(); };
+  el("withArt").onclick = () => { view = "gallery"; resetPage(); };
+  el("withoutArt").onclick = () => { view = "unresolved"; resetPage(); };
+  for (const id of ["cardTier","cardRarity","holder","cardMarket","cardCoin"]) el(id).onchange = resetPage;
+  el("cardTier").onchange = () => { view = "all"; resetPage(); };
+  el("cardCoin").oninput = el("cardSearch").oninput = resetPage;
+  el("cardPage").onchange = () => { page = Number(el("cardPage").value); showCards(); };
+  el("prevCards").onclick = () => { page--; showCards(); };
+  el("nextCards").onclick = () => { page++; showCards(); };
+  showCards();
+  let attributed = 0;
+  for (const [mint] of inventory?.entries || []) {
+    const url = art.get(mint);
+    if (!/^https:\/\//i.test(url || "") || /preorder-mystery/i.test(url)) continue;
+    if (!artwork.has(url)) artwork.set(url,[]);
+    artwork.get(url).push(mint);
+    attributed++;
+  }
+  el("artCoverage").textContent = inventory ? `${number(attributed)} of ${number(inventory.entries.length)} observed mints have identified art. ${number(artwork.size)} distinct image URLs. Counts include retained delisted cards and may span tiers; they are not edition sizes. Source: TRIX listings and mint-matched rip records.` : "Card artwork inventory unavailable.";
+  const groups = [...artwork].sort((a,b) => b[1].length-a[1].length);
+  let artLimit = 12;
+  function showArt() {
+    el("artGroups").innerHTML = groups.slice(0,artLimit).map(([url,mints]) => {
+      const listedCount = currentMints && mints.filter(mint => currentMints.has(mint)).length;
+      return `<article><img loading="lazy" src="${esc(url)}" alt="Artwork on ${mints.length} observed card mints"><b>${number(mints.length)} observed ${mints.length === 1 ? "mint" : "mints"}</b><small>${currentMints ? `${listedCount} listed · ${mints.length-listedCount} absent` : "Listing split unavailable"}</small><details><summary>Inspect mints</summary>${mints.map(mint => `<small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</small>`).join("")}</details></article>`;
+    }).join("");
+    el("moreArt").hidden = artLimit >= groups.length;
+  }
+  showArt();
+  el("moreArt").onclick = () => { artLimit += 12; showArt(); };
+  if (inventory?.counts && currentMints) {
+    const tiers = Object.entries(inventory.counts);
+    const absent = tiers.reduce((sum,[,t]) => sum + t.known - t.listed,0);
+    const listed = Array.isArray(inventory.listedMints) ? new Set(inventory.listedMints) : null;
+    el("inventoryNote").textContent = `${number(absent)} known card mints absent from the public listing feed at ${listings.checkedAt}. Partial collection index. Absence does not establish a sale, burn or owner.`;
+    el("inventoryTiers").innerHTML = tiers.map(([tier,t]) => `<article>
+      <a href="${esc(tierLink(tier))}">${esc(tier)} · browse unlisted <b>${number(t.known-t.listed)}</b></a>
+      <small>${number(t.listed)} listed / ${number(t.known)} observed</small></article>`).join("");
+    const mints = inventory.entries.filter(([mint,tier]) => listed ? !listed.has(mint) : inventory.counts[tier]?.listed === 0);
+    let pageSize = 16;
+    function showMints() {
+      const query = el("mintSearch").value.trim();
+      const found = mints.filter(([mint]) => mint.includes(query));
+      el("mintCount").textContent = `${number(found.length)} matching mints.${listed ? "" : " This older snapshot identifies individual absent mints only for tiers with zero listings."}`;
+      el("absentMints").innerHTML = found.slice(0,pageSize).map(([mint,tier]) =>
+          `<article>${art.has(mint) && /^https:\/\//i.test(art.get(mint)) ? `<img loading="lazy" src="${esc(art.get(mint))}" alt="Matched card artwork">` : "<small>Art not identified</small>"}<small>${esc(tier)} tier</small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</article>`).join("");
+      el("moreMints").hidden = pageSize >= found.length;
+    }
+    el("mintSearch").oninput = () => { pageSize = 16; showMints(); };
+    el("moreMints").onclick = () => { pageSize += 16; showMints(); };
+    showMints();
+  } else {
+    el("inventoryNote").textContent = "Listing comparison unavailable; absence cannot be determined.";
+    el("unlisted").querySelector("details").hidden = true;
+  }
+  el("marketFacts").innerHTML = [
+    tile("Marketplace asks",listings?.count,note(listings)),
+    tile("Packs bought · 24h",flow?.packs24h,`Partial scan · ${note(flow)}`),
+    tile("Retained house payouts",flow?.payouts?.length,note(flow)),
+    tile("Verified buyback instructions · history",flow?.buybackHistory?.checkedAt ? flow.buybackHistory.count : null,
+      flow?.buybackHistory?.checkedAt ? `${flow.buybackHistory.ok ? "Indexed" : "Last successful scan"} through ${flow.buybackHistory.cursor ? "a page in slot "+flow.buybackHistory.lastSlot : "finalized slot "+flow.buybackHistory.through}. Receipt count, not unique cards.` : "Historical scan pending · lifetime card total unknown"),
+    tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
+  ].join("");
+  el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
+  el("pulls").innerHTML = renderRankedPulls(flow?.rankedPulls);
+  el("readings").innerHTML = Object.entries(sources).sort(([a],[b]) => a.localeCompare(b)).map(([id,s]) =>
+    `<article>${esc(id)}<small>${esc(note(s))}</small></article>`).join("");
+  el("stamp").textContent = `Creator feed: ${note(geoff)} · ${Object.keys(sources).length} source readings`;
+}
+
+try {
+  const response = await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(20000)});
+  if (!response.ok) throw new Error("Snapshot unavailable");
+  const data = await response.json();
+  if (!data.latest?.sources) throw new Error("No source readings");
+  showSnapshot(data.latest.sources);
+} catch {
+  el("stamp").textContent = "Snapshot unavailable. Reload to retry.";
+}

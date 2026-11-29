@@ -52,6 +52,8 @@ context.nowAdvance = () => { now += 1000; };
 await module.link(async (specifier) => {
   const exports = specifier === "node:crypto" ? crypto
     : specifier === "./pack-flow.js" ? packFlow
+    : specifier === "./trix-holdings.js" ? await import("../server/trix-holdings.js")
+    : specifier === "./trix-card-inventory.js" ? await import("../server/trix-card-inventory.js")
     : specifier === "../public/pack-pace.js" ? packPace
     : specifier === "./token-plan.js" ? tokenPlan
     : specifier === "./trix-voids.js" ? trixVoids
@@ -125,7 +127,7 @@ const previous = { sources: {
 const before = JSON.stringify(previous);
 const full = await api.runSniff({ previous });
 // Includes the receipt-backed void leaderboard source and the free SOL price feed.
-assert.equal(Object.keys(full.sources).length, 57);
+assert.equal(Object.keys(full.sources).length, 60);
 assert.equal(Object.keys(full.sources).some((key) => key.startsWith("source-")), false);
 // stubCollectors() fails every sniff* collector, so this source is a failure
 // entry here. The gate fields are asserted in scripts/trix-live-test.js instead;

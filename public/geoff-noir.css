@@ -239,3 +239,15 @@ body { background:#070707; }
 #glance .quick-facts .glance-value { font-size:clamp(15px,1.35vw,20px); line-height:1.15; margin:0; }
 #glance .quick-facts .fact-age { color:var(--muted); font-size:10px; }
 @media(min-width:1100px) { #glance .quick-facts { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+.topbar .btn.atlas-launch {
+  display:inline-flex; align-items:center; gap:.35em; white-space:nowrap;
+  padding:.45em .8em; border:1px solid #e7fffa; border-radius:.65rem;
+  color:#141525; font-weight:750; text-decoration:none;
+  background:linear-gradient(115deg,#b0f9ef 0%,#f5edab 21%,#e2aff7 45%,#b7cfff 60%,#a7ffe8 79%,#ffedb0 100%);
+  background-size:185% 100%; box-shadow:0 0 12px #99e9e333,inset 0 1px 0 #fff9;
+}
+.topbar .btn.atlas-launch:is(:hover,:focus-visible) { background-position:100% 50%; color:#111321; }
+.topbar .btn.atlas-launch:focus-visible { outline:2px solid white; outline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  .topbar .btn.atlas-launch { transition:background-position .55s ease; }
+}

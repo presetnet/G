@@ -17,6 +17,8 @@ const module = new vm.SourceTextModule(code, { context });
 await module.link(async (specifier) => {
   const exports = specifier === "node:crypto" ? crypto
     : specifier === "./pack-flow.js" ? packFlow
+    : specifier === "./trix-holdings.js" ? await import("../server/trix-holdings.js")
+    : specifier === "./trix-card-inventory.js" ? await import("../server/trix-card-inventory.js")
     : specifier === "../public/pack-pace.js" ? packPace
     : specifier === "./token-plan.js" ? tokenPlan
     : specifier === "./trix-voids.js" ? trixVoids

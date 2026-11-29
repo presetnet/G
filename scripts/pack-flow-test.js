@@ -1,8 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PACK_PROGRAM, parsePackFlow, parseShopPayouts, collectPackFlow, collectPackCensus, scanLiveSellbacks } from "../server/pack-flow.js";
+import { PACK_PROGRAM, parsePackFlow, parseShopPayouts, collectPackFlow, collectPackCensus, scanLiveSellbacks, scanBuybackHistory } from "../server/pack-flow.js";
 
 const payer = "payer";
+test("historical buyback count retains its page boundary across a failed request", async () => {
+  const prior = { count: 17, through: 99, end: 200, cursor: "resume" };
+  const failed = await scanBuybackHistory(async () => { throw Error("timeout"); }, prior);
+  assert.equal(failed.count, 17);
+  assert.equal(failed.cursor, "resume");
+  const done = await scanBuybackHistory(async (method,[,options]) => {
+    assert.equal(options.paginationToken,"resume");
+    assert.deepEqual(options.filters.slot,{gte:100,lte:200});
+    return {data:[]};
+  },failed);
+  assert.equal(done.count,17);
+  assert.equal(done.through,200);
+  assert.equal(done.cursor,null);
+});
 test("sellback scan resumes its exact page after failure before moving to newer slots", async () => {
   let calls = 0;
   const first = await scanLiveSellbacks(async method => {
