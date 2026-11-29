@@ -2439,6 +2439,15 @@
       "source": "Archived TRIX snapshot + mint-matched TRIX rip",
       "snapshotCommit": "ca869e3e02474ed19fd7f0434f342c326f3b03ad",
       "verifiedAt": "2026-11-29T05:46:12.753Z"
+    },
+    {
+      "mint": "6x4YTiAr5rbhLd44uDfmhjxCWxPkB7vTCCnyofovxYZ7",
+      "ripId": "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08",
+      "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+      "symbol": "COPE",
+      "tier": "base",
+      "source": "Shared TRIX shop history card link + mint-matched TRIX rip",
+      "verifiedAt": "2026-11-29T06:15:30.427Z"
     }
   ]
 }

@@ -1,5 +1,5 @@
 // Public TRIX rip details matched to individual mints; market status is dated separately.
-export const marketCheckedAt = "2026-11-29T05:45:17.392Z";
+export const marketCheckedAt = "2026-11-29T06:15:30.427Z";
 export const verifiedCards = [
   {
     "mint": "2oGNzyMJrMjgSFnYVcXd6hxVxSPaa8s7kmu2vnJY9go1",
@@ -495,6 +495,20 @@ export const verifiedCards = [
     "ownerIsShop": false,
     "redeemedAt": null,
     "checked": 1795931172753,
+    "listed": false
+  },
+  {
+    "mint": "6x4YTiAr5rbhLd44uDfmhjxCWxPkB7vTCCnyofovxYZ7",
+    "ripId": "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08",
+    "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+    "symbol": "COPE",
+    "tier": "base",
+    "rarity": "uncommon",
+    "points": 351,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T22:41:47.191Z",
+    "redeemedAt": "2026-11-26T22:41:47.191Z",
+    "checked": 1795932930427,
     "listed": false
   }
 ];
