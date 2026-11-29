@@ -326,11 +326,17 @@ async function loadProfileSales() {
     const data = await response.json();
     if (!response.ok) throw Error(data.error || "Profile unavailable.");
     if (request !== salesRequest) return;
-    const total = data.totalSol === null ? "amount unavailable" : `${formatSol(Number(data.totalSol))} SOL`;
-    el("salesResult").textContent = `@${data.username} · TRIX reports ${data.cards ?? "unknown"} cards in Card Sales · ${total}. The profile total does not identify the mints or buyers.`;
+    const amount = sol => sol == null ? "Unavailable" : `${formatSol(Number(sol))} SOL`;
+    el("salesResult").textContent = `@${data.username} · Public TRIX profile`;
     const flow = sources["trix.packflow"];
     const rows = (flow?.payouts || []).filter(row => data.wallet && row.seller === data.wallet);
-    el("salesReceipts").innerHTML = `<p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · ${flow?.checkedAt && Array.isArray(flow.payouts) ? `${rows.length} matching shop payout instructions in the snapshot at ${esc(flow.checkedAt)}` : "Shop payout snapshot unavailable"}</p>` +
+    const receiptsAvailable = data.wallet && flow?.checkedAt && Array.isArray(flow.payouts);
+    const paid = rows.reduce((sum,row) => sum + row.lamports,0) / 1e9;
+    el("salesReceipts").innerHTML = `<div class="metrics">
+      <article><small>Artist earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>Reported by TRIX for this profile.</small></article>
+      <article><small>Card sales · profile credit</small><b>${esc(amount(data.totalSol))}</b><small>TRIX card-sales count: ${number(data.cards)}. This does not establish who opened packs or sold cards to the shop.</small></article>
+      <article><small>Sold to house · verified wallet payouts</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} matching payout instructions in the retained 24-hour snapshot at ${esc(flow.checkedAt)}.` : "No usable wallet payout snapshot."}</small></article></div>
+      <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")}</p>` +
       rows.map(row => `<p>${esc(row.at)} · ${esc(formatSol(row.lamports / 1e9))} SOL · ${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,"Payout receipt")}</p>`).join("");
   } catch (error) {
     if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
