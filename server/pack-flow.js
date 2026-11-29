@@ -181,13 +181,13 @@ export async function scanBuybackHistory(rpc, previous = null, now = Date.now())
   return scan;
 }
 
-export async function collectPackFlow(rpc, previous = null, now = Date.now()) {
+export async function collectPackFlow(rpc, previous = null, now = Date.now(), verifiedReceipts = []) {
   const [flow, live, buybackHistory] = await Promise.all([
     collectSampledPackFlow(rpc, previous, now), scanLiveSellbacks(rpc, previous?.sellbackScan, now),
     scanBuybackHistory(rpc, previous?.buybackHistory, now),
   ]);
   const receipts = new Map();
-  for (const p of [...archivedPayouts, ...(previous?.payouts120h || []), ...(previous?.payouts || []), ...(flow.payouts || []), ...live.payouts]) {
+  for (const p of [...archivedPayouts, ...(previous?.payouts120h || []), ...(previous?.payouts || []), ...(flow.payouts || []), ...live.payouts, ...verifiedReceipts]) {
     if (Date.parse(p.at) >= now - 5*DAY && Date.parse(p.at) <= now) receipts.set(`${p.signature}:${p.index}`, p);
   }
   const payouts120h = [...receipts.values()].sort((a,b) => Date.parse(b.at) - Date.parse(a.at));

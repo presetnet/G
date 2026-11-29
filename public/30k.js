@@ -326,11 +326,17 @@ function showSnapshot(sources, savedUnlisted) {
   el("openHouseReceipts").onclick = () => { el("soldToHouse").open = true; };
   const checks = new Map(inventory?.claimChecks || []);
   const receiptUses = new Map();
-  for (const {receipt} of checks.values()) {
+  const cardByReceipt = new Map();
+  for (const [mint,{receipt,claimedAt}] of checks) {
     if (!receipt) continue;
     const key = `${receipt.signature}:${receipt.index}`;
     receiptUses.set(key,(receiptUses.get(key) || 0)+1);
+    const card = claimed.get(mint);
+    if (card?.claimedAt === claimedAt) cardByReceipt.set(key,{mint,ripId:card.ripId});
   }
+  for (const [key,count] of receiptUses) if (count !== 1) cardByReceipt.delete(key);
+  const receiptKey = row => `${row.signature}:${row.index}`;
+  const matchedCount = payouts.filter(row => cardByReceipt.has(receiptKey(row))).length;
   renderList("soldFaces",soldFaces,([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
@@ -351,6 +357,7 @@ function showSnapshot(sources, savedUnlisted) {
     `<details id="soldToHouse"><summary>SOLD TO HOUSE · ${number(soldCount)} <small>View payout receipts (${payouts.length})</small></summary>
       <p>Observed receipts from the past 120 hours. Coverage can be partial. Older indexed payouts are counted in aggregate.</p>
       <div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label></div>
+      <label>Card match <select id="houseMatch"><option value="">All receipts</option><option value="matched">Wallet + time match (${matchedCount})</option><option value="unknown">Unresolved (${payouts.length-matchedCount})</option></select></label>
       <p id="houseRange" role="status"></p>
       <div id="houseRows" class="tiles"></div></details>`,
   ].join("");
@@ -365,12 +372,17 @@ function showSnapshot(sources, savedUnlisted) {
   }
   function showHouseRows() {
     const wallet = el("houseSeller").value;
-    const matches = payouts.filter(row => wallet ? row.seller === wallet : matchedSellers.has(row.seller));
+    const mode = el("houseMatch").value;
+    const matches = payouts.filter(row => (wallet ? row.seller === wallet : matchedSellers.has(row.seller)) &&
+      (!mode || cardByReceipt.has(receiptKey(row)) === (mode === "matched")));
     el("houseRange").textContent = `Showing ${number(Math.min(matches.length,houseLimit))} of ${number(matches.length)} matching receipts`;
-    el("houseRows").innerHTML = matches.slice(0,houseLimit).map(row =>
-      `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>
+    el("houseRows").innerHTML = matches.slice(0,houseLimit).map(row => {
+      const card = cardByReceipt.get(receiptKey(row));
+      const id = card && encodeURIComponent(card.ripId);
+      return `<article>${card ? `<a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="Matched TRIX card">${esc(coins.get(card.mint)?.symbol || card.mint)}</a><small>Wallet + time match</small>` : "<small>Card unresolved</small>"}<strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>
        ${link(`https://www.trix.market/profile/${encodeURIComponent(row.seller)}`,sellerName(row.seller))}
-       <small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</small></article>`).join("") ||
+       <small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</small></article>`;
+    }).join("") ||
       "<p>No matching payout receipts.</p>";
     el("moreHouse").hidden = matches.length <= houseLimit;
   }
@@ -380,7 +392,7 @@ function showSnapshot(sources, savedUnlisted) {
   more.textContent = "More payout receipts";
   el("houseRows").after(more);
   more.onclick = () => { houseLimit += memeGridBatch; showHouseRows(); };
-  el("houseSeller").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
+  el("houseMatch").onchange = el("houseSeller").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
   el("houseSearch").oninput = () => { houseLimit = memeGridBatch; updateSellers(); showHouseRows(); };
   updateSellers();
   showHouseRows();

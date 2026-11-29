@@ -3440,9 +3440,9 @@ function decodeBase58(value) {
   return Buffer.from(`${prefix}${hex}`, "hex");
 }
 
-async function sniffTrixPackSales(previous) {
+async function sniffTrixPackSales(previous, claimChecks = []) {
   const [flow, best] = await Promise.all([
-    collectPackFlow(solanaRpc, previous),
+    collectPackFlow(solanaRpc, previous, Date.now(), claimChecks.flatMap(([,check]) => check.receipt ? [check.receipt] : [])),
     fetchJson(`${TRIX_BASE_URL}/api/mkt/rips/best`, { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null),
   ]);
   const profiles = {};
@@ -6209,7 +6209,7 @@ function trixAttempts(previous) {
     ["trix.boxes", sniffTrixBoxes()],
     ["trix.boxboard", sniffTrixBoxBoard({ previous: previous?.sources?.["trix.boxboard"] || null })],
     ["trix.boxchain", sniffTrixBoxChain()],
-    ["trix.packflow", sniffTrixPackSales(previous?.sources?.["trix.packflow"])],
+    ["trix.packflow", sniffTrixPackSales(previous?.sources?.["trix.packflow"], previous?.sources?.["trix.cardlistings"]?.inventory?.claimChecks)],
     ["trix.packcensus", collectPackCensus(solanaRpc, previous?.sources?.["trix.packcensus"] || null)],
     ["trix.packmints", sniffPackMints()],
     ["trix.cardlistings", sniffCardListings(previous?.sources?.["trix.cardlistings"], previous?.sources?.["trix.geoff"]?.records)],
