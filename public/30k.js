@@ -36,6 +36,7 @@ function renderList(id,rows,renderRow,empty = "") {
   more.onclick = appendBatch;
   grid.after(more);
   appendBatch();
+  return () => more.remove();
 }
 function withinSalesWindow(at, now) {
   const time = Date.parse(at);
@@ -364,7 +365,7 @@ function showSnapshot(sources, savedUnlisted) {
         id && `https://www.trix.market/api/mkt/cards/${encodeURIComponent(id)}.webp`,art.get(mint),
         currentMints ? listings.checkedAt : savedUnlisted?.checkedAt || marketCheckedAt];
     }));
-  renderList("soldFaces",soldFaces,([mint,c]) => {
+  const renderSoldFace = ([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
     const check = checks.get(mint);
@@ -373,7 +374,17 @@ function showSnapshot(sources, savedUnlisted) {
       ? `<small>Wallet + time match: ${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,`${formatSol(p.lamports/1e9)} SOL payout`)} · ${link(`https://solscan.io/tx/${encodeURIComponent(p.mintSignature)}`,"Mint receipt")}</small>`
       : "<small>Payout not matched</small>";
     return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small>${evidence}</article>`;
-  },"No mint-matched sale images verified in this window.");
+  };
+  let clearSoldMore;
+  function showSoldFaces() {
+    const query = el("soldQuery").value.trim().replace(/^\$/,"").toLowerCase();
+    const matches = soldFaces.filter(([mint,c]) => [coins.get(mint)?.symbol,mint,c.ripId].some(value => value?.toLowerCase().includes(query)));
+    el("soldRange").textContent = `${number(matches.length)} matching sold cards`;
+    clearSoldMore?.();
+    clearSoldMore = renderList("soldFaces",matches,renderSoldFace,"No matching sold cards.");
+  }
+  el("soldQuery").oninput = showSoldFaces;
+  showSoldFaces();
   const soldCount = history?.checkedAt || payouts.length
     ? Math.max((history?.count || 0) + newerReceipts,payouts.length) : null;
   el("marketFacts").innerHTML = [
