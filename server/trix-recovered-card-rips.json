@@ -2289,6 +2289,156 @@
       "source": "Archived TRIX snapshot + mint-matched TRIX rip",
       "snapshotCommit": "93fe16297765ace0afb4f3d034663f6a174c1620",
       "verifiedAt": "2026-11-29T05:40:27.253Z"
+    },
+    {
+      "mint": "5bJYNDasUfqjvtMAZyp9Whdr8UscZ63wJ12eyE6MKpVa",
+      "ripId": "2b03c85f-fa42-4127-9491-ec265d091690",
+      "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+      "symbol": "COPE",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "191f3f57f52df60300c326672f39593444a37c44",
+      "verifiedAt": "2026-11-29T05:46:02.157Z"
+    },
+    {
+      "mint": "BVnEPzYax42AoLqbiVzveHsnNK84aXdCqDMAi4nkGpan",
+      "ripId": "9cb5d9f5-66cb-474a-a198-0bb592481381",
+      "tokenMint": "9mBEqBs2xMBkeTpUUeYFqRtnHGSkEmHz73zR5m74TRiX",
+      "symbol": "SELLER",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "191f3f57f52df60300c326672f39593444a37c44",
+      "verifiedAt": "2026-11-29T05:46:02.751Z"
+    },
+    {
+      "mint": "2FDjiwcVc9skUcmex7xfF9bR18bQzibvFHjnbJZxAivi",
+      "ripId": "87b118fb-5bda-4f5f-8d00-99ecd38f1678",
+      "tokenMint": "CyRF4NpJ7dsVkxTZq8AvTtGmxJFCaJCz7b1x3WD8TRiX",
+      "symbol": "JIMMY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "191f3f57f52df60300c326672f39593444a37c44",
+      "verifiedAt": "2026-11-29T05:46:03.413Z"
+    },
+    {
+      "mint": "GJVhn3PeZauKNGmG4Zy1BcUhtgcZ98inpoG2isJHvkR9",
+      "ripId": "d3394718-5f82-43d1-93d5-22419b9dfab7",
+      "tokenMint": "4jxud7RgnKYp6XZiiYLPKKsEFWZyn3uXeeE9FbHoTRiX",
+      "symbol": "TOASTY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "191f3f57f52df60300c326672f39593444a37c44",
+      "verifiedAt": "2026-11-29T05:46:04.512Z"
+    },
+    {
+      "mint": "GJZjt24fT6i219c1rQ8SdvJhBccBGyYiSPnAC1F1zXEG",
+      "ripId": "7e0ea4b3-5079-4562-838b-37d0079c2782",
+      "tokenMint": "76nL53nEdV29cag4wXMJWfHJV2GRpeBvhDnvxnCLTRiX",
+      "symbol": "PORK",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "191f3f57f52df60300c326672f39593444a37c44",
+      "verifiedAt": "2026-11-29T05:46:05.032Z"
+    },
+    {
+      "mint": "4fvmJ2b1JumiKRr5EUY6MMsFekruEzHGM6KxWYLNTi8h",
+      "ripId": "8d65c7af-2965-4f6b-ade7-924819f602c6",
+      "tokenMint": "CyRF4NpJ7dsVkxTZq8AvTtGmxJFCaJCz7b1x3WD8TRiX",
+      "symbol": "JIMMY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "775494e365e00f5df489157dd52824009e08d01c",
+      "verifiedAt": "2026-11-29T05:46:05.627Z"
+    },
+    {
+      "mint": "Hn33RDUBfGr9ArEQmLTtvYQDiPuy1YHtW25EQBbxQ3Zi",
+      "ripId": "24e7da62-2fe5-4228-b2f6-58cb242a50a1",
+      "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+      "symbol": "COPE",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "775494e365e00f5df489157dd52824009e08d01c",
+      "verifiedAt": "2026-11-29T05:46:06.274Z"
+    },
+    {
+      "mint": "DwJfy7FjQFwDhowDk3htLe3Ff4qKbfhY9QwMfGbjtxBE",
+      "ripId": "8c9be65b-3b59-4a83-89fe-feac8e9811e8",
+      "tokenMint": "CyRF4NpJ7dsVkxTZq8AvTtGmxJFCaJCz7b1x3WD8TRiX",
+      "symbol": "JIMMY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "775494e365e00f5df489157dd52824009e08d01c",
+      "verifiedAt": "2026-11-29T05:46:06.938Z"
+    },
+    {
+      "mint": "4XxRM7a7rDSgBccLrdsit9upEasHSjZ3Bj8zbgPQH3hT",
+      "ripId": "5f8ab2ac-79db-4f06-a9f7-6b19be88d51b",
+      "tokenMint": "9mBEqBs2xMBkeTpUUeYFqRtnHGSkEmHz73zR5m74TRiX",
+      "symbol": "SELLER",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "775494e365e00f5df489157dd52824009e08d01c",
+      "verifiedAt": "2026-11-29T05:46:08.742Z"
+    },
+    {
+      "mint": "6EBE1uSuGfMzd9b5sVALVT7MKbCESafTqFGdhnCYnNL6",
+      "ripId": "54ecf664-2702-4a8c-9e40-8f5dc77f1943",
+      "tokenMint": "6CqyHqhhnPv8eeftkmWjfRRyxzPhM2LEkuLsyNXzTRiX",
+      "symbol": "DMT",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c760cfc3da06ba54a5d7fb00d03619338953965a",
+      "verifiedAt": "2026-11-29T05:46:09.275Z"
+    },
+    {
+      "mint": "68Uz79TyvMEsxTjHPnHDEa8xq7haPYjtaiz9xYa7nSHq",
+      "ripId": "37fff094-114e-41ff-912a-fbbf4b8cb00b",
+      "tokenMint": "EDDYSjvpA43ZdDAfn1aoM9QUsSL2fAyrQa8rKRQETRiX",
+      "symbol": "COW",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c760cfc3da06ba54a5d7fb00d03619338953965a",
+      "verifiedAt": "2026-11-29T05:46:09.848Z"
+    },
+    {
+      "mint": "2tePVvdF8dm2AAU3NBySsSjPkiy6M7pxm5A1KK9QhHqf",
+      "ripId": "7fdb2013-fccf-49ab-942d-9d56d608ddc5",
+      "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX",
+      "symbol": "UMPALUMPA",
+      "tier": "hype",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c62e349d2135baf4d750dadee41fa556c7e136cf",
+      "verifiedAt": "2026-11-29T05:46:10.635Z"
+    },
+    {
+      "mint": "HZ65Zf9LqstQHuS3RX3BziuiRZidckABJ8zZAamYeTvx",
+      "ripId": "e1a62ee3-2c33-4740-9d48-a3f26eb498c7",
+      "tokenMint": "HS7Xzb3y3UUAMZsKFZLz9WJAKjKsLdHMuWxRXEgbTRiX",
+      "symbol": "LAB",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "3314c9f047270b2a7dd18924cf0e7fad4488d932",
+      "verifiedAt": "2026-11-29T05:46:11.103Z"
+    },
+    {
+      "mint": "Edw5zjP9LaAyigAC8AurErpcHFmrgPJ2ch7gMCVjjhDW",
+      "ripId": "ac158897-db9e-42d0-aafa-857f06221219",
+      "tokenMint": "Ebv9RGybF848qVAtko1gW7u2RSs65v2kXSHUTQHCTRiX",
+      "symbol": "POOKU",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "3314c9f047270b2a7dd18924cf0e7fad4488d932",
+      "verifiedAt": "2026-11-29T05:46:12.153Z"
+    },
+    {
+      "mint": "Fn8FSxRzPDK3rJYPjVFhwACiF1nSYu4pGDU4v2eA5SYX",
+      "ripId": "fce64d2e-d703-4dcc-957f-e45ad151d6bf",
+      "tokenMint": "CF2eG2vui9DbJCWTfvYMtG7CD5xfqW5eN8LZBKmDTRiX",
+      "symbol": "NODIDDY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "ca869e3e02474ed19fd7f0434f342c326f3b03ad",
+      "verifiedAt": "2026-11-29T05:46:12.753Z"
     }
   ]
 }
