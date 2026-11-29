@@ -338,6 +338,7 @@ function showSnapshot(sources, savedUnlisted) {
     ? `${number(payouts.length)} shop payout receipts observed in the past 120 hours.`
     : "The 120-hour payout count is unavailable for this snapshot.";
   el("soldCoverage").textContent = `${receiptCoverage} ${number(soldFaces.length)} individual cards have both a dated shop claim and an identified face. The gallery is not a count of all cards sold.`;
+  el("soldFaceCount").textContent = `${number(soldFaces.length)} identified`;
   el("openHouseReceipts").onclick = () => { el("soldToHouse").open = true; };
   const checks = new Map(inventory?.claimChecks || []);
   const receiptUses = new Map();
@@ -393,7 +394,7 @@ function showSnapshot(sources, savedUnlisted) {
     tile("Retained house payouts",flow?.payouts?.length,note(flow)),
     tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
   ].join("");
-  el("saleLedger").innerHTML = `<details id="soldToHouse" open><summary>SOLD TO HOUSE · ${number(payouts.length)} receipts <small>Past 120 hours</small></summary>
+  el("saleLedger").innerHTML = `<details id="soldToHouse" name="sales-view"><summary>SOLD TO HOUSE · ${number(payouts.length)} receipts <small>Past 120 hours</small></summary>
       <p>${number(matchedCount)} matched receipts · ${number(payouts.length-matchedCount)} unresolved · <a href="#soldCards">Browse ${number(soldFaces.length)} identified sold cards</a></p>
       <p>Indexed payout minimum across all covered dates: ${number(soldCount)}.</p>
       <div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label></div>
@@ -570,6 +571,7 @@ showSnapshot(sources,savedUnlisted);
 function revealSection() {
   const target = el(location.hash.slice(1));
   if (!target) return;
+  if (target.id === "sales") el("soldToHouse").open = true;
   for (let node = target; node; node = node.parentElement) {
     if (node.tagName === "DETAILS") node.open = true;
   }

@@ -43,7 +43,7 @@ figure { margin:1rem 0; }
 #houseRows { grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr)); }
 #cardNote,#soldToHouse p { color:#d8c5d2; font-size:.9rem; }
 #soldToHouse summary { color:var(--gold); font-weight:650; }
-#soldToHouse summary small { display:inline; }
+#soldToHouse summary small,#soldCards summary small { display:inline; margin-inline-start:.35rem; }
 table { border-collapse:collapse; font-size:.85rem; }
 th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); }
 #readings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.4rem; margin:.75rem 0; }
