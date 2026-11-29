@@ -358,12 +358,14 @@ function showSnapshot(sources, savedUnlisted) {
       <p>Observed receipts from the past 120 hours. Coverage can be partial. Older indexed payouts are counted in aggregate.</p>
       <div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label></div>
       <label>Card match <select id="houseMatch"><option value="">All receipts</option><option value="matched">Wallet + time match (${matchedCount})</option><option value="unknown">Unresolved (${payouts.length-matchedCount})</option></select></label>
-      <p id="houseRange" role="status"></p>
+      <p id="houseLookupStatus" role="status"></p><p id="houseRange" role="status"></p>
       <div id="houseRows" class="tiles"></div></details>`,
   ].join("");
-  const sellerName = wallet => flow?.profiles?.[wallet]?.username || wallet;
+  const lookupNames = new Map();
+  const sellerName = wallet => lookupNames.get(wallet) || flow?.profiles?.[wallet]?.username || wallet;
   const sellers = [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)));
   let matchedSellers;
+  const sessionReceipts = new Map(payouts.map(row => [receiptKey(row),row]));
   function updateSellers() {
     const q = el("houseSearch").value.trim().replace(/^@/,"").toLowerCase();
     matchedSellers = new Set(sellers.filter(w => `${sellerName(w)} ${w}`.toLowerCase().includes(q)));
@@ -373,8 +375,11 @@ function showSnapshot(sources, savedUnlisted) {
   function showHouseRows() {
     const wallet = el("houseSeller").value;
     const mode = el("houseMatch").value;
-    const matches = payouts.filter(row => (wallet ? row.seller === wallet : matchedSellers.has(row.seller)) &&
-      (!mode || cardByReceipt.has(receiptKey(row)) === (mode === "matched")));
+    const scoped = [...sessionReceipts.values()].filter(row => wallet ? row.seller === wallet : matchedSellers.has(row.seller));
+    const matches = scoped.filter(row => !mode || cardByReceipt.has(receiptKey(row)) === (mode === "matched")).sort((a,b) => Date.parse(b.at)-Date.parse(a.at));
+    const linked = scoped.filter(row => cardByReceipt.has(receiptKey(row))).length;
+    el("houseMatch").options[1].text = `Wallet + time match (${linked})`;
+    el("houseMatch").options[2].text = `Unresolved (${scoped.length-linked})`;
     el("houseRange").textContent = `Showing ${number(Math.min(matches.length,houseLimit))} of ${number(matches.length)} matching receipts`;
     el("houseRows").innerHTML = matches.slice(0,houseLimit).map(row => {
       const card = cardByReceipt.get(receiptKey(row));
@@ -392,8 +397,40 @@ function showSnapshot(sources, savedUnlisted) {
   more.textContent = "More payout receipts";
   el("houseRows").after(more);
   more.onclick = () => { houseLimit += memeGridBatch; showHouseRows(); };
-  el("houseMatch").onchange = el("houseSeller").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
-  el("houseSearch").oninput = () => { houseLimit = memeGridBatch; updateSellers(); showHouseRows(); };
+  el("houseMatch").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
+  let timer, lookupVersion = 0;
+  function lookupSeller(query) {
+    clearTimeout(timer);
+    const version = ++lookupVersion;
+    houseLimit = memeGridBatch;
+    showHouseRows();
+    el("houseLookupStatus").textContent = "";
+    if (!query) return;
+    timer = setTimeout(async () => {
+      el("houseLookupStatus").textContent = "Checking the exact TRIX profile and wallet…";
+      try {
+        const r = await fetch(`/api/profile-sales?receipts=1&profile=${encodeURIComponent(query)}`,{signal:AbortSignal.timeout(35000)});
+        const data = await r.json();
+        if (version !== lookupVersion) return;
+        if (r.status === 404) { el("houseLookupStatus").textContent = "No exact TRIX profile. Showing snapshot matches."; return; }
+        if (!r.ok || !data.wallet) throw Error();
+        lookupNames.set(data.wallet,data.username);
+        if (!sellers.includes(data.wallet)) sellers.push(data.wallet);
+        for (const row of data.payoutScan?.rows || []) sessionReceipts.set(receiptKey(row),row);
+        updateSellers();
+        el("houseSeller").value = data.wallet;
+        showHouseRows();
+        el("houseLookupStatus").textContent = `@${data.username} · ${data.payoutScan?.complete ? "Wallet check complete" : "Wallet check incomplete"} · past 120 hours`;
+      } catch {
+        if (version === lookupVersion) el("houseLookupStatus").textContent = "Wallet lookup unavailable. Showing snapshot matches.";
+      }
+    },600);
+  }
+  el("houseSeller").onchange = () => lookupSeller(el("houseSeller").value);
+  el("houseSearch").oninput = () => {
+    updateSellers();
+    lookupSeller(el("houseSearch").value.trim().replace(/^@/,""));
+  };
   updateSellers();
   showHouseRows();
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
@@ -412,20 +449,21 @@ async function loadProfileSales() {
   el("salesReceipts").replaceChildren();
   el("salesResult").textContent = "Reading TRIX profile…";
   try {
-    const response = await fetch(`/api/profile-sales?profile=${encodeURIComponent(name)}`,{signal:AbortSignal.timeout(12000)});
+    const response = await fetch(`/api/profile-sales?receipts=1&profile=${encodeURIComponent(name)}`,{signal:AbortSignal.timeout(35000)});
     const data = await response.json();
     if (!response.ok) throw Error(data.error || "Profile unavailable.");
     if (request !== salesRequest) return;
     const amount = sol => sol == null ? "Unavailable" : `${formatSol(Number(sol))} SOL`;
     el("salesResult").textContent = `@${data.username} · Public TRIX profile`;
     const flow = sources["trix.packflow"];
-    const rows = recentPayouts(flow).filter(row => data.wallet && row.seller === data.wallet);
-    const receiptsAvailable = data.wallet && flow?.checkedAt && Array.isArray(flow.payouts);
+    const combined = [...recentPayouts(flow),...(data.payoutScan?.rows || [])].filter(row => data.wallet && row.seller === data.wallet);
+    const rows = [...new Map(combined.map(row => [`${row.signature}:${row.index}`,row])).values()].sort((a,b) => Date.parse(b.at)-Date.parse(a.at));
+    const receiptsAvailable = data.payoutScan?.complete || rows.length > 0;
     const paid = rows.reduce((sum,row) => sum + row.lamports,0) / 1e9;
     el("salesReceipts").innerHTML = `<div class="metrics">
       <article><small>Artist earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>Reported by TRIX for this profile.</small></article>
       <article><small>Card sales · profile credit</small><b>${esc(amount(data.totalSol))}</b><small>TRIX card-sales count: ${number(data.cards)}. This does not establish who opened packs or sold cards to the shop.</small></article>
-      <article><small>Sold to house · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} observed wallet payout instructions as of ${esc(flow.checkedAt)}. Partial coverage.` : "No usable wallet payout snapshot."}</small></article></div>
+      <article><small>Sold to house · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} observed wallet payout instructions. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete."}</small></article></div>
       <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
     renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
   } catch (error) {

@@ -7,13 +7,11 @@ header { justify-content:space-between; border-bottom:1px solid var(--line); }
 a { color:#ffdf80; }
 header a { text-decoration:none; }
 section { padding:1.5rem 0; border-bottom:1px solid var(--line); }
-.hero { padding:clamp(2rem,5vw,4rem) 1rem; background:repeating-radial-gradient(ellipse at 90% 120%,transparent 0 26px,#67775433 27px 28px,transparent 29px 48px),linear-gradient(110deg,#141915,#1e291f); }
 .kicker,figcaption,label,small { font: .76rem/1.5 ui-monospace,monospace; color:#bccbbd; }
 h1,h2,h3,p { margin:.35rem 0 .8rem; }
 h1,h2 { letter-spacing:-.055em; line-height:1.05; }
-h1 { font-size:clamp(3rem,9vw,7rem); }
-h1 span,.kicker { color:var(--gold); }
-h2 { font-size:clamp(1.8rem,4vw,3rem); }
+.kicker { color:var(--gold); }
+h1,h2 { font-size:clamp(1.8rem,4vw,3rem); }
 select,button { font:inherit; max-width:100%; background:#1d2821; color:#fff; padding:.5rem; border:1px solid #5b6c60; border-radius:5px; }
 label { display:grid; min-width:0; max-width:100%; }
 button,summary { cursor:pointer; }

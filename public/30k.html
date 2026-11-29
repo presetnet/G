@@ -10,8 +10,7 @@
 <body>
   <header><a href="/">← Geoff Thermometer</a><nav aria-label="Page sections"><a href="#cardData">Card binder</a><a href="#cardGuide">Card guide</a><a href="#images">Images</a><a href="#market">Market</a><a href="#sources">Sources</a></nav></header>
   <main>
-    <section class="hero"><p class="kicker">TRIX / OBSERVATION ATLAS</p><h1>30k View<span>.</span></h1><p>From the creator to the image, the post and the card.</p><small id="stamp" role="status">Reading the desk snapshot…</small></section>
-    <section id="images"><p class="kicker">01 / GENERATIONS</p><h2>Trace a collection</h2>
+    <section id="images"><p class="kicker">01 / GENERATIONS</p><h1>Trace a collection</h1>
       <div class="controls"><label>Find a creator <input id="creatorQuery" type="search" placeholder="Name or @handle"></label><label>Creator <select id="creator"><option>All observed creators</option></select></label><label>Connection <select id="route"><option value="all">All images</option><option value="post">Matched post</option><option value="token">Coin-linked</option><option value="possible">Possible GEOFF</option><option value="labeled">TRIX-labeled GEOFF</option><option value="card">Exact card match</option></select></label></div>
       <div id="metrics" class="metrics"></div><figure><figcaption>Images by creation time · rolling 24-hour bins, oldest first</figcaption><div id="bars"></div></figure>
       <p id="coverage"></p><div id="tiles" class="tiles"></div><button id="more" type="button" hidden>Show more images</button>
@@ -32,6 +31,7 @@
       <div id="cardRows" class="tiles"></div><button type="button" id="nextCardsBottom" hidden>Next page of cards →</button></section>
     <section id="cardArt"><p class="kicker">COLLECTION / ARTWORK</p><h2>Copies by artwork</h2><p id="artCoverage"></p><div id="artGroups" class="tiles"></div><button id="moreArt" type="button" hidden>More artwork</button></section>
     <section id="sources"><p class="kicker">04 / PROVENANCE</p><h2>Source readings</h2><p>Public observations, not a lifetime census. Possible GEOFF means a matching payment route; only a TRIX provider label identifies a generation as GEOFF in these records.</p><details><summary>Inspect source timestamps</summary><div id="readings"></div></details><a href="/api/status" target="_blank" rel="noopener noreferrer">Open source snapshot ↗</a></section>
+    <small id="stamp" role="status"></small>
     <section id="cardGuide"><h2>TRIX card guide</h2><p>Copy the linked rows from your TRIX History and paste them below, or paste public card URLs. The guide checks each card with TRIX. Saved on this device by mint.</p>
       <form id="guideForm"><label>History or card links<textarea id="guideInput" rows="3" placeholder="https://www.trix.market/shop/c/…"></textarea></label><button>Look up cards</button></form>
       <p id="guideStatus" role="status"></p><div id="guideRows" class="tiles"></div>
