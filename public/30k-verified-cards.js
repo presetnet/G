@@ -1,5 +1,5 @@
 // Public TRIX rip details matched to individual mints; market status is dated separately.
-export const marketCheckedAt = "2026-11-29T06:15:30.427Z";
+export const marketCheckedAt = "2026-11-29T06:44:15.184Z";
 export const verifiedCards = [
   {
     "mint": "2oGNzyMJrMjgSFnYVcXd6hxVxSPaa8s7kmu2vnJY9go1",
@@ -509,6 +509,132 @@ export const verifiedCards = [
     "claimedAt": "2026-11-26T22:41:47.191Z",
     "redeemedAt": "2026-11-26T22:41:47.191Z",
     "checked": 1795932930427,
+    "listed": false
+  },
+  {
+    "mint": "JCHAqv14ovPeMAMJZWyactZ4qEA4RK4fgVN7Zckh6zRH",
+    "ripId": "9e1ede81-7771-4744-9d35-8d710347883d",
+    "tokenMint": "9LAYBviTKNgvGSvBGM1ucACx6TfdetNqRmPiPb4bTRiX",
+    "symbol": "TOSH",
+    "tier": "base",
+    "rarity": "common",
+    "points": 149,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-27T00:05:08.670Z",
+    "redeemedAt": "2026-11-27T00:05:08.670Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "JCWEjUWJtk4waUmCvaYBWuK5ZQsXVeHpZpywC29B9VLn",
+    "ripId": "4b4c0eba-e048-41e2-bdb1-189900e256da",
+    "tokenMint": "FxoFpw6vVNtHo3bcSGURmr8sBiuSVSxBsiWknixVTRiX",
+    "symbol": "GLITCH",
+    "tier": "base",
+    "rarity": "common",
+    "points": 267,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T18:51:01.064Z",
+    "redeemedAt": "2026-11-26T18:51:01.064Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "JD7QQhRXT91Z2mEk7XLtAjMVzDRnWomxL22wEWPMKoPm",
+    "ripId": "f02dbfb6-cd5b-44d3-9a3e-b50a927aec9a",
+    "tokenMint": "FTaTkkxXyJ9Ffr9PRYC1wYCFmYv8TG6gEqvxkV7KTRiX",
+    "symbol": "PEPE",
+    "tier": "hype",
+    "rarity": "common",
+    "points": 390,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T23:26:52.783Z",
+    "redeemedAt": "2026-11-26T23:26:52.783Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "JC9tAeGaTbbao1ARC19e1tpoDW3aRtG79FXrcFggWwf6",
+    "ripId": "58d69b29-86f0-47b7-9a71-97c4604665c6",
+    "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+    "symbol": "COPE",
+    "tier": "base",
+    "rarity": "common",
+    "points": 140,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T22:49:07.628Z",
+    "redeemedAt": "2026-11-26T22:49:07.628Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "JA8bjj6RVSeaZvvqxbzqoeJJ1mJaWKiGr47KBnHPdUVR",
+    "ripId": "6f52c6e1-02f5-4d75-a54b-845591ff479b",
+    "tokenMint": "393hvaznatMETgsCn6pzzvVBFresjF1CEiYCQDdrTRiX",
+    "symbol": "COPE",
+    "tier": "base",
+    "rarity": "common",
+    "points": 296,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-27T18:27:30.978Z",
+    "redeemedAt": "2026-11-27T18:27:30.978Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "JB5o3hZgJ9TXqspn8KqqfWKug72tQgPZajWszAhaPUKC",
+    "ripId": "94759411-048e-4dfa-947d-2b9d4d091284",
+    "tokenMint": "CZNZLxbSB3VRTSZR5TH9FKozh2RGjrZGGUAANE8JTRiX",
+    "symbol": "SIM",
+    "tier": "base",
+    "rarity": "common",
+    "points": 1,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T18:23:18.589Z",
+    "redeemedAt": "2026-11-26T18:23:18.589Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "14CdVHVX3np8WQLj15EgEZ8KdoBdss1PAYEbYpdfoHbZ",
+    "ripId": "eed9ca34-5c47-4fc2-b07e-4ba839ecf5f4",
+    "tokenMint": "JB6wmciTkgtx1ioPWyjvvhi3UmyV6pbZ95MEuZo1TRiX",
+    "symbol": "DEO",
+    "tier": "base",
+    "rarity": "common",
+    "points": 215,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-27T00:40:51.524Z",
+    "redeemedAt": "2026-11-27T00:40:51.524Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "J8VGpA2b3CpZNwBwJzhAoQ6fFynfPsL3i7gAuYdKZ1Jw",
+    "ripId": "55ae8871-d4db-48c3-b0da-939c035a100a",
+    "tokenMint": "0x6cB28Db87AD3704A9088f31581E3550913179945",
+    "symbol": "HUGO",
+    "tier": "base",
+    "rarity": "common",
+    "points": 68,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T19:30:13.918Z",
+    "redeemedAt": "2026-11-26T19:30:13.918Z",
+    "checked": 1795934655184,
+    "listed": false
+  },
+  {
+    "mint": "J9V2nKVPtccSNm6FtBVooUQeLskXUPrmLRcjBi3egLoG",
+    "ripId": "2038c963-2516-4338-b845-f42ff6a090b8",
+    "tokenMint": "8Q7pydAvZSHYRJsDgzAVxvK8ju4sj8xb1d22Wgr1TRiX",
+    "symbol": "WOJAK",
+    "tier": "hype",
+    "rarity": "common",
+    "points": 490,
+    "ownerIsShop": true,
+    "claimedAt": "2026-11-26T22:36:59.184Z",
+    "redeemedAt": "2026-11-26T22:36:59.184Z",
+    "checked": 1795934655184,
     "listed": false
   }
 ];

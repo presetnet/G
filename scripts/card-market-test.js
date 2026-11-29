@@ -3,6 +3,26 @@ import assert from "node:assert/strict";
 import { readCardMarket, readCardInventory, matchClaimPayout } from "../server/trix-card-inventory.js";
 import { PACK_PROGRAM, SHOP_VAULT } from "../server/pack-flow.js";
 
+test("unidentified Solana mints are queried directly and resume in bounded batches", async () => {
+  const mints = Array.from({length:9},(_,i) => "A".repeat(31)+String(i+1));
+  const id = "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08";
+  const rpc = async () => ({items:[]});
+  const detail = async mint => ({id:id.slice(0,-1)+mint.at(-1),cardMint:mint});
+  const first = await readCardInventory([], {entries:mints.map(mint => [mint,"unknown"])},detail,rpc);
+  assert.equal(first.mintCursor,8);
+  assert.equal(first.ripIds.length,8);
+  const second = await readCardInventory([],first,detail,rpc);
+  assert.deepEqual(second.ripIds.at(-1),[mints[8],id.slice(0,-1)+"9"]);
+});
+
+test("a retained unlisted rip is checked even when the old detail queue omitted it", async () => {
+  const mint = "Z".repeat(32), ripId = "retained-rip", claimedAt = "2026-11-26T22:41:47Z";
+  const prior = {entries:[[mint,"base"]],ripIds:[[mint,ripId]],pending:[]};
+  const inventory = await readCardInventory([],prior,async id => ({id,cardMint:mint,claimedAt}),async () => ({items:[]}));
+  assert.equal(new Map(inventory.facts).get(mint).claimedAt,claimedAt);
+  assert.deepEqual(inventory.pending,[]);
+});
+
 test("a claim needs a complete window with one payout to the mint recipient in the claim second", async () => {
   const mint = "M".repeat(32), wallet = "seller", claimedAt = "2026-11-26T22:41:47.191Z";
   const second = Math.floor(Date.parse(claimedAt)/1000);

@@ -110,10 +110,19 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     }
     if (card.ripId && (!facts.has(card.mint) || now - facts.get(card.mint).checked >= 3600000)) pending.set(card.mint, card.ripId);
   }
-  // Rotate previously verified rips too: points can change after delisting.
+  // Retained IDs include cards no longer present in the listing response.
+  // Backfill old snapshots whose pending queue did not include those cards.
+  for (const [mint,ripId] of ripIds) {
+    const fact = facts.get(mint);
+    if (ripId && (!fact || fact.ripId !== ripId) && !pending.has(mint)) pending.set(mint,ripId);
+  }
+  // Refresh verified cards too: a shop claim can appear after delisting.
   for (const [mint, value] of facts) {
     if (now - value.checked >= 3600000 && !pending.has(mint)) pending.set(mint, value.ripId);
   }
+  // TRIX accepts the Solana mint in its public rip-detail route. Work through
+  // the retained mint list across ticks, including cards never seen listed.
+  let mintCursor = previous?.mintCursor || 0;
   let page = previous?.page || 1;
   let scannedAt = previous?.scannedAt || null;
   let indexAvailable = previous?.indexAvailable ?? false;
@@ -141,29 +150,38 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
       indexAvailable = true;
     } catch { indexAvailable = false; }
   }
-  // Retry unresolved IDs after other queued records, even after delisting.
-  await Promise.all([...pending].slice(0, 6).map(async ([mint, id]) => {
+  const mintEntries = [...known.keys()];
+  if (mintCursor >= mintEntries.length) mintCursor = 0;
+  const mintLookups = [];
+  while (mintCursor < mintEntries.length && mintLookups.length < 8) {
+    const mint = mintEntries[mintCursor++];
+    if (!ripIds.has(mint) && !pending.has(mint)) mintLookups.push([mint,mint]);
+  }
+  async function checkDetail([mint,id]) {
     pending.delete(mint);
     try {
       const row = await detail(id);
-      if (row?.cardMint === mint && row.id === id) {
-        ripIds.set(mint,id);
+      if (row?.cardMint === mint && (id === mint ? /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(row.id || "") : row.id === id)) {
+        ripIds.set(mint,row.id);
         recordCoin(mint, row.meme?.tokenMint, row.meme?.coin?.symbol);
         if (row.meme?.id && /^https:\/\//i.test(row.meme.imageUrl || "") && !/preorder-mystery/i.test(row.meme.imageUrl)) {
           art.set(mint, row.meme.imageUrl);
         }
         if (tiers.includes(row.pack?.level)) known.set(mint, row.pack.level);
         if (row.rarity) rarities.set(mint,row.rarity);
-        facts.set(mint, { ripId: id, rarity: row.rarity || null,
+        facts.set(mint, { ripId: row.id, rarity: row.rarity || null,
           ownerIsShop: typeof row.ownerIsShop === "boolean" ? row.ownerIsShop : null,
           redeemedAt: row.redeemedAt || null,
           claimedAt: row.claimedAt || null,
           points: Number.isSafeInteger(row.cardPoints) ? row.cardPoints : null, checked: now });
-        if (art.has(mint) && known.get(mint) !== "unknown") return;
+        return;
       }
     } catch { /* Preserve the unresolved ID for a later tick. */ }
-    pending.set(mint, id);
-  }));
+    if (mint !== id) pending.set(mint,id);
+  }
+  // Independent quotas keep old IDs and previously unidentified mints moving.
+  await Promise.all([...pending].slice(0,8).map(checkDetail));
+  await Promise.all(mintLookups.map(checkDetail));
   const counts = Object.fromEntries([...tiers, "unknown"].map(t => [t, { known: 0, listed: 0 }]));
   const claims = new Map(verifiedCards.filter(c => c.claimedAt).map(c => [c.mint,c.claimedAt]));
   for (const [mint,f] of facts) if (f.claimedAt) claims.set(mint,f.claimedAt);
@@ -180,5 +198,5 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     counts[tier].known++;
     if (listed.has(mint)) counts[tier].listed++;
   }
-  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], claimChecks:[...claimChecks], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
+  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], claimChecks:[...claimChecks], listedMints: [...listed], pending: [...pending], mintCursor, page, scannedAt, indexAvailable, counts, collection };
 }
