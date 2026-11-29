@@ -2149,6 +2149,146 @@
       "tier": "base",
       "symbol": "UMPALUMPA",
       "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX"
+    },
+    {
+      "mint": "6Xx1iEvMacRJSHGeStFeSiFDA6EDffL7pe72pum2C7qT",
+      "ripId": "68a0894d-2ff6-472b-befb-538bc3707782",
+      "tokenMint": "CF2eG2vui9DbJCWTfvYMtG7CD5xfqW5eN8LZBKmDTRiX",
+      "symbol": "NODIDDY",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c8fca5295609718484ceb57bc1f751e0c9b5c13a",
+      "verifiedAt": "2026-11-29T05:40:24.493Z"
+    },
+    {
+      "mint": "9WBSGr2p1qKLv3g27AfiLyYLnFHtfLvqV39B8WhVQCWo",
+      "ripId": "6c3c1657-5eb1-42f5-a818-c17f5ae0e81f",
+      "tokenMint": "DgH3qE4gPPJ3BjT8VwtxLQUeAa267QGNvNEAZG1GTRiX",
+      "symbol": "TECHNO",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c8fca5295609718484ceb57bc1f751e0c9b5c13a",
+      "verifiedAt": "2026-11-29T05:40:24.551Z"
+    },
+    {
+      "mint": "6CSbiPrPVvdQRkstwqVSyXEHnhwp3SDfgHabqkUMLdoA",
+      "ripId": "07bfc51c-fc09-4b3a-8b4f-a1f380c8b8c6",
+      "tokenMint": "9x9MKbh5pq8fsTAH6fpSi17UuBgGNAVJPwMYTyXLTRiX",
+      "symbol": "CRACK",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "c8fca5295609718484ceb57bc1f751e0c9b5c13a",
+      "verifiedAt": "2026-11-29T05:40:24.576Z"
+    },
+    {
+      "mint": "HDoQKkwP44zByxHP9dPN2Tizzqs6RtvzUqcL1RYzxryu",
+      "ripId": "ee679c80-37dc-4fc3-9981-a07068b04284",
+      "tokenMint": "9E1Z49oyLK1LMMfiQ6vspBD4UdWkestBWyK8jiHTRiX",
+      "symbol": "CHAVO",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "8fe150e81cee0076520f81034aa85ff540361537",
+      "verifiedAt": "2026-11-29T05:40:25.229Z"
+    },
+    {
+      "mint": "EBf5WPYBPmqQVximkoc8BV4Rsq7wNg2D8aoD9LzyuhXY",
+      "ripId": "12674ee7-0933-4e81-a2c0-ebc2639625fd",
+      "tokenMint": "9x9MKbh5pq8fsTAH6fpSi17UuBgGNAVJPwMYTyXLTRiX",
+      "symbol": "CRACK",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "8fe150e81cee0076520f81034aa85ff540361537",
+      "verifiedAt": "2026-11-29T05:40:25.263Z"
+    },
+    {
+      "mint": "HvhHnUEFjpbH1qiNnFVR94DYLfNJMTNMrYnQxP3WyKFL",
+      "ripId": "88067c67-40b6-4408-acc9-36283882210b",
+      "tokenMint": "paFzJpFjt8pneGsUyR2CP3HquSaa53jQjY44qxhTRiX",
+      "symbol": "CRAB",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "8fe150e81cee0076520f81034aa85ff540361537",
+      "verifiedAt": "2026-11-29T05:40:25.283Z"
+    },
+    {
+      "mint": "F3apQEJ1kq9L91UKFgWpCajz1rd62iwzspLA5hNEjP67",
+      "ripId": "5f758038-6a1f-48ba-a19d-fc1e73950c92",
+      "tokenMint": "536SDxmqEzUeZnxP8KEvdm3kyqdHh9JJsUNjnZy8TRiX",
+      "symbol": "DCA",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "2b3d7d28989d159986b2042cdd3ec69238641117",
+      "verifiedAt": "2026-11-29T05:40:25.763Z"
+    },
+    {
+      "mint": "7ZX8tZo5rmJEyQGcV3Yf7rMtQJLTSc6jGCGQ7Jks4p9x",
+      "ripId": "0059276f-3abe-46e3-9f70-4188c2e60b01",
+      "tokenMint": "74nSAMYRsm3MZLqVXcoZoUFsjiqKZhAJCqttHVycTRiX",
+      "symbol": "VOID",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "8fe150e81cee0076520f81034aa85ff540361537",
+      "verifiedAt": "2026-11-29T05:40:25.804Z"
+    },
+    {
+      "mint": "6bRRq8qSrxmJFb71KuReNawXc4GFpuCDKgsnvmjUP2p5",
+      "ripId": "ac52c0c7-5699-4dd8-92ee-ecccc0d9c901",
+      "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX",
+      "symbol": "UMPALUMPA",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "2b3d7d28989d159986b2042cdd3ec69238641117",
+      "verifiedAt": "2026-11-29T05:40:25.953Z"
+    },
+    {
+      "mint": "984DMGPCDm57JZmQNbJ2en5BRam9J3qHeiURXETC6QK",
+      "ripId": "ef702570-f6ca-4057-9afa-8e633c78681f",
+      "tokenMint": "6xXbswAypi2GBjxre6sj6cEKGMXm951SjPWRMNHiTRiX",
+      "symbol": "WATER",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "2b3d7d28989d159986b2042cdd3ec69238641117",
+      "verifiedAt": "2026-11-29T05:40:26.403Z"
+    },
+    {
+      "mint": "6zurCCZLyH13mGtwnPRVKjxBjdPerQhNVCuej9PmnoVx",
+      "ripId": "7ffb7e68-3d24-4e1b-88e4-9443aebc8182",
+      "tokenMint": "Dr2JepocS9aRdupthF7JL2SePqRbUeKQGm9EEbJ2LSFL",
+      "symbol": "JEET",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "93fe16297765ace0afb4f3d034663f6a174c1620",
+      "verifiedAt": "2026-11-29T05:40:26.418Z"
+    },
+    {
+      "mint": "7oyxbz3Ww2wFDPFMocuQtEyYSErGKfNPwEdroCMB6WFy",
+      "ripId": "cd4d6c89-ba9a-4b0f-aec4-0d267bf78f25",
+      "tokenMint": "5CtD6uGSjSXj4jmGZZ3eBjymfvekinm2ksinCtaXTRiX",
+      "symbol": "UMPALUMPA",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "2b3d7d28989d159986b2042cdd3ec69238641117",
+      "verifiedAt": "2026-11-29T05:40:26.569Z"
+    },
+    {
+      "mint": "4SieSg3io4YsLcHpj4gjCPornNvs7saMWGLkeGpqxVan",
+      "ripId": "919f4ed2-1497-437b-a090-9aabe9b90972",
+      "tokenMint": "FW58ZdDZg2S6prUhGNFXtSTXEFMdWj4CVQGK8fFwTRiX",
+      "symbol": "SPAM",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "93fe16297765ace0afb4f3d034663f6a174c1620",
+      "verifiedAt": "2026-11-29T05:40:27.135Z"
+    },
+    {
+      "mint": "3FH6FFDk7QJSjATWYPf1ufS3wzUMr2udcZ6dLa5iiH2A",
+      "ripId": "ae1403e2-82b5-4d0b-b054-0318ece70fbe",
+      "tokenMint": "5yv5BHmRbTvvYw3QCF6jg5Yt9iphirgEnJyuUxrfTRiX",
+      "symbol": "SQH",
+      "tier": "base",
+      "source": "Archived TRIX snapshot + mint-matched TRIX rip",
+      "snapshotCommit": "93fe16297765ace0afb4f3d034663f6a174c1620",
+      "verifiedAt": "2026-11-29T05:40:27.253Z"
     }
   ]
 }
