@@ -15,7 +15,7 @@ test("an exact profile lookup finds wallet payouts missing from the snapshot and
   t.mock.method(globalThis,"fetch",async (url,options) => {
     if (url.startsWith("https://www.trix.market/api/profile/")) return Response.json({username:"Preset",walletAddress:wallet,
       artworkRevenue:{totalSol:"1.462500000",totalBuyback:"2.730000000",totalVoid:"0.000000000"},
-      cardSales:{totalSol:"20.935731698",cards:1012}});
+      cardSales:{totalSol:"20.935731698",cards:1012},totalCreatorFees:25.902920264});
     const [address,query] = JSON.parse(options.body).params;
     assert.equal(address,wallet);
     assert.equal(query.maxSupportedTransactionVersion,1);
@@ -31,5 +31,6 @@ test("an exact profile lookup finds wallet payouts missing from the snapshot and
     assert.equal(result.artworkBuybackSol,"2.730000000");
     assert.equal(result.artworkVoidSol,"0.000000000");
     assert.equal(result.totalSol,"20.935731698");
+    assert.equal(result.creatorFeesSol,"25.902920264");
   }
 });

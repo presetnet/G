@@ -605,16 +605,31 @@ async function loadProfileSales(name = el("salesProfile").value) {
     if (!response.ok) throw Error(data.error || "Profile unavailable.");
     if (request !== salesRequest) return;
     const amount = sol => sol == null ? "Unavailable" : `${formatSol(Number(sol))} SOL`;
+    // TRIX's earnings tab derives coin fees as the remainder of its creator total.
+    const components = [data.creatorFeesSol,data.artworkSol,data.totalSol];
+    const coinFees = components.every(value => value != null && Number.isFinite(Number(value)))
+      ? Math.max(0,Number(data.creatorFeesSol)-Number(data.artworkSol)-Number(data.totalSol)) : null;
     el("salesResult").textContent = `@${data.username} · Public TRIX profile`;
     const flow = sources["trix.packflow"];
     const combined = [...recentPayouts(flow),...(data.payoutScan?.rows || [])].filter(row => data.wallet && row.seller === data.wallet);
     const rows = [...new Map(combined.map(row => [`${row.signature}:${row.index}`,row])).values()].sort((a,b) => Date.parse(b.at)-Date.parse(a.at));
     const receiptsAvailable = data.payoutScan?.complete || rows.length > 0;
     const paid = rows.reduce((sum,row) => sum + row.lamports,0) / 1e9;
-    el("salesReceipts").innerHTML = `<div class="metrics">
-      <article><small>Creator earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>TRIX artwork buyback: ${esc(amount(data.artworkBuybackSol))} · Void: ${esc(amount(data.artworkVoidSol))}</small></article>
-      <article><small>Creator earnings · card-sales credit</small><b>${esc(amount(data.totalSol))}</b><small>${number(data.cards)} in TRIX’s card-sales counter. TRIX doesn’t expose which packs other people opened or a per-opening earnings breakdown.</small></article>
-      <article><small>Personal shop sellbacks · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} verified payouts to this profile’s wallet. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete; total unknown."}</small></article></div>
+    el("salesReceipts").innerHTML = `<div class="revenue-breakdown">
+      <section class="revenue-panel">
+        <h3>Creator revenue</h3><strong class="revenue-total">${esc(amount(data.creatorFeesSol))}</strong><small>TRIX-reported creator total</small>
+        <dl>
+          <div><dt>Artwork royalties</dt><dd>${esc(amount(data.artworkSol))}</dd></div>
+          <div><dt>Card-sales credit</dt><dd>${esc(amount(data.totalSol))}</dd></div>
+          <div><dt>Coin creator fees <small>Derived from TRIX’s breakdown</small></dt><dd>${esc(amount(coinFees))}</dd></div>
+        </dl>
+        <small>Artwork counters: buyback ${esc(amount(data.artworkBuybackSol))} · void ${esc(amount(data.artworkVoidSol))}. Shown separately.</small>
+        <small>Card-sales credit doesn’t identify who opened a pack or sold a card.</small>
+      </section>
+      <section class="revenue-panel revenue-sellbacks">
+        <h3>Personal shop sellbacks</h3><strong class="revenue-total">${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</strong><small>Verified wallet payouts · past 120 hours</small>
+        <p>${receiptsAvailable ? `${rows.length} payout receipts. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete; total unknown."}</p>
+      </section></div>
       <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
     renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
   } catch (error) {

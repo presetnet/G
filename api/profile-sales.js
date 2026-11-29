@@ -26,6 +26,7 @@ export default async function profileSales(req, res) {
     return res.json({username:profile.username, wallet:profile.walletAddress || null,
       cards:Number.isSafeInteger(sales?.cards) && sales.cards >= 0 ? sales.cards : null,
       totalSol:solAmount(sales?.totalSol),
+      creatorFeesSol:solAmount(profile.totalCreatorFees),
       artworkSol:solAmount(profile.artworkRevenue?.totalSol),
       artworkBuybackSol:solAmount(profile.artworkRevenue?.totalBuyback),
       artworkVoidSol:solAmount(profile.artworkRevenue?.totalVoid),
