@@ -349,6 +349,7 @@ export const verifiedCards = [
     "points": 328,
     "ownerIsShop": true,
     "redeemedAt": "2026-11-27T06:55:28.097Z",
+    "claimedAt": "2026-11-27T06:55:28.097Z",
     "checked": 1795931164512,
     "listed": false
   },
@@ -414,6 +415,7 @@ export const verifiedCards = [
     "points": 142,
     "ownerIsShop": true,
     "redeemedAt": "2026-11-27T09:30:20.347Z",
+    "claimedAt": "2026-11-27T09:30:20.347Z",
     "checked": 1795931168742,
     "listed": false
   },

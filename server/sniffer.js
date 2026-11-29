@@ -3446,7 +3446,7 @@ async function sniffTrixPackSales(previous) {
     fetchJson(`${TRIX_BASE_URL}/api/mkt/rips/best`, { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null),
   ]);
   const profiles = {};
-  const wallets = [...new Set([...(flow.payouts || []).map(r => r.seller),
+  const wallets = [...new Set([...(flow.payouts120h || flow.payouts || []).map(r => r.seller),
     ...(flow.records || []).slice(0, 20).map(r => r.buyer)])].filter(w => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w));
   const pending = [];
   for (const wallet of wallets) {

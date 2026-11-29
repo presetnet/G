@@ -8,6 +8,14 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+function withinSalesWindow(at, now) {
+  const time = Date.parse(at);
+  return time >= now - 5 * day && time <= now;
+}
+function recentPayouts(flow) {
+  const now = Date.now();
+  return (flow?.payouts120h || flow?.payouts || []).filter(p => withinSalesWindow(p.at,now));
+}
 
 function showSnapshot(sources, savedUnlisted) {
   const geoff = sources["trix.geoff"];
@@ -278,8 +286,18 @@ function showSnapshot(sources, savedUnlisted) {
   }
   const history = flow?.buybackHistory;
   const indexedSlot = history?.cursor ? history.lastSlot : history?.through;
-  const newerReceipts = (flow?.payouts || []).filter(p => p.slot > indexedSlot).length;
-  const payouts = flow?.payouts || [];
+  const payouts = recentPayouts(flow);
+  const newerReceipts = payouts.filter(p => p.slot > indexedSlot).length;
+  const now = Date.now();
+  const claimed = new Map(verifiedCards.filter(c => c.claimedAt).map(c => [c.mint,c]));
+  for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
+  const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
+    .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
+  el("soldFaces").innerHTML = soldFaces.map(([mint,c]) => {
+    const id = encodeURIComponent(c.ripId);
+    const label = coins.get(mint)?.symbol || mint;
+    return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small></article>`;
+  }).join("") || "<p>No mint-matched sale images verified in this window.</p>";
   const soldCount = history?.checkedAt || payouts.length
     ? Math.max((history?.count || 0) + newerReceipts,payouts.length) : null;
   el("marketFacts").innerHTML = [
@@ -288,7 +306,7 @@ function showSnapshot(sources, savedUnlisted) {
     tile("Retained house payouts",flow?.payouts?.length,note(flow)),
     tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
     `<details id="soldToHouse"><summary>SOLD TO HOUSE · ${number(soldCount)} <small>View payout receipts (${payouts.length})</small></summary>
-      <p>The total is a minimum count of payout instructions. Individual receipts below cover the retained 24-hour window; older indexed payouts are counted in aggregate.</p>
+      <p>Observed receipts from the past 120 hours. Coverage can be partial. Older indexed payouts are counted in aggregate.</p>
       <label>Seller <select id="houseSeller"><option value="">All sellers</option></select></label>
       <div id="houseRows" class="tiles"></div></details>`,
   ].join("");
@@ -298,13 +316,21 @@ function showSnapshot(sources, savedUnlisted) {
   }
   function showHouseRows() {
     const wallet = el("houseSeller").value;
-    el("houseRows").innerHTML = payouts.filter(row => !wallet || row.seller === wallet).map(row =>
+    const matches = payouts.filter(row => !wallet || row.seller === wallet);
+    el("houseRows").innerHTML = matches.slice(0,houseLimit).map(row =>
       `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>
        ${link(`https://www.trix.market/profile/${encodeURIComponent(row.seller)}`,sellerName(row.seller))}
        <small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</small></article>`).join("") ||
       "<p>No individual receipts available in this snapshot.</p>";
+    el("moreHouse").hidden = matches.length <= houseLimit;
   }
-  el("houseSeller").onchange = showHouseRows;
+  let houseLimit = 48;
+  const more = document.createElement("button");
+  more.id = "moreHouse";
+  more.textContent = "More payout receipts";
+  el("houseRows").after(more);
+  more.onclick = () => { houseLimit += 48; showHouseRows(); };
+  el("houseSeller").onchange = () => { houseLimit = 48; showHouseRows(); };
   showHouseRows();
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
   el("pulls").innerHTML = renderRankedPulls(flow?.rankedPulls);
@@ -329,14 +355,14 @@ async function loadProfileSales() {
     const amount = sol => sol == null ? "Unavailable" : `${formatSol(Number(sol))} SOL`;
     el("salesResult").textContent = `@${data.username} · Public TRIX profile`;
     const flow = sources["trix.packflow"];
-    const rows = (flow?.payouts || []).filter(row => data.wallet && row.seller === data.wallet);
+    const rows = recentPayouts(flow).filter(row => data.wallet && row.seller === data.wallet);
     const receiptsAvailable = data.wallet && flow?.checkedAt && Array.isArray(flow.payouts);
     const paid = rows.reduce((sum,row) => sum + row.lamports,0) / 1e9;
     el("salesReceipts").innerHTML = `<div class="metrics">
       <article><small>Artist earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>Reported by TRIX for this profile.</small></article>
       <article><small>Card sales · profile credit</small><b>${esc(amount(data.totalSol))}</b><small>TRIX card-sales count: ${number(data.cards)}. This does not establish who opened packs or sold cards to the shop.</small></article>
-      <article><small>Sold to house · verified wallet payouts</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} matching payout instructions in the retained 24-hour snapshot at ${esc(flow.checkedAt)}.` : "No usable wallet payout snapshot."}</small></article></div>
-      <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")}</p>` +
+      <article><small>Sold to house · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} observed wallet payout instructions as of ${esc(flow.checkedAt)}. Partial coverage.` : "No usable wallet payout snapshot."}</small></article></div>
+      <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p>` +
       rows.map(row => `<p>${esc(row.at)} · ${esc(formatSol(row.lamports / 1e9))} SOL · ${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,"Payout receipt")}</p>`).join("");
   } catch (error) {
     if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
@@ -357,7 +383,7 @@ for (const profile of [...Object.values(packFlow?.profiles || {}), ...Object.val
   if (profile?.username) profileNames.add(profile.username);
 }
 const options = [...profileNames].sort((a,b) => a.localeCompare(b)).map(name => new Option(`@${name}`,name));
-for (const wallet of new Set((packFlow?.payouts || []).map(row => row.seller))) {
+for (const wallet of new Set(recentPayouts(packFlow).map(row => row.seller))) {
   if (wallet && !packFlow.profiles?.[wallet]?.username) options.push(new Option(wallet,wallet));
 }
 profilePicker.replaceChildren(...options);

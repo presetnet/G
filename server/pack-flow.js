@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+const archivedPayouts = JSON.parse(readFileSync(new URL("./trix-payout-seed.json", import.meta.url),"utf8"));
 export const PACK_PROGRAM = "HTrrq6C6j9NYySUrpSLn9nDjFbKNBD6pS3xBuLppfW4F";
 const DESTINATIONS = ["D8LYYHufXvEVAfMKfmv9amKLJjdJejpXAwsM5Wqp3iQe", "78zsqg7rhoBGMra57Nq1kiLGM8KxFBYefoKZDXDRFhHb"];
 const DAY = 86400000;
@@ -184,10 +186,11 @@ export async function collectPackFlow(rpc, previous = null, now = Date.now()) {
     scanBuybackHistory(rpc, previous?.buybackHistory, now),
   ]);
   const receipts = new Map();
-  for (const p of [...(previous?.payouts || []), ...(flow.payouts || []), ...live.payouts]) {
-    if (Date.parse(p.at) >= now - DAY && Date.parse(p.at) <= now) receipts.set(`${p.signature}:${p.index}`, p);
+  for (const p of [...archivedPayouts, ...(previous?.payouts120h || []), ...(previous?.payouts || []), ...(flow.payouts || []), ...live.payouts]) {
+    if (Date.parse(p.at) >= now - 5*DAY && Date.parse(p.at) <= now) receipts.set(`${p.signature}:${p.index}`, p);
   }
-  return { ...flow, buybackHistory, sellbackScan: live.scan, payouts: [...receipts.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) };
+  const payouts120h = [...receipts.values()].sort((a,b) => Date.parse(b.at) - Date.parse(a.at));
+  return { ...flow, buybackHistory, sellbackScan: live.scan, payouts120h, payouts:payouts120h.filter(p => Date.parse(p.at) >= now - DAY) };
 }
 
 async function collectSampledPackFlow(rpc, previous, now) {

@@ -109,6 +109,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
         facts.set(mint, { ripId: id, rarity: row.rarity || null,
           ownerIsShop: typeof row.ownerIsShop === "boolean" ? row.ownerIsShop : null,
           redeemedAt: row.redeemedAt || null,
+          claimedAt: row.claimedAt || null,
           points: Number.isSafeInteger(row.cardPoints) ? row.cardPoints : null, checked: now });
         if (art.has(mint) && known.get(mint) !== "unknown") return;
       }

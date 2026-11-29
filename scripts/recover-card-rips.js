@@ -52,7 +52,7 @@ for (const [id,{mint,sha}] of candidates) {
   const checked = Date.now();
   const pair = {mint,ripId:id,tokenMint:detail.meme?.tokenMint,symbol:detail.meme?.coin?.symbol,tier:detail.pack?.level};
   if (!ledger.links.some(c => c.mint === mint && c.ripId === id)) ledger.links.push({...pair,source:"Archived TRIX snapshot + mint-matched TRIX rip",snapshotCommit:sha,verifiedAt:new Date(checked).toISOString()});
-  cards.push({...pair,rarity:detail.rarity,points:detail.cardPoints,ownerIsShop:detail.ownerIsShop,redeemedAt:detail.redeemedAt,checked,listed:false});
+  cards.push({...pair,rarity:detail.rarity,points:detail.cardPoints,ownerIsShop:detail.ownerIsShop,claimedAt:detail.claimedAt,redeemedAt:detail.redeemedAt,checked,listed:false});
   resolved.add(mint);
   added++;
 }

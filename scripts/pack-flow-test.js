@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 import { PACK_PROGRAM, parsePackFlow, parseShopPayouts, collectPackFlow, collectPackCensus, scanLiveSellbacks, scanBuybackHistory } from "../server/pack-flow.js";
 
 const payer = "payer";
+test("120-hour receipt history survives a failed refresh, expires old entries and preserves the 24-hour view", async () => {
+  const now = Date.UTC(2030,0,10);
+  const receipt = hours => ({signature:`tx-${hours}`,index:0,at:new Date(now-hours*3600000).toISOString()});
+  const previous = {payouts:[receipt(2)],payouts120h:[receipt(2),receipt(120),receipt(121)]};
+  const flow = await collectPackFlow(async () => {throw Error("offline");},previous,now);
+  assert.deepEqual(flow.payouts120h,[receipt(2),receipt(120)]);
+  assert.deepEqual(flow.payouts,[receipt(2)]);
+});
 test("historical buyback count retains its page boundary across a failed request", async () => {
   const prior = { count: 17, through: 99, end: 200, cursor: "resume" };
   const failed = await scanBuybackHistory(async () => { throw Error("timeout"); }, prior);
