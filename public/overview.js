@@ -196,7 +196,8 @@ export function generationWatch(source, matches = [], now = Date.now()) {
 let lastWatchHtml;
 let timelineSnapshot;
 let timelineEvidence;
-let timelineLimit = 24;
+export const memeGridBatch = 64;
+let timelineLimit = memeGridBatch;
 function updateCreatorTimeline(snapshot, evidence) {
   const panel = document.getElementById("creatorTimeline");
   if (!panel) return;
@@ -238,9 +239,9 @@ function updateCreatorTimeline(snapshot, evidence) {
   }
   if (!panel.ontoggle) {
     panel.ontoggle = render;
-    select.onchange = () => { timelineLimit = 24; render(); };
-    search.oninput = () => { select.value = ""; timelineLimit = 24; render(); };
-    more.onclick = () => { timelineLimit += 24; render(); };
+    select.onchange = () => { timelineLimit = memeGridBatch; render(); };
+    search.oninput = () => { select.value = ""; timelineLimit = memeGridBatch; render(); };
+    more.onclick = () => { timelineLimit += memeGridBatch; render(); };
   }
   if (timelineSnapshot !== snapshot || timelineEvidence !== evidence) {
     timelineSnapshot = snapshot;

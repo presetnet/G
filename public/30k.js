@@ -1,5 +1,5 @@
 import { evidenceState } from "./evidence.js";
-import { renderPackCounters, renderRankedPulls } from "./overview.js";
+import { memeGridBatch, renderPackCounters, renderRankedPulls } from "./overview.js";
 import { verifiedCards, marketCheckedAt } from "./30k-verified-cards.js";
 
 const el = id => document.getElementById(id);
@@ -53,7 +53,7 @@ function showSnapshot(sources, savedUnlisted) {
     }
   }
   updateCreatorOptions();
-  let limit = 12;
+  let limit = memeGridBatch;
   function render() {
     const route = el("route").value;
     const selected = rows.filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
@@ -85,9 +85,9 @@ function showSnapshot(sources, savedUnlisted) {
     }).join("");
     el("more").hidden = limit >= selected.length;
   }
-  chooser.onchange = el("route").onchange = () => { limit = 12; render(); };
-  el("creatorQuery").oninput = () => { updateCreatorOptions(); limit = 12; render(); };
-  el("more").onclick = () => { limit += 12; render(); };
+  chooser.onchange = el("route").onchange = () => { limit = memeGridBatch; render(); };
+  el("creatorQuery").oninput = () => { updateCreatorOptions(); limit = memeGridBatch; render(); };
+  el("more").onclick = () => { limit += memeGridBatch; render(); };
   render();
   const flow = sources["trix.packflow"];
   const note = s => `${evidenceState(s)} · ${s?.checkedAt || "time unknown"}`;
