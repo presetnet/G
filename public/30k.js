@@ -241,8 +241,8 @@ function showSnapshot(sources, savedUnlisted) {
     const coin = el("cardCoin").value.trim().replace(/^\$/,"");
     const artist = el("cardArtist").value.trim().replace(/^@/,"").toLowerCase();
     const claim = el("cardClaim").value;
-    const matchingCoins = new Set([...coinNames].filter(([token,name]) =>
-      token === coin || name.toLowerCase().includes(coin.toLowerCase())).map(([token]) => token));
+    const matchingCoins = coinNames.has(coin) ? new Set([coin]) : new Set([...coinNames].filter(([,name]) =>
+      name.toLowerCase().includes(coin.toLowerCase())).map(([token]) => token));
     const scoped = cardEntries.filter(([mint,tier]) => (mint.includes(search) || ripIds.get(mint)?.includes(search)) && (!market || marketState(mint) === market) &&
       (!coin || matchingCoins.has(coins.get(mint)?.tokenMint) || (!coins.has(mint) && "unknown coin".startsWith(coin.toLowerCase()))) &&
       (!tierFilter || tier === tierFilter) && (!rarity || rarityOf(mint) === rarity));
@@ -612,7 +612,10 @@ let sources = {};
 let salesRequest = 0;
 const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
 function creatorCardSales(profile) {
-  const inventory = sources["trix.cardlistings"]?.inventory;
+  const listings = sources["trix.cardlistings"];
+  const inventory = listings?.inventory;
+  const listed = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints)
+    ? new Set(inventory.listedMints) : null;
   const coins = new Map(inventory?.coins || []);
   const checks = new Map(inventory?.claimChecks || []);
   const cards = catalogFacts(inventory);
@@ -635,10 +638,11 @@ function creatorCardSales(profile) {
     if (!recent && !noShopClaim(card)) continue;
     const coin = coins.get(mint);
     const key = coin?.tokenMint || card.tokenMint || "";
-    if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,noClaim:0,other:0,own:0,receipts:[]});
+    if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,noClaim:0,listed:0,other:0,own:0,receipts:[]});
     const group = groups.get(key);
     if (!recent) {
       group.noClaim++;
+      if (listed?.has(mint)) group.listed++;
       continue;
     }
     group.count++;
@@ -652,22 +656,26 @@ function creatorCardSales(profile) {
     }
   }
   const entries = [...groups].sort(([,a],[,b]) => b.count-a.count || a.symbol.localeCompare(b.symbol));
-  return {entries,total,credited,count:entries.reduce((sum,[,group]) => sum+group.count,0),
+  return {entries,total,credited,marketComplete:listed !== null,count:entries.reduce((sum,[,group]) => sum+group.count,0),
     noClaim:entries.reduce((sum,[,group]) => sum+group.noClaim,0)};
 }
 
 function renderCreatorCardSales(profile) {
-  const {entries,total,credited,count,noClaim} = creatorCardSales(profile);
-  const catalog = `/30k.html?market=all&claim=none&artist=${encodeURIComponent(profile.username)}`;
+  const {entries,total,credited,count,noClaim,marketComplete} = creatorCardSales(profile);
+  const catalog = `/30k.html?claim=none&artist=${encodeURIComponent(profile.username)}`;
+  const browse = (quantity,market,key) => quantity
+    ? `<a href="${catalog}&amp;market=${market}${key ? `&amp;coin=${encodeURIComponent(key)}` : ""}#cardData">${number(quantity)}</a>` : "0";
   return `<details class="creator-card-sales"${entries.length ? " open" : ""}>
     <summary>Cards by artwork &amp; coin <small>${number(count)} sellbacks · 120h</small></summary>
-    <p><a href="${catalog}#cardData">${number(noClaim)} cards with no shop sale recorded</a>. These may still have traded on the marketplace.</p>
+    <p>${browse(noClaim,"all","")} cards with no shop sale recorded. Click a count to browse the cards; listed cards show the seller’s ask when available. ${marketComplete ? "" : "Current listing split unavailable. " }These cards may still have traded on the marketplace.</p>
     <p>Share is the portion of this artist’s identified sellbacks by coin, not a royalty rate. Seller columns use wallet + time matches.</p>
     <small>Artist identified on ${number(credited)} of ${number(total)} observed shop claims across all creators.</small>
-    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">No shop sale</th><th scope="col">Sold · 120h</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Seller unresolved</th></tr></thead>
+    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">No shop sale</th><th scope="col">Listed</th><th scope="col">Unlisted</th><th scope="col">Sold · 120h</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Seller unresolved</th></tr></thead>
     <tbody>${entries.map(([key,g]) => `<tr>
       <th scope="row">${key ? link(`https://www.trix.market/coin/${encodeURIComponent(key)}`,`$${g.symbol}`) : esc(g.symbol)}</th>
-      <td>${g.noClaim && key ? `<a href="${catalog}&amp;coin=${encodeURIComponent(key)}#cardData">${number(g.noClaim)}</a>` : number(g.noClaim)}</td>
+      <td>${key ? browse(g.noClaim,"all",key) : number(g.noClaim)}</td>
+      <td>${marketComplete ? (key ? browse(g.listed,"listed",key) : number(g.listed)) : "—"}</td>
+      <td>${marketComplete ? (key ? browse(g.noClaim-g.listed,"unlisted",key) : number(g.noClaim-g.listed)) : "—"}</td>
       <td>${number(g.count)}</td><td>${count ? (g.count/count*100).toFixed(1)+"%" : "—"}</td>
       <td>${g.other ? `<details><summary>${number(g.other)}</summary>${g.receipts.map(p => `<small>${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,p.seller.slice(0,6)+"…"+p.seller.slice(-4))}</small>`).join("")}</details>` : "0"}</td>
       <td>${number(g.own)}</td><td>${number(g.count-g.other-g.own)}</td>
