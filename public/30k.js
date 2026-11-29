@@ -8,6 +8,23 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+function renderList(id,rows,renderRow,empty = "") {
+  const grid = el(id);
+  const more = document.createElement("button");
+  more.type = "button";
+  let shown = 0;
+  function appendBatch() {
+    const batch = rows.slice(shown,shown + memeGridBatch);
+    grid.insertAdjacentHTML("beforeend",batch.map(renderRow).join(""));
+    shown += batch.length;
+    more.hidden = shown >= rows.length;
+    more.textContent = `Show more (${number(shown)} of ${number(rows.length)})`;
+  }
+  grid.textContent = rows.length ? "" : empty;
+  more.onclick = appendBatch;
+  grid.after(more);
+  appendBatch();
+}
 function withinSalesWindow(at, now) {
   const time = Date.parse(at);
   return time >= now - 5 * day && time <= now;
@@ -149,7 +166,7 @@ function showSnapshot(sources, savedUnlisted) {
   for (const rarity of new Set(["mythic","legendary","epic","rare","uncommon","common","trix",...rarities.values(),"unknown"])) {
     el("cardRarity").add(new Option(rarity,rarity));
   }
-  const pageSize = 24;
+  const pageSize = memeGridBatch;
   let page = 1;
   const requestedTier = new URLSearchParams(location.search).get("tier");
   const tierLink = tier => `/30k.html?tier=${encodeURIComponent(tier)}#cardData`;
@@ -257,7 +274,7 @@ function showSnapshot(sources, savedUnlisted) {
   }
   el("artCoverage").textContent = inventory ? `${number(attributed)} of ${number(inventory.entries.length)} observed mints have identified art. ${number(artwork.size)} distinct image URLs. Counts include retained delisted cards and may span tiers; they are not edition sizes. Source: TRIX listings and mint-matched rip records.` : "Card artwork inventory unavailable.";
   const groups = [...artwork].sort((a,b) => b[1].length-a[1].length);
-  let artLimit = 12;
+  let artLimit = memeGridBatch;
   function showArt() {
     el("artGroups").innerHTML = groups.slice(0,artLimit).map(([url,mints]) => {
       const listedCount = currentMints && mints.filter(mint => currentMints.has(mint)).length;
@@ -266,7 +283,7 @@ function showSnapshot(sources, savedUnlisted) {
     el("moreArt").hidden = artLimit >= groups.length;
   }
   showArt();
-  el("moreArt").onclick = () => { artLimit += 12; showArt(); };
+  el("moreArt").onclick = () => { artLimit += memeGridBatch; showArt(); };
   if (inventory?.counts && currentMints) {
     const tiers = Object.entries(inventory.counts);
     const absent = tiers.reduce((sum,[,t]) => sum + t.known - t.listed,0);
@@ -276,7 +293,7 @@ function showSnapshot(sources, savedUnlisted) {
       <a href="${esc(tierLink(tier))}">${esc(tier)} · browse unlisted <b>${number(t.known-t.listed)}</b></a>
       <small>${number(t.listed)} listed / ${number(t.known)} observed</small></article>`).join("");
     const mints = inventory.entries.filter(([mint,tier]) => listed ? !listed.has(mint) : inventory.counts[tier]?.listed === 0);
-    let pageSize = 16;
+    let pageSize = memeGridBatch;
     function showMints() {
       const query = el("mintSearch").value.trim();
       const found = mints.filter(([mint]) => mint.includes(query));
@@ -285,8 +302,8 @@ function showSnapshot(sources, savedUnlisted) {
           `<article>${art.has(mint) && /^https:\/\//i.test(art.get(mint)) ? `<img loading="lazy" src="${esc(art.get(mint))}" alt="Matched card artwork">` : "<small>Art not identified</small>"}<small>${esc(tier)} tier</small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</article>`).join("");
       el("moreMints").hidden = pageSize >= found.length;
     }
-    el("mintSearch").oninput = () => { pageSize = 16; showMints(); };
-    el("moreMints").onclick = () => { pageSize += 16; showMints(); };
+    el("mintSearch").oninput = () => { pageSize = memeGridBatch; showMints(); };
+    el("moreMints").onclick = () => { pageSize += memeGridBatch; showMints(); };
     showMints();
   } else {
     el("inventoryNote").textContent = "Listing comparison unavailable; absence cannot be determined.";
@@ -301,11 +318,11 @@ function showSnapshot(sources, savedUnlisted) {
   for (const [mint,f] of facts) if (f.claimedAt && f.ripId) claimed.set(mint,f);
   const soldFaces = [...claimed].filter(([,c]) => withinSalesWindow(c.claimedAt,now))
     .sort(([,a],[,b]) => Date.parse(b.claimedAt)-Date.parse(a.claimedAt));
-  el("soldFaces").innerHTML = soldFaces.map(([mint,c]) => {
+  renderList("soldFaces",soldFaces,([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
     return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small></article>`;
-  }).join("") || "<p>No mint-matched sale images verified in this window.</p>";
+  },"No mint-matched sale images verified in this window.");
   const soldCount = history?.checkedAt || payouts.length
     ? Math.max((history?.count || 0) + newerReceipts,payouts.length) : null;
   el("marketFacts").innerHTML = [
@@ -315,35 +332,44 @@ function showSnapshot(sources, savedUnlisted) {
     tile("Exact card links retained",listings?.geoffCards?.length,note(listings)),
     `<details id="soldToHouse"><summary>SOLD TO HOUSE · ${number(soldCount)} <small>View payout receipts (${payouts.length})</small></summary>
       <p>Observed receipts from the past 120 hours. Coverage can be partial. Older indexed payouts are counted in aggregate.</p>
-      <label>Seller <select id="houseSeller"><option value="">All sellers</option></select></label>
+      <div class="controls"><label>Find a seller <input type="search" id="houseSearch" placeholder="Name, @handle or wallet"></label><label>Seller <select id="houseSeller"></select></label></div>
+      <p id="houseRange" role="status"></p>
       <div id="houseRows" class="tiles"></div></details>`,
   ].join("");
   const sellerName = wallet => flow?.profiles?.[wallet]?.username || wallet;
-  for (const wallet of [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)))) {
-    el("houseSeller").add(new Option(sellerName(wallet),wallet));
+  const sellers = [...new Set(payouts.map(row => row.seller))].sort((a,b) => sellerName(a).localeCompare(sellerName(b)));
+  let matchedSellers;
+  function updateSellers() {
+    const q = el("houseSearch").value.trim().replace(/^@/,"").toLowerCase();
+    matchedSellers = new Set(sellers.filter(w => `${sellerName(w)} ${w}`.toLowerCase().includes(q)));
+    el("houseSeller").replaceChildren(new Option(q ? "All matching sellers" : "All sellers",""));
+    for (const w of matchedSellers) el("houseSeller").add(new Option(sellerName(w),w));
   }
   function showHouseRows() {
     const wallet = el("houseSeller").value;
-    const matches = payouts.filter(row => !wallet || row.seller === wallet);
+    const matches = payouts.filter(row => wallet ? row.seller === wallet : matchedSellers.has(row.seller));
+    el("houseRange").textContent = `Showing ${number(Math.min(matches.length,houseLimit))} of ${number(matches.length)} matching receipts`;
     el("houseRows").innerHTML = matches.slice(0,houseLimit).map(row =>
       `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>
        ${link(`https://www.trix.market/profile/${encodeURIComponent(row.seller)}`,sellerName(row.seller))}
        <small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</small></article>`).join("") ||
-      "<p>No individual receipts available in this snapshot.</p>";
+      "<p>No matching payout receipts.</p>";
     el("moreHouse").hidden = matches.length <= houseLimit;
   }
-  let houseLimit = 48;
+  let houseLimit = memeGridBatch;
   const more = document.createElement("button");
   more.id = "moreHouse";
   more.textContent = "More payout receipts";
   el("houseRows").after(more);
-  more.onclick = () => { houseLimit += 48; showHouseRows(); };
-  el("houseSeller").onchange = () => { houseLimit = 48; showHouseRows(); };
+  more.onclick = () => { houseLimit += memeGridBatch; showHouseRows(); };
+  el("houseSeller").onchange = () => { houseLimit = memeGridBatch; showHouseRows(); };
+  el("houseSearch").oninput = () => { houseLimit = memeGridBatch; updateSellers(); showHouseRows(); };
+  updateSellers();
   showHouseRows();
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
   el("pulls").innerHTML = renderRankedPulls(flow?.rankedPulls);
-  el("readings").innerHTML = Object.entries(sources).sort(([a],[b]) => a.localeCompare(b)).map(([id,s]) =>
-    `<article>${esc(id)}<small>${esc(note(s))}</small></article>`).join("");
+  renderList("readings",Object.entries(sources).sort(([a],[b]) => a.localeCompare(b)),([id,s]) =>
+    `<article>${esc(id)}<small>${esc(note(s))}</small></article>`);
   el("stamp").textContent = `Creator feed: ${note(geoff)} · ${Object.keys(sources).length} source readings`;
 }
 
@@ -370,8 +396,8 @@ async function loadProfileSales() {
       <article><small>Artist earnings · artwork revenue</small><b>${esc(amount(data.artworkSol))}</b><small>Reported by TRIX for this profile.</small></article>
       <article><small>Card sales · profile credit</small><b>${esc(amount(data.totalSol))}</b><small>TRIX card-sales count: ${number(data.cards)}. This does not establish who opened packs or sold cards to the shop.</small></article>
       <article><small>Sold to house · past 120 hours</small><b>${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</b><small>${receiptsAvailable ? `${rows.length} observed wallet payout instructions as of ${esc(flow.checkedAt)}. Partial coverage.` : "No usable wallet payout snapshot."}</small></article></div>
-      <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p>` +
-      rows.map(row => `<p>${esc(row.at)} · ${esc(formatSol(row.lamports / 1e9))} SOL · ${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,"Payout receipt")}</p>`).join("");
+      <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
+    renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
   } catch (error) {
     if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
   }
