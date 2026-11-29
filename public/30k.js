@@ -127,6 +127,7 @@ function showSnapshot(sources) {
   let view = el("cardTier").value ? "all" : "gallery";
   for (const name of [...new Set(coinNames.values())].sort()) el("binderCoins").append(new Option(name,name));
   el("binderCoins").append(new Option("Unknown coin","Unknown coin"));
+  el("cardCoin").value = new URLSearchParams(location.search).get("coin") || "";
   function showCards() {
     const tierFilter = el("cardTier").value;
     const rarity = el("cardRarity").value, holder = el("holder").value;
@@ -149,7 +150,9 @@ function showSnapshot(sources) {
     el("withArt").setAttribute("aria-pressed",String(view === "gallery"));
     el("withoutArt").setAttribute("aria-pressed",String(view === "unresolved"));
     el("cardNote").textContent = `${number(matches.length)} matching observed mints${market === "Absent" ? " absent from the TRIX market feed" : ""} · ${listings?.checkedAt || "snapshot unavailable"}. ${market === "Absent" ? "Unlisted does not mean sold back." : ""}`;
-    if (coin) {
+    if (market === "Absent" && !currentMints) {
+      el("cardNote").textContent = "The complete listing scan is unavailable. Unlisted status cannot be checked for this snapshot.";
+    } else if (coin) {
       const unknown = cardEntries.filter(([mint]) => marketState(mint) === "Absent" && !coins.has(mint)).length;
       if (unknown) el("cardNote").textContent += ` Coin coverage is incomplete: ${number(unknown)} unlisted mints have no identified coin.`;
     }

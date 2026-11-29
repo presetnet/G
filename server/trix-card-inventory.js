@@ -46,9 +46,10 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
   }
   const rarities = new Map(previous?.rarities || []);
   const listed = new Set();
-  for (const {mint,ripId} of [...recovered,...historicalRips]) {
+  for (const {mint,ripId,tokenMint,symbol} of [...recovered,...historicalRips]) {
     if (!known.has(mint) || !ripId) continue;
     ripIds.set(mint,ripId);
+    if (!coins.has(mint)) recordCoin(mint,tokenMint,symbol);
     if (!facts.has(mint)) pending.set(mint,ripId);
   }
   for (const card of cards) {
