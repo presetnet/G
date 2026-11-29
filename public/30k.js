@@ -42,14 +42,21 @@ function showSnapshot(sources, savedUnlisted) {
       matches:(cards.get(id) || []).filter(c => c.imageUrl === url) };
   });
   const chooser = el("creator");
-  chooser.replaceChildren(new Option("All observed creators",""));
-  for (const [user,count] of [...creators].sort((a,b) => b[1]-a[1])) {
-    chooser.add(new Option(`${names[user]?.username || user} · ${count}`,user));
+  const rankedCreators = [...creators].sort((a,b) => b[1]-a[1]);
+  let query = "";
+  const matchesCreator = user => `${names[user]?.username || ""} ${user}`.toLowerCase().includes(query);
+  function updateCreatorOptions() {
+    query = el("creatorQuery").value.trim().replace(/^@/,"").toLowerCase();
+    chooser.replaceChildren(new Option(query ? "All matching creators" : "All observed creators",""));
+    for (const [user,count] of rankedCreators) {
+      if (matchesCreator(user)) chooser.add(new Option(`${names[user]?.username || user} · ${count}`,user));
+    }
   }
+  updateCreatorOptions();
   let limit = 12;
   function render() {
     const route = el("route").value;
-    const selected = rows.filter(r => (!chooser.value || r.user === chooser.value) &&
+    const selected = rows.filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
       (route === "all" || (route === "card" ? r.matches.length : r[route])));
     const days = sample?.windowDays || 1;
     el("metrics").innerHTML = [
@@ -79,6 +86,7 @@ function showSnapshot(sources, savedUnlisted) {
     el("more").hidden = limit >= selected.length;
   }
   chooser.onchange = el("route").onchange = () => { limit = 12; render(); };
+  el("creatorQuery").oninput = () => { updateCreatorOptions(); limit = 12; render(); };
   el("more").onclick = () => { limit += 12; render(); };
   render();
   const flow = sources["trix.packflow"];
@@ -388,6 +396,22 @@ for (const wallet of new Set(recentPayouts(packFlow).map(row => row.seller))) {
 }
 profilePicker.replaceChildren(...options);
 profilePicker.value = "Bologna";
+const walletsByName = new Map(Object.entries(packFlow?.profiles || {}).map(([wallet,p]) => [p.username,wallet]));
+el("salesQuery").oninput = () => {
+  const query = el("salesQuery").value.trim().replace(/^@/,"").toLowerCase();
+  const matches = options.filter(o => `${o.value} ${walletsByName.get(o.value) || ""}`.toLowerCase().includes(query));
+  const previous = profilePicker.value;
+  profilePicker.replaceChildren(...matches);
+  if (matches.some(o => o.value === previous)) {
+    profilePicker.value = previous;
+  } else if (matches.length) {
+    loadProfileSales();
+  } else {
+    salesRequest++;
+    el("salesResult").textContent = "No matching profiles.";
+    el("salesReceipts").replaceChildren();
+  }
+};
 loadProfileSales();
 const listingSource = sources["trix.cardlistings"];
 let savedUnlisted;

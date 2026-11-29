@@ -201,6 +201,7 @@ function updateCreatorTimeline(snapshot, evidence) {
   const panel = document.getElementById("creatorTimeline");
   if (!panel) return;
   const select = document.getElementById("memeCreator");
+  const search = document.getElementById("memeQuery");
   const more = document.getElementById("moreMemes");
   const container = document.getElementById("memeTimelineRows");
   function render() {
@@ -209,15 +210,17 @@ function updateCreatorTimeline(snapshot, evidence) {
     const people = new Map();
     const name = id => timelineSnapshot?.profiles?.[id]?.username || id;
     for (const [,user] of entries) people.set(user, (people.get(user) || 0) + 1);
-    const selected = people.has(select.value) ? select.value : "";
-    const options = '<option value="">All observed creators</option>' + [...people].sort(([a],[b]) => name(a).localeCompare(name(b))).map(([id,n]) =>
+    const query = search.value.trim().replace(/^@/,"").toLowerCase();
+    const matches = id => !query || `${name(id)} ${id}`.toLowerCase().includes(query);
+    const selected = people.has(select.value) && matches(select.value) ? select.value : "";
+    const options = `<option value="">${query ? "All matching creators" : "All observed creators"}</option>` + [...people].filter(([id]) => matches(id)).sort(([a],[b]) => name(a).localeCompare(name(b))).map(([id,n]) =>
       `<option value="${esc(id)}">${esc(name(id))} (${n})</option>`).join("");
     if (options !== select.dataset.options) {
       select.innerHTML = options;
       select.dataset.options = options;
       select.value = selected;
     }
-    const filtered = entries.filter(([,user]) => !selected || user === selected);
+    const filtered = entries.filter(([,user]) => selected ? user === selected : matches(user));
     const byId = new Map((timelineEvidence || []).map(record => [record.id, record]));
     container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId]) => {
       const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
@@ -236,6 +239,7 @@ function updateCreatorTimeline(snapshot, evidence) {
   if (!panel.ontoggle) {
     panel.ontoggle = render;
     select.onchange = () => { timelineLimit = 24; render(); };
+    search.oninput = () => { select.value = ""; timelineLimit = 24; render(); };
     more.onclick = () => { timelineLimit += 24; render(); };
   }
   if (timelineSnapshot !== snapshot || timelineEvidence !== evidence) {
