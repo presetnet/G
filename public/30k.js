@@ -91,6 +91,7 @@ function showSnapshot(sources, savedUnlisted) {
   }
   for (const [mint,f] of facts) if (f.ripId) ripIds.set(mint,f.ripId);
   const asks = new Map(inventory?.asks || []);
+  const listingHistory = new Map(inventory?.listingHistory || []);
   const coins = new Map(inventory?.coins || []);
   for (const c of verifiedCards) if (!coins.has(c.mint)) coins.set(c.mint,c);
   for (const c of listings?.geoffCards || []) {
@@ -180,6 +181,7 @@ function showSnapshot(sources, savedUnlisted) {
     el("cardRange").textContent = pages ? `${number(offset+1)}–${number(Math.min(offset+pageSize,filtered.length))} of ${number(filtered.length)}` : "No matching mints";
     el("cardRows").innerHTML = filtered.slice(offset,offset+pageSize).map(([mint,tier]) => {
       const f = facts.get(mint);
+      const last = listingHistory.get(mint);
       const image = art.get(mint);
       const rip = ripIds.get(mint);
       const cardUrl = rip && `https://www.trix.market/shop/c/${encodeURIComponent(rip)}`;
@@ -193,6 +195,7 @@ function showSnapshot(sources, savedUnlisted) {
         <strong>${esc(mint.slice(0,6))}…${esc(mint.slice(-6))}</strong><small>Market: ${marketState(mint)}</small><small>Card points: ${number(f?.points)}</small>
         <small>Last reported holder: ${holderOf(mint)}</small>${f?.redeemedAt ? `<small>Redeemed: ${esc(f.redeemedAt)}</small>` : ""}
         ${marketState(mint) === "Listed" ? `<small>Seller asking price: ${ask}</small>` : ""}
+        ${last && marketState(mint) === "Absent" ? `<small>Last seen listed: ${esc(new Date(last.lastSeen).toISOString())}${Number.isFinite(last.lastAsk) ? ` · then asking ${last.lastAsk > 0 && last.lastAsk < .001 ? "&lt;0.001" : last.lastAsk.toFixed(3)} SOL` : ""}</small>` : ""}
         ${rip ? `<small>${link(cardUrl,"Open card on TRIX")}${f ? ` · detail ${esc(new Date(f.checked).toISOString())}` : ""}</small>` : ""}
         <small>${link(`https://solscan.io/token/${encodeURIComponent(mint)}`,mint)}</small></article>`;
     }).join("") || `<p>${view === "gallery" ? "No linked faces or artwork for these filters. Check All matching cards." : "No matching mint records."}</p>`;

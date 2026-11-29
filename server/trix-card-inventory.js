@@ -38,6 +38,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
   const facts = new Map(previous?.facts || []);
   const ripIds = new Map(previous?.ripIds || []);
   const asks = new Map();
+  const listingHistory = new Map(previous?.listingHistory || []);
   const coins = new Map(previous?.coins || []);
   function recordCoin(mint, tokenMint, symbol) {
     if (!mintPattern.test(tokenMint || "") && !/^0x[\da-fA-F]{40}$/.test(tokenMint || "")) return;
@@ -55,6 +56,11 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
   for (const card of cards) {
     if (!mintPattern.test(card.mint || "")) continue;
     listed.add(card.mint);
+    const prior = listingHistory.get(card.mint);
+    listingHistory.set(card.mint, {
+      firstSeen: prior?.firstSeen ?? now, lastSeen: now,
+      lastAsk: Number.isFinite(card.ask) && card.ask >= 0 ? card.ask : null,
+    });
     if (card.ripId) ripIds.set(card.mint,card.ripId);
     recordCoin(card.mint, card.tokenMint, card.coinSymbol);
     if (typeof card.rarity === "string" && card.rarity) rarities.set(card.mint,card.rarity);
@@ -93,7 +99,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     pending.delete(mint);
     try {
       const row = await detail(id);
-      if (row?.cardMint === mint) {
+      if (row?.cardMint === mint && row.id === id) {
         recordCoin(mint, row.meme?.tokenMint, row.meme?.coin?.symbol);
         if (row.meme?.id && /^https:\/\//i.test(row.meme.imageUrl || "") && !/preorder-mystery/i.test(row.meme.imageUrl)) {
           art.set(mint, row.meme.imageUrl);
@@ -114,5 +120,5 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     counts[tier].known++;
     if (listed.has(mint)) counts[tier].listed++;
   }
-  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
+  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
 }

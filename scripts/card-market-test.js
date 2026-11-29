@@ -19,3 +19,16 @@ test("a recovered unlisted card is searchable by coin before the detail queue ca
   assert.equal(new Map(inventory.ripIds).get(mint), "3bd969ca-85ad-4e78-bbf7-70c4ec6ffeb1");
   assert.equal(inventory.listedMints.includes(mint), false);
 });
+
+test("a listing observed once retains its identity, last ask and detail retry after disappearing", async () => {
+  const mint = "B".repeat(32), tokenMint = "C".repeat(32), ripId = "example-rip";
+  const rpc = async () => ({items:[]});
+  const before = await readCardInventory([{mint,tokenMint,ripId,coinSymbol:"COPE",ask:1.25}],null,async () => null,rpc,1000);
+  const after = await readCardInventory([],before,async () => ({cardMint:mint,id:ripId,cardPoints:0,pack:{level:"base"}}),rpc,2000);
+  assert.deepEqual(after.listedMints,[]);
+  assert.deepEqual(new Map(after.listingHistory).get(mint),{firstSeen:1000,lastSeen:1000,lastAsk:1.25});
+  assert.equal(new Map(after.ripIds).get(mint),ripId);
+  assert.equal(new Map(after.coins).get(mint).symbol,"COPE");
+  assert.equal(new Map(after.facts).get(mint).points,0);
+  assert.deepEqual(after.asks,[]);
+});
