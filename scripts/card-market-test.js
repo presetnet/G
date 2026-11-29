@@ -1,6 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readCardMarket, readCardInventory } from "../server/trix-card-inventory.js";
+import { readCardMarket, readCardInventory, matchClaimPayout } from "../server/trix-card-inventory.js";
+import { PACK_PROGRAM, SHOP_VAULT } from "../server/pack-flow.js";
+
+test("a claim needs a complete window with one payout to the mint recipient in the claim second", async () => {
+  const mint = "M".repeat(32), wallet = "seller", claimedAt = "2026-11-26T22:41:47.191Z";
+  const second = Math.floor(Date.parse(claimedAt)/1000);
+  const issuance = {blockTime:second-900,transaction:{signatures:["mintTx"],message:{accountKeys:[{pubkey:"ata"}],
+    instructions:[{program:"spl-token",parsed:{type:"mintTo",info:{account:"ata",amount:"1",mint}}}]}},
+    meta:{postTokenBalances:[{mint,owner:wallet,accountIndex:0,uiTokenAmount:{amount:"1"}}]}};
+  const accounts = Array(10).fill("");
+  accounts[3] = SHOP_VAULT;
+  accounts[8] = wallet;
+  const payout = {blockTime:second,transaction:{signatures:["sale"],message:{instructions:[{programId:PACK_PROGRAM,data:"aqyWW67znve",accounts}]}},
+    meta:{logMessages:["Program log: Instruction: ShopBuyShared"],innerInstructions:[{index:0,instructions:[{program:"system",
+      parsed:{type:"transfer",info:{source:SHOP_VAULT,destination:wallet,lamports:123}}}]}]}};
+  const tail = {data:[]};
+  const rpc = async (_, [address,options]) => address === mint ? {data:[issuance]} :
+    options.paginationToken ? tail : {data:[payout],paginationToken:"next"};
+  assert.equal((await matchClaimPayout(mint,claimedAt,rpc)).mintSignature,"mintTx");
+  tail.data.push({...payout,blockTime:second+1});
+  assert.equal(await matchClaimPayout(mint,claimedAt,rpc),null);
+  tail.data = [];
+  tail.paginationToken = "more";
+  assert.equal(await matchClaimPayout(mint,claimedAt,rpc),null);
+});
 
 test("collection pages recover public card URLs only when TRIX confirms the indexed mint", async () => {
   const mint = "A".repeat(32), other = "B".repeat(32), id = "e5dddeb4-9e8b-436c-9b09-d5b3c13eae08";

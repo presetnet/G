@@ -1,10 +1,48 @@
 import { readFileSync } from "node:fs";
+import { verifiedCards } from "../public/30k-verified-cards.js";
+import { parseShopPayouts, SHOP_VAULT } from "./pack-flow.js";
 
 const recovered = JSON.parse(readFileSync(new URL("./trix-recovered-card-rips.json", import.meta.url), "utf8")).links;
 const collection = "AtepVKUtuS7ecWr4GLqGJEzJmBZMFXihqjpoSSfABxTJ";
 const mintPattern = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const tiers = ["base", "hype", "viral", "grail"];
 const generationArt = /^https:\/\/[^/]+\/trix\/generated\/[^/]+\/original\.(?:png|webp|jpe?g)$/i;
+
+// Corroboration, not a mint identifier encoded in the payout instruction.
+export async function matchClaimPayout(mint,claimedAt,rpc) {
+  const second = Math.floor(Date.parse(claimedAt)/1000);
+  if (!Number.isFinite(second)) return null;
+  const options = {transactionDetails:"full", commitment:"finalized", encoding:"jsonParsed",maxSupportedTransactionVersion:0};
+  const windowOptions = {...options,limit:100,filters:{status:"succeeded",blockTime:{gte:second-12,lte:second+12}}};
+  const [issuance,first] = await Promise.all([
+    rpc("getTransactionsForAddress",[mint,{...options,sortOrder:"asc",limit:10,filters:{status:"succeeded"}}],{timeoutMs:6000}),
+    rpc("getTransactionsForAddress",[SHOP_VAULT,windowOptions],{timeoutMs:6000}),
+  ]);
+  if (!Array.isArray(issuance?.data) || !Array.isArray(first?.data)) return null;
+  const transactions = [...first.data];
+  if (first.paginationToken) {
+    const next = await rpc("getTransactionsForAddress",[SHOP_VAULT,{...windowOptions,paginationToken:first.paginationToken}],{timeoutMs:6000});
+    if (!Array.isArray(next?.data) || next.paginationToken) return null;
+    transactions.push(...next.data);
+  }
+  const owners = [];
+  for (const tx of issuance.data) {
+    if (!tx.meta || tx.meta.err || !Number.isFinite(tx.blockTime) || tx.blockTime > second) continue;
+    const message = tx.transaction?.message;
+    const instructions = [...(message?.instructions || []),...(tx.meta.innerInstructions || []).flatMap(g => g.instructions)];
+    for (const ix of instructions) {
+      const info = ix.parsed?.info;
+      if (ix.program !== "spl-token" || ix.parsed?.type !== "mintTo" || info.mint !== mint || info.amount !== "1") continue;
+      const balance = tx.meta.postTokenBalances?.find(b => b.mint === mint && b.uiTokenAmount?.amount === "1" &&
+        message.accountKeys[b.accountIndex]?.pubkey === info.account);
+      if (balance?.owner) owners.push({wallet:balance.owner,mintSignature:tx.transaction.signatures[0]});
+    }
+  }
+  if (owners.length !== 1) return null;
+  const payouts = transactions.flatMap(parseShopPayouts).filter(p => p.seller === owners[0].wallet);
+  if (payouts.length !== 1 || Date.parse(payouts[0].at) !== second*1000) return null;
+  return {...payouts[0],mintSignature:owners[0].mintSignature};
+}
 
 // The legacy array contains only the first 200 mixed market items. Never
 // classify absent mints unless the card-specific cursor has been exhausted.
@@ -127,9 +165,20 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
     pending.set(mint, id);
   }));
   const counts = Object.fromEntries([...tiers, "unknown"].map(t => [t, { known: 0, listed: 0 }]));
+  const claims = new Map(verifiedCards.filter(c => c.claimedAt).map(c => [c.mint,c.claimedAt]));
+  for (const [mint,f] of facts) if (f.claimedAt) claims.set(mint,f.claimedAt);
+  const claimChecks = new Map(previous?.claimChecks || []);
+  const due = [...claims].filter(([mint,at]) => {
+    const prior = claimChecks.get(mint);
+    return prior?.claimedAt !== at || (!prior.receipt && now-prior.checked >= 3600000);
+  }).sort(([a],[b]) => (claimChecks.get(a)?.checked || 0)-(claimChecks.get(b)?.checked || 0));
+  await Promise.all(due.slice(0,2).map(async ([mint,claimedAt]) => {
+    const receipt = await matchClaimPayout(mint,claimedAt,rpc).catch(() => null);
+    claimChecks.set(mint,{claimedAt,checked:now,receipt});
+  }));
   for (const [mint, tier] of known) {
     counts[tier].known++;
     if (listed.has(mint)) counts[tier].listed++;
   }
-  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
+  return { entries: [...known], ripIds: [...ripIds], art: [...art], facts: [...facts], rarities: [...rarities], coins: [...coins], asks: [...asks], listingHistory: [...listingHistory], claimChecks:[...claimChecks], listedMints: [...listed], pending: [...pending], page, scannedAt, indexAvailable, counts, collection };
 }

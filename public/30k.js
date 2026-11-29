@@ -324,10 +324,22 @@ function showSnapshot(sources, savedUnlisted) {
     : "The 120-hour payout count is unavailable for this snapshot.";
   el("soldCoverage").textContent = `${receiptCoverage} ${number(soldFaces.length)} individual cards have both a dated shop claim and an identified face. The gallery is not a count of all cards sold.`;
   el("openHouseReceipts").onclick = () => { el("soldToHouse").open = true; };
+  const checks = new Map(inventory?.claimChecks || []);
+  const receiptUses = new Map();
+  for (const {receipt} of checks.values()) {
+    if (!receipt) continue;
+    const key = `${receipt.signature}:${receipt.index}`;
+    receiptUses.set(key,(receiptUses.get(key) || 0)+1);
+  }
   renderList("soldFaces",soldFaces,([mint,c]) => {
     const id = encodeURIComponent(c.ripId);
     const label = coins.get(mint)?.symbol || mint;
-    return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small></article>`;
+    const check = checks.get(mint);
+    const p = check?.claimedAt === c.claimedAt ? check.receipt : null;
+    const evidence = p && receiptUses.get(`${p.signature}:${p.index}`) === 1
+      ? `<small>Wallet + time match: ${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,`${formatSol(p.lamports/1e9)} SOL payout`)} · ${link(`https://solscan.io/tx/${encodeURIComponent(p.mintSignature)}`,"Mint receipt")}</small>`
+      : "<small>Payout not matched</small>";
+    return `<article><a href="https://www.trix.market/shop/c/${id}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="https://www.trix.market/api/mkt/cards/${id}.webp" alt="TRIX card face for ${esc(label)}">${esc(label)}</a><small>Sold to shop · ${esc(c.claimedAt)}</small>${evidence}</article>`;
   },"No mint-matched sale images verified in this window.");
   const soldCount = history?.checkedAt || payouts.length
     ? Math.max((history?.count || 0) + newerReceipts,payouts.length) : null;

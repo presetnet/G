@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 const archivedPayouts = JSON.parse(readFileSync(new URL("./trix-payout-seed.json", import.meta.url),"utf8"));
 export const PACK_PROGRAM = "HTrrq6C6j9NYySUrpSLn9nDjFbKNBD6pS3xBuLppfW4F";
 const DESTINATIONS = ["D8LYYHufXvEVAfMKfmv9amKLJjdJejpXAwsM5Wqp3iQe", "78zsqg7rhoBGMra57Nq1kiLGM8KxFBYefoKZDXDRFhHb"];
+export const SHOP_VAULT = DESTINATIONS[0];
 const DAY = 86400000;
 // Grail: instruction level and receipt byte both 3 in jb5Yo2k6...BbNJBzWr,
 // a single BuyPack for exactly the published Grail quote (3,536,452,670 lamports).
