@@ -210,6 +210,7 @@ export async function readCardInventory(cards, previous, detail, rpc, now = Date
         if (tiers.includes(row.pack?.level)) known.set(mint, row.pack.level);
         if (row.rarity) rarities.set(mint,row.rarity);
         facts.set(mint, { ripId: row.id, rarity: row.rarity || null,
+          artist: typeof row.meme?.creatorUsername === "string" ? row.meme.creatorUsername : null,
           ownerIsShop: typeof row.ownerIsShop === "boolean" ? row.ownerIsShop : null,
           redeemedAt: row.redeemedAt || null,
           claimedAt: row.claimedAt || null,

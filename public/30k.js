@@ -593,6 +593,65 @@ function showSnapshot(sources, savedUnlisted) {
 let sources = {};
 let salesRequest = 0;
 const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
+function creatorCardSales(profile) {
+  const inventory = sources["trix.cardlistings"]?.inventory;
+  const coins = new Map(inventory?.coins || []);
+  const checks = new Map(inventory?.claimChecks || []);
+  const cards = new Map(verifiedCards.map(card => [card.mint,card]));
+  for (const [mint,fact] of inventory?.facts || []) {
+    const saved = cards.get(mint);
+    if (!saved || fact.checked >= saved.checked) {
+      cards.set(mint,{...saved,...fact,artist:fact.artist || saved?.artist});
+    }
+  }
+  const receiptUses = new Map();
+  for (const [mint,{claimedAt,receipt}] of checks) {
+    if (!receipt || claimedAt !== cards.get(mint)?.claimedAt) continue;
+    const key = `${receipt.signature}:${receipt.index}`;
+    receiptUses.set(key,(receiptUses.get(key) || 0)+1);
+  }
+  const groups = new Map();
+  const now = Date.now();
+  let total = 0, credited = 0;
+  for (const [mint,card] of cards) {
+    if (!withinSalesWindow(card.claimedAt,now)) continue;
+    total++;
+    if (card.artist) credited++;
+    if (card.artist?.toLowerCase() !== profile.username.toLowerCase()) continue;
+    const coin = coins.get(mint);
+    const key = coin?.tokenMint || card.tokenMint || "";
+    if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,other:0,own:0,receipts:[]});
+    const group = groups.get(key);
+    group.count++;
+    const check = checks.get(mint);
+    const receipt = check?.claimedAt === card.claimedAt ? check.receipt : null;
+    if (!profile.wallet || !receipt?.seller || receiptUses.get(`${receipt.signature}:${receipt.index}`) !== 1) continue;
+    if (receipt.seller === profile.wallet) group.own++;
+    else {
+      group.other++;
+      group.receipts.push(receipt);
+    }
+  }
+  const entries = [...groups].sort(([,a],[,b]) => b.count-a.count || a.symbol.localeCompare(b.symbol));
+  return {entries,total,credited,count:entries.reduce((sum,[,group]) => sum+group.count,0)};
+}
+
+function renderCreatorCardSales(profile) {
+  const {entries,total,credited,count} = creatorCardSales(profile);
+  return `<details class="creator-card-sales"${count ? " open" : ""}>
+    <summary>Card sales by artwork &amp; coin <small>${number(count)} identified sellbacks · 120h</small></summary>
+    <p>Share is the portion of this artist’s identified sellbacks by coin, not a royalty rate. Seller columns use wallet + time matches. TRIX doesn’t publish per-sale artist payouts.</p>
+    <small>Artist identified on ${number(credited)} of ${number(total)} observed shop claims across all creators.</small>
+    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">Sold</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Unresolved</th></tr></thead>
+    <tbody>${entries.map(([key,g]) => `<tr>
+      <th scope="row">${key ? link(`https://www.trix.market/coin/${encodeURIComponent(key)}`,`$${g.symbol}`) : esc(g.symbol)}</th>
+      <td>${number(g.count)}</td><td>${(g.count/count*100).toFixed(1)}%</td>
+      <td>${g.other ? `<details><summary>${number(g.other)}</summary>${g.receipts.map(p => `<small>${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,p.seller.slice(0,6)+"…"+p.seller.slice(-4))}</small>`).join("")}</details>` : "0"}</td>
+      <td>${number(g.own)}</td><td>${number(g.count-g.other-g.own)}</td>
+    </tr>`).join("")}</tbody></table></div>` : "<p>No artist-identified sellbacks for this profile in the window.</p>"}
+  </details>`;
+}
+
 async function loadProfileSales(name = el("salesProfile").value) {
   name = name.trim();
   if (!name) return;
@@ -624,12 +683,12 @@ async function loadProfileSales(name = el("salesProfile").value) {
           <div><dt>Coin creator fees <small>Derived from TRIX’s breakdown</small></dt><dd>${esc(amount(coinFees))}</dd></div>
         </dl>
         <small>Artwork counters: buyback ${esc(amount(data.artworkBuybackSol))} · void ${esc(amount(data.artworkVoidSol))}. Shown separately.</small>
-        <small>Card-sales credit doesn’t identify who opened a pack or sold a card.</small>
+        <small>Card-sales credit is a profile total; shop sellbacks by artwork and coin are below.</small>
       </section>
       <section class="revenue-panel revenue-sellbacks">
         <h3>Personal shop sellbacks</h3><strong class="revenue-total">${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</strong><small>Verified wallet payouts · past 120 hours</small>
         <p>${receiptsAvailable ? `${rows.length} payout receipts. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete; total unknown."}</p>
-      </section></div>
+      </section></div>${renderCreatorCardSales(data)}
       <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
     renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
   } catch (error) {

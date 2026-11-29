@@ -24,7 +24,7 @@ try {
   const lines = readFileSync(checkpoint,"utf8").trim().split("\n").filter(Boolean);
   for (const line of lines) {
     const row = JSON.parse(line);
-    if (row.card && Date.now()-Date.parse(row.checkedAt) < 6*3600000) results.set(row.mint,row);
+    if (row.card && Object.hasOwn(row.card,"artist") && Date.now()-Date.parse(row.checkedAt) < 6*3600000) results.set(row.mint,row);
   }
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
@@ -41,6 +41,7 @@ await Promise.all(Array.from({length:8},async () => {
       const row = {mint,checkedAt,resolved:Boolean(d)};
       if (d) {
         row.card = {mint,ripId:d.id,tokenMint:d.meme?.tokenMint,symbol:d.meme?.coin?.symbol,tier:d.pack?.level,
+          artist:d.meme?.creatorUsername || null,
           rarity:d.rarity,points:d.cardPoints,ownerIsShop:d.ownerIsShop,claimedAt:d.claimedAt,
           redeemedAt:d.redeemedAt,checked:Date.parse(checkedAt)};
       }
