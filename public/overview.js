@@ -170,34 +170,33 @@ export function initOverview() {
   renderOverview(null, []);
 }
 export function generationWatch(source, matches = [], now = Date.now()) {
-  if (!Array.isArray(source?.records)) return { summary: "Geoff generation watch · history unavailable", html: "" };
-  const history = source.records.filter(g => g.id && Date.parse(g.createdAt) <= now && Date.parse(g.createdAt) > now - 14 * 86400000)
+  if (!Array.isArray(source?.records)) return { summary: "GEOFF POSSIBLE · past 420 hours", html: "<p>Generation history unavailable.</p>" };
+  const history = source.records.filter(g => g.id && Date.parse(g.createdAt) <= now && Date.parse(g.createdAt) > now - 420 * 3600000)
     .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const recent = history.filter(g => Date.parse(g.createdAt) > now - 86400000);
   const stamp = at => Number.isFinite(Date.parse(at)) ? new Date(at).toISOString().replace("T"," ").slice(0,19) + " UTC" : "time unknown";
   const receipt = sig => /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(sig || "") ? link(`https://solscan.io/tx/${sig}`, "Payment") : "";
   const cardLink = c => link(`https://www.trix.market/shop/c/${encodeURIComponent(c.ripId)}`, [c.symbol,c.tier,c.round != null && `Round ${c.round}`].filter(Boolean).join(" · ") || "Card");
   const labeled = recent.filter(g => !g.inferred);
-  const candidates = recent.filter(g => g.inferred);
-  const olderCandidates = history.filter(g => g.inferred && Date.parse(g.createdAt) <= now - 86400000);
+  const candidates = history.filter(g => g.inferred);
   const postIds = new Map((source.topMemers?.entries || []).filter(entry => entry[4]).map(entry => [entry[0], entry[4]]));
   function list(title, records) {
     const items = records.map(g => {
       const postId = g.postId || postIds.get(g.id);
       const postUrl = postId && `https://www.trix.market/posts/${encodeURIComponent(postId)}`;
       const preview = /^https:\/\//i.test(g.imageUrl || "") ? `<img loading="lazy" decoding="async" src="${esc(g.imageUrl)}" alt="Generation ${esc(g.id)}">` : "";
-      const image = postUrl ? `<a href="${esc(postUrl)}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>` : `${preview}<small>No matching post found yet</small>`;
+      const image = postUrl ? `<a href="${esc(postUrl)}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>` : preview || "<small>Preview unavailable</small>";
       const cards = matches.filter(c => c.generationId === g.id && c.imageUrl === g.imageUrl);
-      return `<li>${image}<div><time>${esc(stamp(g.createdAt))}</time> · ${receipt(g.txSignature)}<br><code>${esc(g.id)}</code>${cards.length ? `<br>${cards.map(cardLink).join(" · ")}` : ""}</div></li>`;
+      return `<li>${image}<details><summary><time>${esc(stamp(g.createdAt))}</time></summary>${receipt(g.txSignature)}<br><code>${esc(g.id)}</code>${cards.length ? `<br>${cards.map(cardLink).join(" · ")}` : ""}</details></li>`;
     }).join("");
-    return `<h4>${title} (${records.length})</h4>${items ? `<ul class="generation-list">${items}</ul>` : "<small>None observed in this window.</small>"}`;
+    return items ? `<ul class="generation-list" aria-label="${title}">${items}</ul>` : "<p>No matching art observed in this window.</p>";
   }
   const oldCards = matches.slice(0,10).map(c => `<li>${cardLink(c)} · ${c.inferred ? "payment-route candidate" : "TRIX-labeled Geoff"} · generated ${esc(stamp(c.generatedAt))} · matched ${esc(stamp(c.observedAt))} · ${receipt(c.signature)}</li>`);
   return {
-    summary: `Geoff watch · ${labeled.length} TRIX-labeled · ${candidates.length} payment-route candidates · 24h${olderCandidates.length ? ` · ${olderCandidates.length} older candidates` : ""}`,
-    html: `<small>Observed generations · last successful scan ${esc(stamp(source.checkedAt))}${source.stale || !source.ok ? " · retained history" : ""}. The 24h count only includes matched records we’ve observed. A matching payment route alone does not identify the generator.</small>` +
-      list("TRIX-labeled Geoff", labeled) + list("Provider unknown · matching payment route", candidates) +
-      (olderCandidates.length ? `<details><summary>Older possible GEOFF art · last 14 days (${olderCandidates.length})</summary>${list("Provider unknown · matching payment route",olderCandidates)}</details>` : "") +
+    summary: `GEOFF POSSIBLE · past 420 hours · ${candidates.length} observed`,
+    html: `<small>Last successful scan ${esc(stamp(source.checkedAt))}${source.stale || !source.ok ? " · retained history" : ""}. A matching payment route alone does not identify the generator.</small>` +
+      list("Provider unknown · matching payment route", candidates) +
+      `<details><summary>TRIX-labeled GEOFF · past 24 hours (${labeled.length})</summary>${list("TRIX-labeled Geoff", labeled)}</details>` +
       `<details><summary>${matches.length} retained card matches</summary><small>Exact generation ID, image and card mint checks. Older art can be reused.</small><ul>${oldCards.join("")}</ul></details>`,
   };
 }

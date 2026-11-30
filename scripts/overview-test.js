@@ -27,10 +27,14 @@ test("generation watch separates payment candidates and counts only generation t
   const result = generationWatch({ ok: true, checkedAt: record.createdAt, records: [
     record, { ...record, id: "candidate", inferred: true },
     { ...record, id: "old", createdAt: new Date(now - 86400001).toISOString() },
+    { ...record, id: "older-candidate", inferred: true, createdAt: new Date(now - 419 * 3600000).toISOString() },
+    { ...record, id: "expired-candidate", inferred: true, createdAt: new Date(now - 420 * 3600000).toISOString() },
   ] }, [], now);
-  assert.match(result.summary, /1 TRIX-labeled · 1 payment-route candidates/);
+  assert.match(result.summary, /GEOFF POSSIBLE · past 420 hours · 2 observed/);
+  assert.match(result.html, /alt="Generation older-candidate"/);
+  assert.doesNotMatch(result.html, /expired-candidate/);
   assert.doesNotMatch(result.html, /<code>old<\/code>/);
-  assert.match(generationWatch(null).summary, /unavailable/);
+  assert.match(generationWatch(null).html, /unavailable/);
 });
 
 test("one receipt circuit keeps small sales and spaces labeled repeats for larger amounts", () => {
