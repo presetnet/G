@@ -3392,36 +3392,37 @@ const GEOF_INFER_VERIFY_LIMIT = 3;
 async function inferGeoffPayments(unlabeledRecords, previous = null) {
   const inferredSigs = new Set(previous?.inferredSigs || []);
   let checkedAt = previous?.verifiedAt ?? null;
-  const candidates = [...new Map((unlabeledRecords || [])
+  const checkedSigs = new Set(previous?.checkedSigs || []);
+  const records = [...new Map((unlabeledRecords || [])
     .filter((record) => record?.txSignature)
     .map((record) => [record.txSignature, record])).values()]
-    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
-    .slice(0, GEOF_INFER_VERIFY_LIMIT);
-  const inferred = [];
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+  const pending = records.filter(record => !inferredSigs.has(record.txSignature) && !checkedSigs.has(record.txSignature));
+  const cursor = pending.length ? (previous?.cursor || 0) % pending.length : 0;
+  const candidates = [...pending.slice(cursor), ...pending.slice(0,cursor)].slice(0,GEOF_INFER_VERIFY_LIMIT);
   await Promise.all(candidates.map(async (record) => {
-    if (!inferredSigs.has(record.txSignature)) {
-      const tx = await solanaRpc("getTransaction", [
-        record.txSignature,
-        { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" },
-      ], { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null);
-      if (tx?.meta && !tx.meta.err) {
-        const destinations = trixTransferDestinations(tx);
-        const matches =
-          TRIX_PROVIDER_PAY_RECIPIENTS.size === destinations.size &&
-          [...TRIX_PROVIDER_PAY_RECIPIENTS].every((address) => destinations.has(address));
-        if (matches) {
-          inferredSigs.add(record.txSignature);
-          checkedAt = new Date().toISOString();
-        }
-      }
+    const tx = await solanaRpc("getTransaction", [
+      record.txSignature,
+      { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" },
+    ], { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null);
+    if (!tx?.meta) return;
+    checkedSigs.add(record.txSignature);
+    if (tx.meta.err) return;
+    const destinations = trixTransferDestinations(tx);
+    if (TRIX_PROVIDER_PAY_RECIPIENTS.size === destinations.size &&
+        [...TRIX_PROVIDER_PAY_RECIPIENTS].every(address => destinations.has(address))) {
+      inferredSigs.add(record.txSignature);
+      checkedAt = new Date().toISOString();
     }
-    if (inferredSigs.has(record.txSignature)) inferred.push(record);
   }));
+  const inferred = records.filter(record => inferredSigs.has(record.txSignature));
   return {
     records: inferred,
     count: inferred.length,
     ok: candidates.length > 0 ? inferred.length > 0 : null,
     inferredSigs: [...inferredSigs],
+    checkedSigs: [...checkedSigs].slice(-3000),
+    cursor: cursor + candidates.length,
     checkedAt,
   };
 }
@@ -3729,6 +3730,8 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     inferredSigs: tailCapped(infer.inferredSigs, MAX_TRIX_INFERRED_SIGS),
     infer: {
       inferredSigs: tailCapped(infer.inferredSigs, MAX_TRIX_INFERRED_SIGS),
+      checkedSigs: infer.checkedSigs,
+      cursor: infer.cursor,
       verifiedAt: infer.checkedAt,
     },
     providerLabelInferred: infer.count > 0,
