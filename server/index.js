@@ -182,9 +182,11 @@ app.get("/api/assets", async (req, res) => {
 });
 
 import profileSales from "../api/profile-sales.js";
+import creatorActivity from "../api/creator-activity.js";
 import cardGuide from "../api/card-guide.js";
 app.get("/api/card-guide",cardGuide);
 app.get("/api/profile-sales", profileSales);
+app.get("/api/creator-activity", creatorActivity);
 
 app.get("/api/sim-listing", async (req, res) => {
   const raw = req.query.wallets ?? req.query.address ?? "";

@@ -267,17 +267,22 @@ export function renderCreatorActivity(snapshot, timestamps) {
     if (Number.isFinite(at) && elapsed >= 0 && elapsed < days*day) bins[days-1-Math.floor(elapsed/day)]++;
   }
   const peak = Math.max(1,...bins);
+  const oldest = snapshot.capped ? Date.parse(snapshot.oldestAt) : NaN;
   return bins.map((count,i) => {
     const date = new Date(end-(days-1-i)*day);
     const label = date.toISOString().slice(0,10);
-    return `<div title="24h ending ${date.toISOString()}"><span>${count.toLocaleString("en-US")}</span><i style="height:${Math.round(54*count/peak)}px"></i><small>${label.slice(5)}</small></div>`;
+    const missing = date.getTime() < oldest;
+    const partial = !missing && date.getTime()-day < oldest;
+    return `<div title="24h ending ${date.toISOString()}${missing ? " · outside retained sample" : partial ? " · partial sample" : ""}"><span>${missing ? "—" : count.toLocaleString("en-US")+(partial ? "*" : "")}</span><i style="height:${Math.round(54*count/peak)}px"></i><small>${label.slice(5)}</small></div>`;
   }).join("");
 }
 
+let chartRequest;
 function updateMemerChart(snapshot) {
   const chart = document.getElementById("memerChart");
   if (!chart) return;
   const select = document.getElementById("memerChartCreator");
+  const coverage = document.getElementById("memerChartCoverage");
   const rows = Array.isArray(snapshot?.rows) ? snapshot.rows.slice(0,10) : [];
   const selected = select.value;
   const options = '<option value="">All observed creators</option>' + rows.map(r =>
@@ -288,8 +293,32 @@ function updateMemerChart(snapshot) {
     if (rows.some(r => r.user === selected)) select.value = selected;
   }
   function render() {
-    const timestamps = snapshot?.entries?.filter(([,user]) => !select.value || select.value === user).map(([, ,at]) => at);
-    chart.innerHTML = renderCreatorActivity(snapshot,timestamps);
+    const user = select.value;
+    const showSample = message => {
+      const timestamps = snapshot?.entries?.filter(([,id]) => !user || user === id).map(([, ,at]) => at);
+      chart.innerHTML = renderCreatorActivity(snapshot,timestamps);
+      coverage.textContent = snapshot?.capped ? `${message} Shared sample starts ${snapshot.oldestAt?.slice(0,10) || "at an unknown time"} UTC. — outside coverage; * partial.` : message;
+    };
+    if (!user) {
+      chartRequest = null;
+      showSample("Shared creator sample · counts are observed images.");
+      return;
+    }
+    if (chartRequest?.user === user && Date.now()-chartRequest.started < 60000) return;
+    const request = {user,started:Date.now()};
+    chartRequest = request;
+    showSample("Loading the creator’s TRIX feed…");
+    fetch(`/api/creator-activity?id=${encodeURIComponent(user)}`,{signal:AbortSignal.timeout(15000)})
+      .then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      }).then(data => {
+        if (chartRequest !== request) return;
+        chart.innerHTML = renderCreatorActivity(data,data.timestamps);
+        coverage.textContent = `${data.timestamps.length.toLocaleString("en-US")} public images from this creator’s TRIX feed · across all coins.`;
+      }).catch(() => {
+        if (chartRequest === request) showSample("Creator feed unavailable · showing retained sample.");
+      });
   }
   select.onchange = render;
   render();

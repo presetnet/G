@@ -10,6 +10,8 @@ test("creator activity bins creation times in rolling UTC days, oldest first", (
   assert.match(html,/11-27/);
   assert.match(html,/11-29/);
   assert.match(renderCreatorActivity(null,[]),/unavailable/);
+  const capped = renderCreatorActivity({checkedAt,windowDays:3,capped:true,oldestAt:new Date(end-day/2).toISOString()},[end]);
+  assert.deepEqual([...capped.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["—","—","1*"]);
 });
 
 test("asynchronous Grail counters never become reported openings", () => {
