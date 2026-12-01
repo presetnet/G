@@ -262,18 +262,22 @@ export function renderCreatorActivity(snapshot, timestamps) {
   const days = Number.isInteger(snapshot.windowDays) && snapshot.windowDays > 0 ? Math.min(snapshot.windowDays,31) : 1;
   const day = 86400000;
   const bins = Array(days).fill(0);
+  const axisEnd = snapshot.calendarDays ? Math.floor(end/day)*day : end;
   for (const at of timestamps) {
-    const elapsed = end-at;
-    if (Number.isFinite(at) && elapsed >= 0 && elapsed < days*day) bins[days-1-Math.floor(elapsed/day)]++;
+    if (!Number.isFinite(at) || at > end) continue;
+    const bucket = snapshot.calendarDays ? Math.floor(at/day)*day : at;
+    const elapsed = axisEnd-bucket;
+    if (elapsed >= 0 && elapsed < days*day) bins[days-1-Math.floor(elapsed/day)]++;
   }
   const peak = Math.max(1,...bins);
   const oldest = snapshot.capped ? Date.parse(snapshot.oldestAt) : NaN;
   return bins.map((count,i) => {
-    const date = new Date(end-(days-1-i)*day);
+    const date = new Date(axisEnd-(days-1-i)*day);
     const label = date.toISOString().slice(0,10);
     const missing = date.getTime() < oldest;
     const partial = !missing && date.getTime()-day < oldest;
-    return `<div title="24h ending ${date.toISOString()}${missing ? " · outside retained sample" : partial ? " · partial sample" : ""}"><span>${missing ? "—" : count.toLocaleString("en-US")+(partial ? "*" : "")}</span><i style="height:${Math.round(54*count/peak)}px"></i><small>${label.slice(5)}</small></div>`;
+    const title = snapshot.calendarDays ? `${label} UTC${i === days-1 ? " · day in progress" : ""}` : `24h ending ${date.toISOString()}`;
+    return `<div title="${title}${missing ? " · outside retained sample" : partial ? " · partial sample" : ""}"><span>${missing ? "—" : count.toLocaleString("en-US")+(partial ? "*" : "")}</span><i style="height:${Math.round(54*count/peak)}px"></i><small>${label.slice(5)}</small></div>`;
   }).join("");
 }
 
@@ -315,7 +319,7 @@ function updateMemerChart(snapshot) {
       }).then(data => {
         if (chartRequest !== request) return;
         chart.innerHTML = renderCreatorActivity(data,data.timestamps);
-        const period = `${data.timestamps.length.toLocaleString("en-US")} images in the past ${data.windowDays} days`;
+        const period = `${data.timestamps.length.toLocaleString("en-US")} images over ${data.windowDays} UTC days${data.calendarDays ? " including today" : ""}`;
         const fullFeed = Number.isSafeInteger(data.publicFeedTotal) ? ` · ${data.publicFeedTotal.toLocaleString("en-US")} in the public feed across all dates` : "";
         coverage.textContent = `${period}${fullFeed} · art made by this creator across all coins.`;
       }).catch(() => {
