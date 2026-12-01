@@ -14,10 +14,11 @@ export default async function creatorActivity(req,res) {
     for (const r of records) {
       const at = Date.parse(r?.createdAt);
       if (r?.userId === id && typeof r.id === "string" && r.id && !r.hidden && r.modality === "image" &&
-          /^https:\/\//i.test(r.imageUrl || "") && at > end-14*86400000 && at <= end) entries.set(r.id,at);
+          /^https:\/\//i.test(r.imageUrl || "") && Number.isFinite(at) && at <= end) entries.set(r.id,at);
     }
     res.setHeader("Cache-Control","public, s-maxage=60");
-    return res.json({checkedAt:new Date(end).toISOString(),windowDays:14,timestamps:[...entries.values()]});
+    return res.json({checkedAt:new Date(end).toISOString(),windowDays:14,
+      publicFeedTotal:entries.size,timestamps:[...entries.values()].filter(at => at > end-14*86400000)});
   } catch {
     return res.status(502).json({error:"Creator feed unavailable."});
   }

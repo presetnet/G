@@ -315,7 +315,9 @@ function updateMemerChart(snapshot) {
       }).then(data => {
         if (chartRequest !== request) return;
         chart.innerHTML = renderCreatorActivity(data,data.timestamps);
-        coverage.textContent = `${data.timestamps.length.toLocaleString("en-US")} public images from this creator’s TRIX feed · across all coins.`;
+        const period = `${data.timestamps.length.toLocaleString("en-US")} images in the past ${data.windowDays} days`;
+        const fullFeed = Number.isSafeInteger(data.publicFeedTotal) ? ` · ${data.publicFeedTotal.toLocaleString("en-US")} in the public feed across all dates` : "";
+        coverage.textContent = `${period}${fullFeed} · art made by this creator across all coins.`;
       }).catch(() => {
         if (chartRequest === request) showSample("Creator feed unavailable · showing retained sample.");
       });
@@ -331,7 +333,7 @@ export function renderOverview(latest, events = []) {
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
     memers.innerHTML = !Array.isArray(m?.rows) ? "Creator observations unavailable." :
-      `<small>${m.windowDays === 14 ? "Rolling 14 days" : "24h"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users · sampled across generators${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}${m.capped ? " · newest 10,000 observed images retained" : ""}</small><ol>${m.rows.map(r =>
+      `<small>${m.capped ? "Ranked within the newest 10,000 observed images" : m.windowDays === 14 ? "Rolling 14-day sample" : "24-hour sample"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}. Select a creator below for their public feed totals.</small><ol>${m.rows.map(r =>
         `<li>${r.username ? link(`https://www.trix.market/profile/${encodeURIComponent(r.username)}`, `@${r.username}`) : link(`https://www.trix.market/profile/${encodeURIComponent(r.user)}`, r.user.slice(0,8))} <b>${esc(r.count)}</b></li>`).join("")}</ol>`;
   }
   updateMemerChart(sources["trix.geoff"]?.topMemers);
