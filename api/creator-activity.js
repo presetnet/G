@@ -17,11 +17,15 @@ export default async function creatorActivity(req,res) {
     for (const r of records) {
       const at = Date.parse(r?.createdAt);
       if (r?.userId === id && typeof r.id === "string" && r.id && !r.hidden && r.modality === "image" &&
-          /^https:\/\//i.test(r.imageUrl || "") && Number.isFinite(at) && at <= end) entries.set(r.id,at);
+          /^https:\/\//i.test(r.imageUrl || "") && Number.isFinite(at) && at <= end) {
+        entries.set(r.id,[r.id,id,at,r.imageUrl,r.postId || null,r.tokenMint || null]);
+      }
     }
     res.setHeader("Cache-Control","public, s-maxage=60");
+    const recent = [...entries.values()].filter(row => row[2] >= cutoff);
     return res.json({checkedAt:new Date(end).toISOString(),windowDays,calendarDays:true,
-      publicFeedTotal:entries.size,timestamps:[...entries.values()].filter(at => at >= cutoff)});
+      publicFeedTotal:entries.size,timestamps:recent.map(row => row[2]),
+      entries:req.query?.images === "1" ? recent : undefined});
   } catch {
     return res.status(502).json({error:"Creator feed unavailable."});
   }

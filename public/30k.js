@@ -109,8 +109,7 @@ function showSnapshot(sources, savedUnlisted) {
   }
   const names = sample?.profiles || {};
   const creators = new Map();
-  const rows = entries.map(([id,user,at,image,post,mint]) => {
-    creators.set(user,(creators.get(user) || 0) + 1);
+  function imageRow([id,user,at,image,post,mint]) {
     const record = evidence.get(id);
     const url = /^original\.(png|jpe?g|webp)$/i.test(image || "")
       ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}`
@@ -118,7 +117,10 @@ function showSnapshot(sources, savedUnlisted) {
     return { id,user,at,url,post:post || record?.postId,token:/^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[\da-fA-F]{40})$/.test(mint || "") ? mint : null,
       possible:record?.inferred === true,labeled:Boolean(record && !record.inferred),signature:record?.txSignature,
       matches:(cards.get(id) || []).filter(c => c.imageUrl === url) };
-  });
+  }
+  const rows = entries.map(imageRow);
+  const postsByImage = new Map(rows.filter(row => row.post).map(row => [row.id,row]));
+  for (const {user} of rows) creators.set(user,(creators.get(user) || 0)+1);
   const chooser = el("creator");
   const rankedCreators = [...creators].sort((a,b) => b[1]-a[1]);
   let query = "";
@@ -132,18 +134,25 @@ function showSnapshot(sources, savedUnlisted) {
   }
   updateCreatorOptions();
   let limit = memeGridBatch;
+  let creatorFeed;
   function render() {
     const route = el("route").value;
-    const selected = rows.filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
+    const feed = creatorFeed?.user === chooser.value ? creatorFeed : null;
+    const chart = feed?.data || sample;
+    const selected = (feed?.rows || rows).filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
       (route === "all" || (route === "card" ? r.matches.length : r[route])));
-    const days = sample?.windowDays || 1;
     el("metrics").innerHTML = [
-      tile("Images",sample ? selected.length : null),tile("Creators",sample ? new Set(selected.map(r => r.user)).size : null),
-      tile("Images with posts",sample ? selected.filter(r => r.post).length : null),
-      tile("Distinct linked coins",sample ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
+      tile("Images",chart ? selected.length : null),tile("Creators",chart ? new Set(selected.map(r => r.user)).size : null),
+      tile("Images with posts",chart ? selected.filter(r => r.post).length : null),
+      tile("Distinct linked coins",chart ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
     ].join("");
-    el("bars").innerHTML = renderCreatorActivity(sample,selected.map(r => r.at));
-    el("coverage").textContent = sample ? `${days}-day sample ending ${sample.checkedAt}. Showing ${Math.min(limit,selected.length)} of ${number(selected.length)} matching images, newest first.${sample.capped ? " Retention cap reached." : ""}` : "No creator snapshot available.";
+    el("bars").innerHTML = renderCreatorActivity(chart,selected.map(r => r.at));
+    el("artChartCaption").textContent = feed?.data ? "Images by UTC date · 30-day creator feed" : "Images by creation time · rolling 24-hour bins, oldest first";
+    const coverage = feed?.data ? `${chart.windowDays} UTC days from this creator’s TRIX feed.`
+      : feed?.error ? "Creator feed unavailable. Showing the retained sample."
+      : feed ? "Loading creator history. Showing the retained sample."
+      : chart ? `${chart.windowDays || 1}-day shared sample ending ${chart.checkedAt}.${chart.capped ? " Older dates outside retained coverage are dashed." : ""}` : "No creator snapshot available.";
+    el("coverage").textContent = `${coverage} Showing ${number(Math.min(limit,selected.length))} of ${number(selected.length)} matching images.`;
     el("tiles").innerHTML = selected.slice(0,limit).map(r => {
       const photo = r.url ? `<img loading="lazy" decoding="async" src="${esc(r.url)}" alt="Generation ${esc(r.id)}">` : "";
       const dest = r.post && `https://www.trix.market/posts/${encodeURIComponent(r.post)}`;
@@ -156,8 +165,35 @@ function showSnapshot(sources, savedUnlisted) {
     }).join("");
     el("more").hidden = limit >= selected.length;
   }
-  chooser.onchange = el("route").onchange = () => { limit = memeGridBatch; render(); };
-  el("creatorQuery").oninput = () => { updateCreatorOptions(); limit = memeGridBatch; render(); };
+  async function selectCreator() {
+    limit = memeGridBatch;
+    const user = chooser.value;
+    if (!user) { creatorFeed = null; render(); return; }
+    const request = {user};
+    creatorFeed = request;
+    render();
+    try {
+      const response = await fetch(`/api/creator-activity?id=${encodeURIComponent(user)}&images=1`,{signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!Array.isArray(data.entries)) throw Error();
+      request.data = data;
+      request.rows = data.entries.map(imageRow).map(row => {
+        const samplePost = postsByImage.get(row.id);
+        return {...row,post:row.post || (samplePost?.user === row.user ? samplePost.post : null)};
+      })
+        .sort((a,b) => b.at-a.at);
+    } catch { request.error = true; }
+    if (creatorFeed === request) render();
+  }
+  chooser.onchange = selectCreator;
+  el("route").onchange = () => { limit = memeGridBatch; render(); };
+  el("creatorQuery").oninput = () => {
+    updateCreatorOptions();
+    const exact = query && rankedCreators.find(([user]) => names[user]?.username?.toLowerCase() === query);
+    if (exact) chooser.value = exact[0];
+    selectCreator();
+  };
   el("more").onclick = () => { limit += memeGridBatch; render(); };
   render();
   const flow = sources["trix.packflow"];
@@ -611,7 +647,7 @@ function showSnapshot(sources, savedUnlisted) {
 let sources = {};
 let salesRequest = 0;
 const formatSol = value => value > 0 && value < .001 ? "<0.001" : value.toFixed(3);
-function creatorCardSales(profile) {
+function creatorCardSales(profile, allDates) {
   const listings = sources["trix.cardlistings"];
   const inventory = listings?.inventory;
   const listed = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints)
@@ -629,18 +665,19 @@ function creatorCardSales(profile) {
   const now = Date.now();
   let total = 0, credited = 0;
   for (const [mint,card] of cards) {
-    const recent = withinSalesWindow(card.claimedAt,now);
-    if (recent) {
+    const claimAt = Date.parse(card.claimedAt);
+    const included = allDates ? Number.isFinite(claimAt) && claimAt <= now : withinSalesWindow(card.claimedAt,now);
+    if (included) {
       total++;
       if (card.artist) credited++;
     }
     if (card.artist?.toLowerCase() !== profile.username.toLowerCase()) continue;
-    if (!recent && !noShopClaim(card)) continue;
+    if (!included && !noShopClaim(card)) continue;
     const coin = coins.get(mint);
     const key = coin?.tokenMint || card.tokenMint || "";
     if (!groups.has(key)) groups.set(key,{symbol:coin?.symbol || card.symbol || "Unknown",count:0,noClaim:0,listed:0,other:0,own:0,receipts:[]});
     const group = groups.get(key);
-    if (!recent) {
+    if (!included) {
       group.noClaim++;
       if (listed?.has(mint)) group.listed++;
       continue;
@@ -660,25 +697,27 @@ function creatorCardSales(profile) {
     noClaim:entries.reduce((sum,[,group]) => sum+group.noClaim,0)};
 }
 
-function renderCreatorCardSales(profile) {
-  const {entries,total,credited,count,noClaim,marketComplete} = creatorCardSales(profile);
+function renderCreatorCardSales(profile, allDates = false) {
+  const {entries,total,credited,count,noClaim,marketComplete} = creatorCardSales(profile,allDates);
+  const period = allDates ? "All recorded dates" : "Past 120 hours";
   const catalog = `/30k.html?claim=none&artist=${encodeURIComponent(profile.username)}`;
   const browse = (quantity,market,key) => quantity
     ? `<a href="${catalog}&amp;market=${market}${key ? `&amp;coin=${encodeURIComponent(key)}` : ""}#cardData">${number(quantity)}</a>` : "0";
-  return `<details class="creator-card-sales"${entries.length ? " open" : ""}>
-    <summary>Cards by artwork &amp; coin <small>${number(count)} sellbacks · 120h</small></summary>
+  return `<details class="creator-card-sales"${entries.length || allDates ? " open" : ""}>
+    <summary>Cards by artwork &amp; coin <small>${number(count)} sellbacks · ${period}</small></summary>
+    <label>Sellback range <select id="creatorSalesRange"><option value="recent">Past 120 hours</option><option value="all"${allDates ? " selected" : ""}>All recorded dates</option></select></label>
     <p>${browse(noClaim,"all","")} cards with no shop sale recorded. Click a count to browse the cards; listed cards show the seller’s ask when available. ${marketComplete ? "" : "Current listing split unavailable. " }These cards may still have traded on the marketplace.</p>
     <p>Share is the portion of this artist’s identified sellbacks by coin, not a royalty rate. Seller columns use wallet + time matches.</p>
     <small>Artist identified on ${number(credited)} of ${number(total)} observed shop claims across all creators.</small>
-    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">No shop sale</th><th scope="col">Listed</th><th scope="col">Unlisted</th><th scope="col">Sold · 120h</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Seller unresolved</th></tr></thead>
+    ${entries.length ? `<div class="creator-card-table"><table><thead><tr><th scope="col">Coin</th><th scope="col">Sold</th><th scope="col">Share</th><th scope="col">Other sellers</th><th scope="col">Self</th><th scope="col">Seller unresolved</th><th scope="col">No shop sale</th><th scope="col">Listed</th><th scope="col">Unlisted</th></tr></thead>
     <tbody>${entries.map(([key,g]) => `<tr>
       <th scope="row">${key ? link(`https://www.trix.market/coin/${encodeURIComponent(key)}`,`$${g.symbol}`) : esc(g.symbol)}</th>
-      <td>${key ? browse(g.noClaim,"all",key) : number(g.noClaim)}</td>
-      <td>${marketComplete ? (key ? browse(g.listed,"listed",key) : number(g.listed)) : "—"}</td>
-      <td>${marketComplete ? (key ? browse(g.noClaim-g.listed,"unlisted",key) : number(g.noClaim-g.listed)) : "—"}</td>
       <td>${number(g.count)}</td><td>${count ? (g.count/count*100).toFixed(1)+"%" : "—"}</td>
       <td>${g.other ? `<details><summary>${number(g.other)}</summary>${g.receipts.map(p => `<small>${link(`https://solscan.io/tx/${encodeURIComponent(p.signature)}`,p.seller.slice(0,6)+"…"+p.seller.slice(-4))}</small>`).join("")}</details>` : "0"}</td>
       <td>${number(g.own)}</td><td>${number(g.count-g.other-g.own)}</td>
+      <td>${key ? browse(g.noClaim,"all",key) : number(g.noClaim)}</td>
+      <td>${marketComplete ? (key ? browse(g.listed,"listed",key) : number(g.listed)) : "—"}</td>
+      <td>${marketComplete ? (key ? browse(g.noClaim-g.listed,"unlisted",key) : number(g.noClaim-g.listed)) : "—"}</td>
     </tr>`).join("")}</tbody></table></div>` : "<p>No cards identified for this profile in these categories.</p>"}
   </details>`;
 }
@@ -719,9 +758,15 @@ async function loadProfileSales(name = el("salesProfile").value) {
       <section class="revenue-panel revenue-sellbacks">
         <h3>Personal shop sellbacks</h3><strong class="revenue-total">${receiptsAvailable ? esc(amount(paid)) : "Unavailable"}</strong><small>Verified wallet payouts · past 120 hours</small>
         <p>${receiptsAvailable ? `${rows.length} payout receipts. ${data.payoutScan?.complete ? "Wallet check complete." : "Partial coverage."}` : "Wallet check incomplete; total unknown."}</p>
-      </section></div>${renderCreatorCardSales(data)}
+      </section></div><div id="creatorSalesTable">${renderCreatorCardSales(data)}</div>
       <p>${link(`https://www.trix.market/profile/${encodeURIComponent(data.username)}`,"Open TRIX profile")} · <a href="#soldCards">View verified sale images across all profiles</a></p><div class="tiles" id="profilePayoutRows"></div>`;
     renderList("profilePayoutRows",rows,row => `<article><strong>${esc(formatSol(row.lamports / 1e9))} SOL</strong><small>${esc(row.at)}</small>${link(`https://solscan.io/tx/${encodeURIComponent(row.signature)}`,`Receipt · instruction ${row.index}`)}</article>`);
+    el("creatorSalesTable").onchange = event => {
+      if (event.target.id !== "creatorSalesRange") return;
+      el("creatorSalesTable").innerHTML = renderCreatorCardSales(data,event.target.value === "all");
+      el("creatorSalesRange").closest("details").open = true;
+      el("creatorSalesRange").focus();
+    };
   } catch (error) {
     if (request === salesRequest) el("salesResult").textContent = error.message || "Profile unavailable.";
   }
