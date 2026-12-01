@@ -11,7 +11,7 @@
   <div id="soldBackdrop" class="sold-backdrop" aria-hidden="true"></div>
   <header class="masthead">
     <h1>TrixBeckett</h1>
-    <nav aria-label="Page sections"><a href="#cardData">Catalog</a><a href="#sales" id="catalogSales">What sold</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a></nav>
+    <nav aria-label="Page sections"><a href="#cardData">Catalog</a><a href="#sales" id="catalogSales">What sold</a><a href="#artSubmissions">New art</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a></nav>
     <details class="masthead-tools">
       <summary>Tools</summary>
       <div class="masthead-menu">
@@ -42,6 +42,15 @@
     <section id="sales"><h2>Shop sales</h2><div id="saleLedger"><p>Loading payout receipts…</p></div></section>
     <details class="research" id="soldCards" name="sales-view"><summary>Sold-card images <small id="soldFaceCount"></small></summary><p id="soldCoverage" role="status"></p><div class="controls"><label>Find a sold card <input type="search" id="soldQuery" placeholder="Coin, card mint, or rip ID"></label><a href="#soldToHouse" id="openHouseReceipts">Browse payout receipts</a></div><p id="soldRange" role="status"></p><div class="tiles" id="soldFaces"></div></details>
     <details class="research" id="profileSales"><summary>Creator earnings &amp; personal sellbacks</summary><form class="controls" id="salesProfileForm"><label>Find a profile <input id="salesQuery" type="search" placeholder="Name, @handle or wallet"></label><label>Choose a TRIX profile <select id="salesProfile"><option value="Bologna">@Bologna</option></select></label><button type="submit">Look up profile</button></form><p id="salesResult" role="status"></p><div id="salesReceipts"></div></details>
+    <details id="artSubmissions" class="research">
+      <summary>New art submissions</summary>
+      <div class="controls submissions-controls">
+        <label>Filter new art <input id="submissionSearch" type="search" placeholder="Creator or coin"></label>
+        <button id="refreshSubmissions" type="button">Refresh</button>
+      </div>
+      <p id="submissionStatus" role="status">Recent public TRIX posts, by posting time.</p>
+      <div id="submissionRows" class="tiles"></div>
+    </details>
     <section id="images"><h2>Creator images</h2>
       <div class="controls"><label>Find a creator <input id="creatorQuery" type="search" placeholder="Name or @handle"></label><label>Creator <select id="creator"><option>All observed creators</option></select></label><label>Connection <select id="route"><option value="all">All images</option><option value="post">Matched post</option><option value="token">Coin-linked</option><option value="possible">Possible GEOFF</option><option value="labeled">TRIX-labeled GEOFF</option><option value="card">Exact card match</option></select></label></div>
       <div id="metrics" class="metrics"></div><figure><figcaption id="artChartCaption">Images by creation time · rolling 24-hour bins, oldest first</figcaption><div id="bars"></div></figure>

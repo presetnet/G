@@ -9,6 +9,44 @@ const number = value => Number.isFinite(value) ? value.toLocaleString("en-US") :
 const tile = (label, value, note = "") => `<article><small>${esc(label)}</small><b>${number(value)}</b><small>${esc(note)}</small></article>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const day = 86400000;
+const submissionsPanel = el("artSubmissions");
+const submissionRefresh = el("refreshSubmissions");
+const submissionSearch = el("submissionSearch");
+const submissionStatus = el("submissionStatus");
+let latestSubmissions;
+function showSubmissions() {
+  if (!latestSubmissions) return;
+  const query = submissionSearch.value.trim().replace(/^[@$]/,"").toLowerCase();
+  const matches = latestSubmissions.submissions.filter(row =>
+    !query || [row.creator,row.coin].some(value => value?.toLowerCase().includes(query)));
+  submissionStatus.textContent = `${number(matches.length)} of ${number(latestSubmissions.submissions.length)} recent public art posts · checked ${latestSubmissions.checkedAt}.`;
+  el("submissionRows").innerHTML = matches.map(row => {
+    const label = row.coin ? `$${row.coin.replace(/^\$/,"")}` : "TRIX art";
+    const author = row.creator ? `@${row.creator}` : "Unknown creator";
+    const time = new Date(row.at).toISOString();
+    return `<article><a href="https://www.trix.market/posts/${encodeURIComponent(row.id)}" target="_blank" rel="noopener noreferrer"><img src="${esc(row.image)}" alt="${esc(`${label} art by ${author}`)}" loading="lazy" decoding="async"><strong>${esc(label)}</strong></a><small>${esc(author)}</small><time datetime="${time}">${time.slice(5,16).replace("T"," ")} UTC</time></article>`;
+  }).join("") || "<p>No matching art posts.</p>";
+}
+async function loadSubmissions() {
+  if (submissionRefresh.disabled) return;
+  submissionRefresh.disabled = true;
+  submissionStatus.textContent = "Checking recent TRIX posts…";
+  try {
+    const response = await fetch("/api/art-submissions",{signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw Error();
+    latestSubmissions = await response.json();
+    showSubmissions();
+  } catch {
+    submissionStatus.textContent = latestSubmissions ? "Refresh unavailable. Showing the last successful read." : "TRIX art submissions unavailable. Try Refresh.";
+  } finally {
+    submissionRefresh.disabled = false;
+  }
+}
+submissionsPanel.addEventListener("toggle",() => {
+  if (submissionsPanel.open && !latestSubmissions) loadSubmissions();
+});
+submissionRefresh.onclick = loadSubmissions;
+submissionSearch.oninput = showSubmissions;
 function catalogFacts(inventory) {
   const cards = new Map(verifiedCards.map(card => [card.mint,card]));
   for (const [mint,fact] of inventory?.facts || []) {

@@ -58,6 +58,10 @@ figure { margin:1rem 0; }
 #soldToHouse,.research { padding:.85rem 1rem; border:1px solid var(--line); border-radius:10px; background:#1d1721; }
 .research { margin:.6rem 0; }
 .research > summary { color:#f0cadf; font-weight:650; }
+.masthead nav a[href="#artSubmissions"] { color:#aeeed8; }
+.submissions-controls { margin-top:.65rem; }
+#submissionRows img { height:auto; aspect-ratio:1; }
+#submissionRows time { color:var(--muted,#c3b8c3); font-size:.75rem; }
 .revenue-breakdown { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.65rem; margin:.75rem 0; }
 .revenue-panel { min-width:0; padding:.8rem; border:1px solid #765d73; border-radius:10px; background:#291f2e; }
 .revenue-panel h3 { margin:0; font-size:1rem; }
