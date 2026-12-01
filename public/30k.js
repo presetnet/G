@@ -13,18 +13,27 @@ const submissionsPanel = el("artSubmissions");
 const submissionRefresh = el("refreshSubmissions");
 const submissionSearch = el("submissionSearch");
 const submissionStatus = el("submissionStatus");
+const submissionMatch = el("submissionMatch");
+let submissionCards;
 let latestSubmissions;
 function showSubmissions() {
   if (!latestSubmissions) return;
   const query = submissionSearch.value.trim().replace(/^[@$]/,"").toLowerCase();
-  const matches = latestSubmissions.submissions.filter(row =>
-    !query || [row.creator,row.coin].some(value => value?.toLowerCase().includes(query)));
+  const mode = submissionMatch.value;
+  const matches = latestSubmissions.submissions.filter(row => {
+    const hasCard = submissionCards?.has(row.image);
+    return (!mode || (submissionCards && (mode === "known" ? hasCard : !hasCard))) &&
+      (!query || [row.creator,row.coin].some(value => value?.toLowerCase().includes(query)));
+  });
   submissionStatus.textContent = `${number(matches.length)} of ${number(latestSubmissions.submissions.length)} recent public art posts · checked ${latestSubmissions.checkedAt}.`;
   el("submissionRows").innerHTML = matches.map(row => {
     const label = row.coin ? `$${row.coin.replace(/^\$/,"")}` : "TRIX art";
     const author = row.creator ? `@${row.creator}` : "Unknown creator";
     const time = new Date(row.at).toISOString();
-    return `<article><a href="https://www.trix.market/posts/${encodeURIComponent(row.id)}" target="_blank" rel="noopener noreferrer"><img src="${esc(row.image)}" alt="${esc(`${label} art by ${author}`)}" loading="lazy" decoding="async"><strong>${esc(label)}</strong></a><small>${esc(author)}</small><time datetime="${time}">${time.slice(5,16).replace("T"," ")} UTC</time></article>`;
+    const known = submissionCards?.get(row.image);
+    const match = known ? `<a class="submission-evidence" href="/30k.html?mint=${encodeURIComponent(known.values().next().value)}#cardData">Seen on ${number(known.size)} ${known.size === 1 ? "card" : "cards"} ↗</a>`
+      : `<small class="submission-evidence">${submissionCards ? "No observed card match" : "Card evidence unavailable"}</small>`;
+    return `<article><a href="https://www.trix.market/posts/${encodeURIComponent(row.id)}" target="_blank" rel="noopener noreferrer"><img src="${esc(row.image)}" alt="${esc(`${label} art by ${author}`)}" loading="lazy" decoding="async"><strong>${esc(label)}</strong></a><small>${esc(author)}</small><time datetime="${time}">${time.slice(5,16).replace("T"," ")} UTC</time>${match}</article>`;
   }).join("") || "<p>No matching art posts.</p>";
 }
 async function loadSubmissions() {
@@ -47,6 +56,7 @@ submissionsPanel.addEventListener("toggle",() => {
 });
 submissionRefresh.onclick = loadSubmissions;
 submissionSearch.oninput = showSubmissions;
+submissionMatch.onchange = showSubmissions;
 function catalogFacts(inventory) {
   const cards = new Map(verifiedCards.map(card => [card.mint,card]));
   for (const [mint,fact] of inventory?.facts || []) {
@@ -239,6 +249,16 @@ function showSnapshot(sources, savedUnlisted) {
   const inventory = listings?.inventory;
   const art = new Map((listings?.geoffCards || []).map(c => [c.mint,c.imageUrl]));
   for (const [mint,url] of inventory?.art || []) art.set(mint,url);
+  if (Array.isArray(inventory?.art) || listings?.geoffCards?.length) {
+    submissionCards = new Map();
+    for (const [mint,url] of art) {
+      if (!url || !mint) continue;
+      if (!submissionCards.has(url)) submissionCards.set(url,new Set());
+      submissionCards.get(url).add(mint);
+    }
+  }
+  submissionMatch.disabled = !submissionCards;
+  showSubmissions();
   const artwork = new Map();
   const currentMints = listings?.ok && listings.marketComplete && !listings.stale && Array.isArray(inventory?.listedMints) ? new Set(inventory.listedMints) : null;
   const facts = catalogFacts(inventory);

@@ -11,7 +11,7 @@
   <div id="soldBackdrop" class="sold-backdrop" aria-hidden="true"></div>
   <header class="masthead">
     <h1>TrixBeckett</h1>
-    <nav aria-label="Page sections"><a href="#cardData">Catalog</a><a href="#sales" id="catalogSales">What sold</a><a href="#artSubmissions">New art</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a></nav>
+    <nav aria-label="Page sections"><a href="#cardData">Catalog</a><a href="#sales" id="catalogSales">What sold</a><a href="#artSubmissions">Card watch</a><a href="/30k.html?holder=shop#cardData">TheShop</a><a href="/30k.html?market=unlisted#cardData">Unlisted</a><a href="#images">GEOFF art</a></nav>
     <details class="masthead-tools">
       <summary>Tools</summary>
       <div class="masthead-menu">
@@ -43,9 +43,11 @@
     <details class="research" id="soldCards" name="sales-view"><summary>Sold-card images <small id="soldFaceCount"></small></summary><p id="soldCoverage" role="status"></p><div class="controls"><label>Find a sold card <input type="search" id="soldQuery" placeholder="Coin, card mint, or rip ID"></label><a href="#soldToHouse" id="openHouseReceipts">Browse payout receipts</a></div><p id="soldRange" role="status"></p><div class="tiles" id="soldFaces"></div></details>
     <details class="research" id="profileSales"><summary>Creator earnings &amp; personal sellbacks</summary><form class="controls" id="salesProfileForm"><label>Find a profile <input id="salesQuery" type="search" placeholder="Name, @handle or wallet"></label><label>Choose a TRIX profile <select id="salesProfile"><option value="Bologna">@Bologna</option></select></label><button type="submit">Look up profile</button></form><p id="salesResult" role="status"></p><div id="salesReceipts"></div></details>
     <details id="artSubmissions" class="research">
-      <summary>New art submissions</summary>
+      <summary>Card watch · new art submissions</summary>
+      <p>Watch newly posted art and see which images already appear on known cards. TRIX’s public pack feed doesn’t identify the eligible artwork pool or publish individual card odds.</p>
       <div class="controls submissions-controls">
         <label>Filter new art <input id="submissionSearch" type="search" placeholder="Creator or coin"></label>
+        <label>Card evidence <select id="submissionMatch"><option value="">All posts</option><option value="none">No observed card match</option><option value="known">Already seen on cards</option></select></label>
         <button id="refreshSubmissions" type="button">Refresh</button>
       </div>
       <p id="submissionStatus" role="status">Recent public TRIX posts, by posting time.</p>
