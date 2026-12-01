@@ -4314,13 +4314,14 @@ async function sniffPackMints() {
     const counts = {};
     const packArt = {};
     const offers = [];
-    const tiers = ["base", "hype", "viral"];
-    if (levels.some(level => level.id === "grail")) tiers.push("grail");
+    const tiers = [...new Set(["base","hype","viral",...levels.map(level => level?.id)
+      .filter(id => typeof id === "string" && /^[a-z][a-z0-9-]{0,31}$/.test(id) && !Object.hasOwn(Object.prototype,id))])];
     for (const tier of tiers) {
       const rows = levels.filter((level) => level.id === tier);
       if (rows.length !== 1 || !Number.isSafeInteger(rows[0].minted) || rows[0].minted < 0) throw Error(`Invalid ${tier} mint count`);
       counts[tier] = rows[0].minted;
-      offers.push({ tier, priceSol: rows[0].priceSol, available: rows[0].available });
+      offers.push({tier,name:rows[0].name,priceSol:rows[0].priceSol,available:rows[0].available,
+        isNew:rows[0].isNew === true,soldOut:rows[0].soldOut === true});
       if (typeof rows[0].artUrl === "string" && /^\/atomic\/[\w.-]+$/.test(rows[0].artUrl)) {
         packArt[tier] = new URL(rows[0].artUrl, TRIX_BASE_URL).href;
       }

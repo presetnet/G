@@ -352,7 +352,7 @@ export function renderOverview(latest, events = []) {
     const m = sources["trix.packmints"], ranking = sources["trix.packflow"]?.rankedPulls;
     const ageMs = Date.now() - Date.parse(m?.dataUpdatedAt);
     if (m?.ok && !m.stale && ageMs >= 0 && ageMs <= 15 * 60000 && Number.isInteger(m.round)) {
-      const offers = (m.offers || []).map(p => `${p.tier}: ${Number.isFinite(p.priceSol) ? `${p.priceSol.toFixed(3)} SOL` : "price pending"}${Number.isInteger(p.available) ? ` (${p.available} available)` : ""}`);
+      const offers = (m.offers || []).filter(p => p.isNew).map(p => `New in shop: ${p.name || p.tier}${Number.isFinite(p.priceSol) ? ` · ${p.priceSol.toFixed(3)} SOL` : ""}${p.soldOut ? " · sold out" : ""}`);
       stateLine.textContent = [`Shop round ${m.round} · ${m.roundStatus || "status pending"}`,
         ranking?.round != null && `Rankings: round ${ranking.round}`, ...offers].filter(Boolean).join(" | ");
     } else stateLine.textContent = "Current shop round not confirmed.";
@@ -454,10 +454,17 @@ export function renderOverview(latest, events = []) {
 
 export function renderPackCounters(mints, census, now = Date.now()) {
   const rows = [];
+  const tiers = ["base","hype","viral","grail"];
+  const currentMintAge = now-Date.parse(mints?.dataUpdatedAt);
+  const currentShop = mints?.ok && !mints.stale && currentMintAge >= 0 && currentMintAge <= 15*60000;
+  const offers = currentShop && Array.isArray(mints.offers) ? mints.offers : [];
+  for (const tier of Object.keys(currentShop ? mints.counts || {} : {})) {
+    if (!tiers.includes(tier)) tiers.push(tier);
+  }
   for (const [source, at, label] of [[mints, mints?.dataUpdatedAt, "TRIX pack mints"], [census, census?.checkedAt, "Current on-chain pack receipts"]]) {
     const elapsed = now - Date.parse(at);
     if (!source?.ok || source.stale || !(elapsed >= 0 && elapsed <= 15 * 60000)) continue;
-    const counts = ["base", "hype", "viral", "grail"].map(tier => {
+    const counts = tiers.map(tier => {
       const value = source.counts?.[tier];
       return `<td>${Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString("en-US") : "—"}</td>`;
     });
@@ -465,7 +472,11 @@ export function renderPackCounters(mints, census, now = Date.now()) {
   }
   if (!rows.length) return "";
   return `<h3>Pack counters</h3><p class="activity-footnote">TRIX reports pack mints; Solana counts receipt accounts currently held by the program. The difference is not a count of opened packs or missing cards.</p>
-    <table class="sc-table"><thead><tr><th>Source · as of</th><th>Base</th><th>Hype</th><th>Viral</th><th>Grail</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    <table class="sc-table"><thead><tr><th>Source · as of</th>${tiers.map(tier => {
+      const offer = offers.find(p => p.tier === tier);
+      const label = tier.charAt(0).toUpperCase()+tier.slice(1);
+      return `<th scope="col">${esc(label)}${offer?.isNew ? `<br><small>NEW${Number.isFinite(offer.priceSol) ? ` · ${offer.priceSol.toFixed(3)} SOL` : ""}${offer.soldOut ? " · sold out" : ""}</small>` : ""}</th>`;
+    }).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 
 export function renderPackActivity(flow, now = Date.now()) {

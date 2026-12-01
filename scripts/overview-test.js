@@ -19,10 +19,12 @@ test("creator activity bins creation times in rolling UTC days, oldest first", (
 
 test("asynchronous Grail counters never become reported openings", () => {
   const now = Date.parse("2026-11-28T01:00:00Z");
-  const html = renderPackCounters({ ok: true, dataUpdatedAt: "2026-11-28T00:59:59Z", counts: { grail: 68 } },
+  const html = renderPackCounters({ ok: true, dataUpdatedAt: "2026-11-28T00:59:59Z", counts: { grail: 68 },
+    offers:[{tier:"grail",isNew:true,priceSol:3.53645267}] },
     { ok: true, checkedAt: "2026-11-28T00:47:09Z", counts: { grail: 66 } }, now);
   assert.match(html, /68<\/td>/);
   assert.match(html, /66<\/td>/);
+  assert.match(html, /NEW · 3\.536 SOL/);
   assert.doesNotMatch(html, /Estimated pack rips|Gap|>2</i);
 });
 
