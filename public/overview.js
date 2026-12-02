@@ -263,7 +263,7 @@ export function renderCreatorActivity(snapshot, timestamps, { fitSample = false 
   if (!Number.isFinite(end) || !Array.isArray(timestamps)) return "Creator observations unavailable.";
   const day = 86400000;
   const windowDays = Number.isInteger(snapshot.windowDays) && snapshot.windowDays > 0 ? Math.min(snapshot.windowDays,31) : 1;
-  const oldest = snapshot.capped ? Date.parse(snapshot.oldestAt) : NaN;
+  const oldest = snapshot.capped || (fitSample && !snapshot.calendarDays) ? Date.parse(snapshot.oldestAt) : NaN;
   const axisEnd = snapshot.calendarDays ? Math.floor(end/day)*day : end;
   const days = fitSample && oldest <= axisEnd && !snapshot.calendarDays
     ? Math.min(windowDays,Math.floor((axisEnd-oldest)/day)+1)
@@ -342,7 +342,7 @@ export function renderOverview(latest, events = []) {
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
     memers.innerHTML = !Array.isArray(m?.rows) ? "Creator observations unavailable." :
-      `<small>${m.capped ? "Ranked within the newest 10,000 observed images" : m.windowDays === 14 ? "Rolling 14-day sample" : "24-hour sample"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}. Select a creator below for their public feed totals.</small><ol>${m.rows.map(r =>
+      `<small>${m.capped ? "Ranked within the newest retained images" : m.windowDays === 14 ? "Rolling 14-day sample" : "24-hour sample"} ending ${esc(m.checkedAt)} · ${esc(m.images)} distinct images by ${esc(m.people)} users${m.oldestAt ? ` · oldest retained image ${esc(m.oldestAt.slice(0,10))}` : ""}. Select a creator below for their public feed totals.</small><ol>${m.rows.map(r =>
         `<li>${r.username ? link(`https://www.trix.market/profile/${encodeURIComponent(r.username)}`, `@${r.username}`) : link(`https://www.trix.market/profile/${encodeURIComponent(r.user)}`, r.user.slice(0,8))} <b>${esc(r.count)}</b></li>`).join("")}</ol>`;
   }
   updateMemerChart(sources["trix.geoff"]?.topMemers);

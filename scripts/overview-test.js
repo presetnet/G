@@ -15,6 +15,7 @@ test("creator activity bins creation times in rolling UTC days, oldest first", (
   assert.deepEqual([...capped.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["—","—","1*"]);
   const fitted = renderCreatorActivity(sample,[end,end-day/2],{fitSample:true});
   assert.deepEqual([...fitted.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["2*"]);
+  assert.equal(renderCreatorActivity({...sample,capped:false},[end,end-day/2],{fitSample:true}),fitted);
   const calendar = renderCreatorActivity({checkedAt,windowDays:3,calendarDays:true},[end,end-1,end-day,Date.parse("2026-11-29T08:00:00Z")]);
   assert.deepEqual([...calendar.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["0","1","2"]);
   assert.match(calendar,/2026-11-29 UTC · day in progress/);

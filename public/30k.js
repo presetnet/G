@@ -203,7 +203,7 @@ function showSnapshot(sources, savedUnlisted) {
     const chartTimes = (feed?.data ? selected : selected.filter(r => sampledIds.has(r.id))).map(r => r.at);
     el("bars").innerHTML = renderCreatorActivity(chart,chartTimes,{fitSample:!feed?.data});
     el("artChartCaption").textContent = feed?.data ? "Images by UTC date · 30-day creator feed" : "Shared sample · images per 24 hours, oldest first";
-    const sampleCoverage = sample?.capped && sample.oldestAt
+    const sampleCoverage = sample?.oldestAt
       ? `Shared sample: ${number(entries.length)} retained images, ${sample.oldestAt.slice(0,10)} to ${sample.checkedAt.slice(0,10)} UTC. * Partial 24-hour bin.`
       : sample ? `Shared sample: up to ${sample.windowDays || 1} days ending ${sample.checkedAt}.` : "No creator snapshot available.";
     const coverage = feed?.data ? `${chart.windowDays} UTC days from this creator’s TRIX feed.`

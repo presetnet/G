@@ -3569,6 +3569,8 @@ async function sniffTrixPackPurchases(levels = [], previous = null) {
   }
 }
 
+const MAX_CREATOR_SAMPLE_IMAGES = 25_000;
+
 export async function trackTopMemers(records, previous, profile, now = Date.now(), posts = []) {
   const seen = new Map();
   const windowDays = 14;
@@ -3594,7 +3596,7 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     if (entry && entry[1] === post.userId) entry[4] = post.id;
   }
   const sorted = [...seen.values()].sort((a,b) => b[2] - a[2] || a[0].localeCompare(b[0]));
-  const entries = sorted.slice(0, 10000);
+  const entries = sorted.slice(0, MAX_CREATOR_SAMPLE_IMAGES);
   const people = new Map();
   for (const [id,user,at] of entries) {
     if (!people.has(user)) people.set(user, { user, count: 0, latestId: id, latestAt: at });
@@ -3610,7 +3612,7 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
   }));
   return { checkedAt: new Date(now).toISOString(), windowDays, oldestAt: entries.length ? new Date(entries.at(-1)[2]).toISOString() : null,
     entries, profiles, rows: rows.map(r => ({ ...r, username: profiles[r.user]?.username })),
-    people: people.size, images: entries.length, capped: entries.length === 10000 };
+    people: people.size, images: entries.length, capped: entries.length === MAX_CREATOR_SAMPLE_IMAGES };
 }
 
 export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
