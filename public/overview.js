@@ -258,13 +258,17 @@ function updateCreatorTimeline(snapshot, evidence) {
     render();
   }
 }
-export function renderCreatorActivity(snapshot, timestamps) {
+export function renderCreatorActivity(snapshot, timestamps, { fitSample = false } = {}) {
   const end = Date.parse(snapshot?.checkedAt);
   if (!Number.isFinite(end) || !Array.isArray(timestamps)) return "Creator observations unavailable.";
-  const days = Number.isInteger(snapshot.windowDays) && snapshot.windowDays > 0 ? Math.min(snapshot.windowDays,31) : 1;
   const day = 86400000;
-  const bins = Array(days).fill(0);
+  const windowDays = Number.isInteger(snapshot.windowDays) && snapshot.windowDays > 0 ? Math.min(snapshot.windowDays,31) : 1;
+  const oldest = snapshot.capped ? Date.parse(snapshot.oldestAt) : NaN;
   const axisEnd = snapshot.calendarDays ? Math.floor(end/day)*day : end;
+  const days = fitSample && oldest <= axisEnd && !snapshot.calendarDays
+    ? Math.min(windowDays,Math.floor((axisEnd-oldest)/day)+1)
+    : windowDays;
+  const bins = Array(days).fill(0);
   for (const at of timestamps) {
     if (!Number.isFinite(at) || at > end) continue;
     const bucket = snapshot.calendarDays ? Math.floor(at/day)*day : at;
@@ -272,7 +276,6 @@ export function renderCreatorActivity(snapshot, timestamps) {
     if (elapsed >= 0 && elapsed < days*day) bins[days-1-Math.floor(elapsed/day)]++;
   }
   const peak = Math.max(1,...bins);
-  const oldest = snapshot.capped ? Date.parse(snapshot.oldestAt) : NaN;
   return bins.map((count,i) => {
     const date = new Date(axisEnd-(days-1-i)*day);
     const label = date.toISOString().slice(0,10);

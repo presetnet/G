@@ -10,8 +10,11 @@ test("creator activity bins creation times in rolling UTC days, oldest first", (
   assert.match(html,/11-27/);
   assert.match(html,/11-29/);
   assert.match(renderCreatorActivity(null,[]),/unavailable/);
-  const capped = renderCreatorActivity({checkedAt,windowDays:3,capped:true,oldestAt:new Date(end-day/2).toISOString()},[end]);
+  const sample = {checkedAt,windowDays:3,capped:true,oldestAt:new Date(end-day/2).toISOString()};
+  const capped = renderCreatorActivity(sample,[end]);
   assert.deepEqual([...capped.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["—","—","1*"]);
+  const fitted = renderCreatorActivity(sample,[end,end-day/2],{fitSample:true});
+  assert.deepEqual([...fitted.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["2*"]);
   const calendar = renderCreatorActivity({checkedAt,windowDays:3,calendarDays:true},[end,end-1,end-day,Date.parse("2026-11-29T08:00:00Z")]);
   assert.deepEqual([...calendar.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]),["0","1","2"]);
   assert.match(calendar,/2026-11-29 UTC · day in progress/);

@@ -200,13 +200,16 @@ function showSnapshot(sources, savedUnlisted) {
       tile("Images with posts",chart ? selected.filter(r => r.post).length : null),
       tile("Distinct linked coins",chart ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
     ].join("");
-    el("bars").innerHTML = renderCreatorActivity(chart,selected.map(r => r.at));
-    el("artChartCaption").textContent = feed?.data ? "Images by UTC date · 30-day creator feed" : "Images by creation time · rolling 24-hour bins, oldest first";
+    const chartTimes = (feed?.data ? selected : selected.filter(r => sampledIds.has(r.id))).map(r => r.at);
+    el("bars").innerHTML = renderCreatorActivity(chart,chartTimes,{fitSample:!feed?.data});
+    el("artChartCaption").textContent = feed?.data ? "Images by UTC date · 30-day creator feed" : "Shared sample · images per 24 hours, oldest first";
+    const sampleCoverage = sample?.capped && sample.oldestAt
+      ? `Shared sample: ${number(entries.length)} retained images, ${sample.oldestAt.slice(0,10)} to ${sample.checkedAt.slice(0,10)} UTC. * Partial 24-hour bin.`
+      : sample ? `Shared sample: up to ${sample.windowDays || 1} days ending ${sample.checkedAt}.` : "No creator snapshot available.";
     const coverage = feed?.data ? `${chart.windowDays} UTC days from this creator’s TRIX feed.`
-      : feed?.error ? "Creator feed unavailable. Showing the retained sample."
-      : feed ? "Loading creator history. Showing the retained sample."
-      : chart ? `${chart.windowDays || 1}-day shared sample ending ${chart.checkedAt}.${chart.capped ? " Older dates outside retained coverage are dashed." : ""}` : "No creator snapshot available.";
-    const retained = !chooser.value && route === "possible" ? " Gallery also includes older retained payment-route matches outside the chart." : "";
+      : feed?.error ? `Creator feed unavailable. ${sampleCoverage}`
+      : feed ? `Loading creator history. ${sampleCoverage}` : sampleCoverage;
+    const retained = !chooser.value && route === "possible" ? " Gallery also includes retained payment-route matches outside the shared sample." : "";
     el("coverage").textContent = `${coverage}${retained} Showing ${number(Math.min(limit,selected.length))} of ${number(selected.length)} matching images.`;
     el("tiles").innerHTML = selected.slice(0,limit).map(r => {
       const photo = r.url ? `<img loading="lazy" decoding="async" src="${esc(r.url)}" alt="Generation ${esc(r.id)}">` : "";
