@@ -171,14 +171,15 @@ export function initOverview() {
 }
 export function generationWatch(source, matches = [], now = Date.now()) {
   if (!Array.isArray(source?.records)) return { summary: "GEOFF POSSIBLE · past 420 hours", html: "<p>Generation history unavailable.</p>" };
-  const history = source.records.filter(g => g.id && Date.parse(g.createdAt) <= now && Date.parse(g.createdAt) > now - 420 * 3600000)
+  const history = source.records.filter(g => g.id && Number.isFinite(Date.parse(g.createdAt)) && Date.parse(g.createdAt) <= now)
     .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const recent = history.filter(g => Date.parse(g.createdAt) > now - 86400000);
   const stamp = at => Number.isFinite(Date.parse(at)) ? new Date(at).toISOString().replace("T"," ").slice(0,19) + " UTC" : "time unknown";
   const receipt = sig => /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(sig || "") ? link(`https://solscan.io/tx/${sig}`, "Payment") : "";
   const cardLink = c => link(`https://www.trix.market/shop/c/${encodeURIComponent(c.ripId)}`, [c.symbol,c.tier,c.round != null && `Round ${c.round}`].filter(Boolean).join(" · ") || "Card");
   const labeled = recent.filter(g => !g.inferred);
-  const candidates = history.filter(g => g.inferred);
+  const candidates = history.filter(g => g.inferred && Date.parse(g.createdAt) > now-420*3600000);
+  const older = history.filter(g => g.inferred && Date.parse(g.createdAt) <= now-420*3600000);
   const postIds = new Map((source.topMemers?.entries || []).filter(entry => entry[4]).map(entry => [entry[0], entry[4]]));
   function list(title, records) {
     const items = records.map(g => {
@@ -196,6 +197,7 @@ export function generationWatch(source, matches = [], now = Date.now()) {
     summary: `GEOFF POSSIBLE · past 420 hours · ${candidates.length} observed`,
     html: `<small>Last successful scan ${esc(stamp(source.checkedAt))}${source.stale || !source.ok ? " · retained history" : ""}. A matching payment route alone does not identify the generator.</small>` +
       list("Provider unknown · matching payment route", candidates) +
+      (older.length ? `<details><summary>Older possible GEOFF art (${older.length})</summary>${list("Older payment-route matches",older)}</details>` : "") +
       `<details><summary>TRIX-labeled GEOFF · past 24 hours (${labeled.length})</summary>${list("TRIX-labeled Geoff", labeled)}</details>` +
       `<details><summary>${matches.length} retained card matches</summary><small>Exact generation ID, image and card mint checks. Older art can be reused.</small><ul>${oldCards.join("")}</ul></details>`,
   };

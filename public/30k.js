@@ -167,12 +167,17 @@ function showSnapshot(sources, savedUnlisted) {
       matches:(cards.get(id) || []).filter(c => c.imageUrl === url) };
   }
   const rows = entries.map(imageRow);
+  const sampledIds = new Set(rows.map(row => row.id));
+  const retainedPossible = [...evidence.values()].filter(record => record.inferred && !sampledIds.has(record.id) &&
+    Number.isFinite(Date.parse(record.createdAt)) && Date.parse(record.createdAt) <= Date.now())
+    .map(record => imageRow([record.id,record.userId || null,Date.parse(record.createdAt),
+      record.imageUrl,record.postId,record.tokenMint]));
   const postsByImage = new Map(rows.filter(row => row.post).map(row => [row.id,row]));
   for (const {user} of rows) creators.set(user,(creators.get(user) || 0)+1);
   const chooser = el("creator");
   const rankedCreators = [...creators].sort((a,b) => b[1]-a[1]);
   let query = "";
-  const matchesCreator = user => `${names[user]?.username || ""} ${user}`.toLowerCase().includes(query);
+  const matchesCreator = user => `${names[user]?.username || ""} ${user || ""}`.toLowerCase().includes(query);
   function updateCreatorOptions() {
     query = el("creatorQuery").value.trim().replace(/^@/,"").toLowerCase();
     chooser.replaceChildren(new Option(query ? "All matching creators" : "All observed creators",""));
@@ -187,10 +192,11 @@ function showSnapshot(sources, savedUnlisted) {
     const route = el("route").value;
     const feed = creatorFeed?.user === chooser.value ? creatorFeed : null;
     const chart = feed?.data || sample;
-    const selected = (feed?.rows || rows).filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
-      (route === "all" || (route === "card" ? r.matches.length : r[route])));
+    const pool = !chooser.value && route === "possible" ? [...rows,...retainedPossible] : feed?.rows || rows;
+    const selected = pool.filter(r => (chooser.value ? r.user === chooser.value : matchesCreator(r.user)) &&
+      (route === "all" || (route === "card" ? r.matches.length : r[route]))).sort((a,b) => b.at-a.at);
     el("metrics").innerHTML = [
-      tile("Images",chart ? selected.length : null),tile("Creators",chart ? new Set(selected.map(r => r.user)).size : null),
+      tile("Images",chart || selected.length ? selected.length : null),tile("Creators",chart ? new Set(selected.map(r => r.user).filter(Boolean)).size : null),
       tile("Images with posts",chart ? selected.filter(r => r.post).length : null),
       tile("Distinct linked coins",chart ? new Set(selected.map(r => r.token).filter(Boolean)).size : null),
     ].join("");
@@ -200,12 +206,13 @@ function showSnapshot(sources, savedUnlisted) {
       : feed?.error ? "Creator feed unavailable. Showing the retained sample."
       : feed ? "Loading creator history. Showing the retained sample."
       : chart ? `${chart.windowDays || 1}-day shared sample ending ${chart.checkedAt}.${chart.capped ? " Older dates outside retained coverage are dashed." : ""}` : "No creator snapshot available.";
-    el("coverage").textContent = `${coverage} Showing ${number(Math.min(limit,selected.length))} of ${number(selected.length)} matching images.`;
+    const retained = !chooser.value && route === "possible" ? " Gallery also includes older retained payment-route matches outside the chart." : "";
+    el("coverage").textContent = `${coverage}${retained} Showing ${number(Math.min(limit,selected.length))} of ${number(selected.length)} matching images.`;
     el("tiles").innerHTML = selected.slice(0,limit).map(r => {
       const photo = r.url ? `<img loading="lazy" decoding="async" src="${esc(r.url)}" alt="Generation ${esc(r.id)}">` : "";
       const dest = r.post && `https://www.trix.market/posts/${encodeURIComponent(r.post)}`;
       return `<article>${dest ? `<a href="${esc(dest)}" target="_blank" rel="noopener noreferrer">${photo}Like or comment ↗</a>` : `${photo}<small>Post not matched</small>`}
-        <small>${link(`https://www.trix.market/profile/${encodeURIComponent(names[r.user]?.username || r.user)}`,names[r.user]?.username || r.user)}</small>
+        <small>${r.user ? link(`https://www.trix.market/profile/${encodeURIComponent(names[r.user]?.username || r.user)}`,names[r.user]?.username || r.user) : "Creator unknown"}</small>
         <small>${esc(new Date(r.at).toISOString().slice(0,16).replace("T"," "))} UTC</small>
         ${r.token ? `<small>${link(`https://www.trix.market/coin/${encodeURIComponent(r.token)}`,`Coin ${r.token.slice(0,6)}…`)}</small>` : ""}
         ${r.possible || r.labeled ? `<small>${r.possible ? "Possible GEOFF · payment route" : "TRIX-labeled GEOFF"} ${r.signature ? link(`https://solscan.io/tx/${encodeURIComponent(r.signature)}`,"Receipt") : ""}</small>` : ""}
@@ -243,6 +250,7 @@ function showSnapshot(sources, savedUnlisted) {
     selectCreator();
   };
   el("more").onclick = () => { limit += memeGridBatch; render(); };
+  if (new URLSearchParams(location.search).get("art") === "possible") el("route").value = "possible";
   render();
   const flow = sources["trix.packflow"];
   const note = s => `${evidenceState(s)} · ${s?.checkedAt || "time unknown"}`;

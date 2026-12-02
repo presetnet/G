@@ -39,7 +39,8 @@ test("generation watch separates payment candidates and counts only generation t
   ] }, [], now);
   assert.match(result.summary, /GEOFF POSSIBLE · past 420 hours · 2 observed/);
   assert.match(result.html, /alt="Generation older-candidate"/);
-  assert.doesNotMatch(result.html, /expired-candidate/);
+  assert.doesNotMatch(result.html.split("Older possible GEOFF art")[0], /expired-candidate/);
+  assert.match(result.html, /Older possible GEOFF art.*alt="Generation expired-candidate"/);
   assert.doesNotMatch(result.html, /<code>old<\/code>/);
   assert.match(generationWatch(null).html, /unavailable/);
 });
