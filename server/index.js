@@ -184,6 +184,8 @@ app.get("/api/assets", async (req, res) => {
 import profileSales from "../api/profile-sales.js";
 import creatorActivity from "../api/creator-activity.js";
 import artSubmissions from "../api/art-submissions.js";
+import topMemed from "../api/top-memed.js";
+app.get("/api/top-memed", topMemed);
 import cardGuide from "../api/card-guide.js";
 app.get("/api/card-guide",cardGuide);
 app.get("/api/profile-sales", profileSales);

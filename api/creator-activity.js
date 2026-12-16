@@ -17,8 +17,9 @@ export default async function creatorActivity(req,res) {
     for (const r of records) {
       const at = Date.parse(r?.createdAt);
       if (r?.userId === id && typeof r.id === "string" && r.id && !r.hidden && r.modality === "image" &&
-          /^https:\/\//i.test(r.imageUrl || "") && Number.isFinite(at) && at <= end) {
-        entries.set(r.id,[r.id,id,at,r.imageUrl,r.postId || null,r.tokenMint || null]);
+          /^(https:\/\/|\/uploads\/)/i.test(r.imageUrl || "") && Number.isFinite(at) && at <= end) {
+        const image = r.imageUrl.startsWith("/") ? `https://www.trix.market${r.imageUrl}` : r.imageUrl;
+        entries.set(r.id,[r.id,id,at,image,r.postId || null,r.tokenMint || null,r.generator || null]);
       }
     }
     res.setHeader("Cache-Control","public, s-maxage=60");

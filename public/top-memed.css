@@ -1,0 +1,18 @@
+#topMemed { margin:1rem 0; padding:.7rem 0; border-block:1px solid var(--line); font-size:.88rem; }
+#topMemed h3 { margin:0 0 .45rem; }
+#topMemed .coin-counts { display:grid; grid-template-columns:1.65fr repeat(4,1fr); align-items:center; gap:.25rem; text-align:right; font-variant-numeric:tabular-nums; padding:.45rem .25rem; }
+#topMemed .coin-counts > :first-child { text-align:left; overflow-wrap:anywhere; }
+#topMemed details { margin:0; padding:0; border:0; border-top:1px solid var(--line); }
+#topMemed summary { cursor:pointer; font-size:inherit; }
+#topMemed summary::after { content:none; }
+#topMemed summary:hover, #topMemed details[open] summary { background:#ffffff0d; }
+#topMemed summary strong::before { content:"▸ "; color:#ffe69a; }
+#topMemed details[open] strong::before { content:"▾ "; }
+#topMemed summary span:nth-child(2) { color:#ffe69a; font-weight:bold; }
+#topMemed small { display:block; margin:.35rem 0; line-height:1.45; overflow-wrap:anywhere; }
+#topMemed .coin-previews { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.35rem; }
+#topMemed img { display:block; width:100%; aspect-ratio:1; object-fit:contain; }
+@media(max-width:34rem) {
+  #topMemed .coin-counts { font-size:clamp(.63rem,2.8vw,.82rem); padding-inline:0; gap:.1rem; }
+  #topMemed .coin-previews { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

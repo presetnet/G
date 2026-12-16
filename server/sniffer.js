@@ -3143,6 +3143,7 @@ export function normalizeTrixGeoffRecord(record, post = null) {
   const feeLamports = trixNumber(record?.feeLamports);
   return {
     id: record?.id,
+    userId: record?.userId || null,
     createdAt: trixDate(record?.createdAt || post?.createdAt),
     postId: record?.postId || post?.id || null,
     authorWallet: record?.authorWallet || post?.payerWallet || null,
@@ -3575,20 +3576,22 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
   const seen = new Map();
   const windowDays = 14;
   const cutoff = now - windowDays * 86400000;
-  function observe(id, user, at, image, postId, tokenMint) {
+  function observe(id, user, at, image, postId, tokenMint, generator) {
     if (typeof id !== "string" || !id || typeof user !== "string" || !user || !(at > cutoff && at <= now)) return;
     const prior = seen.get(id);
-    seen.set(id, [id,user,at,image || null,postId || prior?.[4] || null,tokenMint || prior?.[5] || null]);
+    seen.set(id, [id,user,at,image || null,postId || prior?.[4] || null,tokenMint || prior?.[5] || null,generator || prior?.[6] || null]);
   }
-  for (const [id,user,at,image,postId,tokenMint] of previous?.entries || []) observe(id,user,at,image,postId,tokenMint);
+  for (const entry of previous?.entries || []) observe(...entry);
   for (const r of records) {
     if (r?.hidden) { seen.delete(r.id); continue; }
-    if (r?.modality !== "image" || typeof r.imageUrl !== "string" || !/^https:\/\//i.test(r.imageUrl)) continue;
+    if (r?.modality !== "image" || typeof r.imageUrl !== "string") continue;
+    const url = r.imageUrl.startsWith("/uploads/") ? `https://www.trix.market${r.imageUrl}` : r.imageUrl;
+    if (!/^https:\/\//i.test(url)) continue;
     const prefix = `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${r.id}/`;
     // Store a short filename only for an exact observed canonical URL.
-    const image = r.imageUrl.startsWith(prefix) && /^original\.(png|jpg|jpeg|webp)$/i.test(r.imageUrl.slice(prefix.length))
-      ? r.imageUrl.slice(prefix.length) : r.imageUrl;
-    observe(r.id, r.userId, Date.parse(r.createdAt), image, r.postId, r.tokenMint);
+    const image = url.startsWith(prefix) && /^original\.(png|jpg|jpeg|webp)$/i.test(url.slice(prefix.length))
+      ? url.slice(prefix.length) : url;
+    observe(r.id, r.userId, Date.parse(r.createdAt), image, r.postId, r.tokenMint, r.generator);
   }
   for (const post of posts) {
     if (post?.blocked || !post?.id || !post.txSignature?.startsWith("meme:")) continue;
@@ -3779,9 +3782,11 @@ export function mergeTrixGeoffHistory(previous = null, observed = null) {
     const key = record?.id || record?.txSignature;
     if (key) byId.set(key, record);
   }
+  // Keep the two galleries independently bounded without losing chronological order.
+  let labeled = 0, inferred = 0;
   const records = [...byId.values()]
     .sort((a, b) => (Date.parse(trixDate(b.createdAt)) || 0) - (Date.parse(trixDate(a.createdAt)) || 0))
-    .slice(0, MAX_TRIX_HISTORY_RECORDS);
+    .filter(record => record.inferred ? ++inferred <= MAX_TRIX_HISTORY_RECORDS : ++labeled <= MAX_TRIX_HISTORY_RECORDS);
   const previousCount = Math.max(trixNumber(previous?.count) ?? 0, previousRecordIds.size);
   const count = previousCount + newRecords.length;
   const previousPaidLamports = trixNumber(previous?.paidLamports)

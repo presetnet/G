@@ -157,13 +157,14 @@ function showSnapshot(sources, savedUnlisted) {
   }
   const names = sample?.profiles || {};
   const creators = new Map();
-  function imageRow([id,user,at,image,post,mint]) {
+  function imageRow([id,user,at,image,post,mint,generator]) {
     const record = evidence.get(id);
     const url = /^original\.(png|jpe?g|webp)$/i.test(image || "")
       ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}`
       : /^https:\/\//i.test(image || "") ? image : "";
     return { id,user,at,url,post:post || record?.postId,token:/^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[\da-fA-F]{40})$/.test(mint || "") ? mint : null,
-      possible:record?.inferred === true,labeled:Boolean(record && !record.inferred),signature:record?.txSignature,
+      possible:!generator && record?.inferred === true,
+      labeled:generator ? generator === "geoff" : Boolean(record && !record.inferred),signature:record?.txSignature,
       matches:(cards.get(id) || []).filter(c => c.imageUrl === url) };
   }
   const rows = entries.map(imageRow);
@@ -206,7 +207,7 @@ function showSnapshot(sources, savedUnlisted) {
     const sampleCoverage = sample?.oldestAt
       ? `Shared sample: ${number(entries.length)} retained images, ${sample.oldestAt.slice(0,10)} to ${sample.checkedAt.slice(0,10)} UTC. * Partial 24-hour bin.`
       : sample ? `Shared sample: up to ${sample.windowDays || 1} days ending ${sample.checkedAt}.` : "No creator snapshot available.";
-    const coverage = feed?.data ? `${chart.windowDays} UTC days from this creator’s TRIX feed.`
+    const coverage = feed?.data ? `${chart.windowDays} UTC days from this creator’s TRIX feed. ${number(chart.publicFeedTotal)} images returned across all dates.`
       : feed?.error ? `Creator feed unavailable. ${sampleCoverage}`
       : feed ? `Loading creator history. ${sampleCoverage}` : sampleCoverage;
     const retained = !chooser.value && route === "possible" ? " Gallery also includes retained payment-route matches outside the shared sample." : "";

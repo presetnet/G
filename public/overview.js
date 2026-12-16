@@ -232,7 +232,7 @@ function updateCreatorTimeline(snapshot, evidence) {
     }
     const filtered = entries.filter(([,user]) => selected ? user === selected : matches(user));
     const byId = new Map((timelineEvidence || []).map(record => [record.id, record]));
-    container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId]) => {
+    container.innerHTML = filtered.slice(0,timelineLimit).map(([id,user,at,image,postId,,generator]) => {
       const url = /^https:\/\//i.test(image || "") ? image : /^original\.(png|jpg|jpeg|webp)$/i.test(image || "")
         ? `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${encodeURIComponent(id)}/${image}` : null;
       const username = timelineSnapshot?.profiles?.[user]?.username;
@@ -241,7 +241,9 @@ function updateCreatorTimeline(snapshot, evidence) {
         ? `<a href="https://www.trix.market/posts/${esc(encodeURIComponent(postId))}" target="_blank" rel="noopener noreferrer">${preview}<small>Like or comment on TRIX ↗</small></a>`
         : `${preview}<small>No matching post found yet</small>`;
       const record = byId.get(id);
-      const flag = record ? `<small><strong>${record.inferred ? "Possible GEOFF" : "TRIX-labeled GEOFF"}</strong>${record.inferred ? " · payment route matched; provider unknown" : ""}</small>` : "";
+      const possible = !generator && record?.inferred;
+      const labeled = generator ? generator === "geoff" : record && !record.inferred;
+      const flag = possible || labeled ? `<small><strong>${possible ? "Possible GEOFF" : "TRIX-labeled GEOFF"}</strong>${possible ? " · payment route matched; provider unknown" : ""}</small>` : "";
       return `<article>${post}${flag}<div>${link(`https://www.trix.market/profile/${encodeURIComponent(username || user)}`, username ? `@${username}` : user)}<small>${esc(new Date(at).toISOString().replace("T"," ").slice(0,19))} UTC</small></div></article>`;
     }).join("") || "No observed images in this window.";
     more.hidden = timelineLimit >= filtered.length;
