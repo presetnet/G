@@ -1401,6 +1401,16 @@ export function translate(previous, current) {
     );
   }
 
+  const hasHardware = s => s?.ok && !s.stale && [
+    s.totalGpus, s.totalNodes, s.availableNodes, s.totalVramGb, s.availableVramGb, s.averageLoad,
+  ].some(isNumber);
+  if (prev["stacknet.network"] && !hasHardware(prev["stacknet.network"]) && hasHardware(curr["stacknet.network"])) {
+    events.push(event({
+      kind: "network", rank: "move", title: "Stacknet hardware readings returned",
+      summary: "Network telemetry is reporting again. Open Horsepower Watch for current readings.",
+      details: { checkedAt: curr["stacknet.network"].checkedAt },
+    }));
+  }
   const nodesPrev = prev["stacknet.network"]?.availableNodes;
   const nodesCurr = curr["stacknet.network"]?.availableNodes;
   if (isNumber(nodesPrev) && isNumber(nodesCurr) && nodesPrev !== nodesCurr) {

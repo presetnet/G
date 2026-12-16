@@ -22,6 +22,31 @@ export function sourceCondition(s) {
 
 import { renderMediaDesk } from "./media-desk.js";
 
+export function computeView(sources) {
+  const network = sources["stacknet.network"];
+  const current = s => evidenceState(s) === "CURRENT";
+  const health = sources["stacknet.health"];
+  const catalog = sources["stacknet.models"];
+  const hardware = current(network) ? network : {};
+  const models = current(catalog) && catalog.models?.length ? catalog.models : null;
+  const capabilities = models && new Set(models.flatMap(m => m.capabilities || []));
+  const status = current(health) ? `Health: ${esc(health.statusText)}` : "Health unknown";
+  const metrics = [
+    ["GPUs",hardware.totalGpus], ["Nodes",hardware.totalNodes], ["Available nodes",hardware.availableNodes],
+    ["VRAM · GB",hardware.totalVramGb], ["Free VRAM · GB",hardware.availableVramGb], ["Average load · raw",hardware.averageLoad],
+  ];
+  const observed = metrics.some(([,v]) => Number.isFinite(v));
+  const capacity = observed ? `${fmt(hardware.totalGpus)} GPUs · ${fmt(hardware.availableNodes)} nodes available`
+    : [401,403].includes(network?.status) ? "Hardware access required" : "Hardware unknown";
+  const base = "https://stacknet.magma-rpc.com";
+  return {
+    lead: `${status} · ${capacity} · ${fmt(models?.length)} models`,
+    body: `<div class="workspace-kpis">${metrics.map(([label,v]) => `<div><strong>${fmt(v)}</strong><span>${label}</span></div>`).join("")}</div>
+      <p class="workspace-note">${external(base+"/network/summary","Hardware")} · ${observed ? esc(time(network.checkedAt)) : "— means unknown, not zero"} · ${external(base+"/health","Health")} · ${current(health) ? `${fmt(health.ms)} ms collector time (includes queue) · ${age(health.checkedAt)}` : "No current check"}</p>
+      <p class="workspace-note">${external(base+"/v1/models","Model catalog")} · ${fmt(capabilities?.size || null)} distinct capabilities · ${models ? models.map(m => esc(m.displayName || m.id)).join(", ") : "No current listing"}. Listings don’t measure available compute.</p>`,
+  };
+}
+
 export function docsView(source, catalog, events = [], historical = null) {
   const available = usable(source);
   const observation = available ? source : historical;
@@ -147,6 +172,9 @@ export function renderWorkspace(latest, events = [], history = [], state = {}) {
   put("workspaceHealth", `<span><strong>${current}/${all.length}</strong> source checks current</span><span>${all.length - current} delayed, restricted or unavailable</span><a href="#diagnosticsWorkspace">Inspect source health ↓</a>`);
   const source = sources["geoff.docs.surface"];
   renderMediaDesk(source, latest, events, history);
+  const compute = computeView(sources);
+  put("computeLead", compute.lead);
+  put("computeReadings", compute.body);
   const view = docsView(source, sources["stacknet.models"], events, latest?.historicalSources?.["geoff.docs.surface"]);
   const hasPages = view.pages.length > 0;
   put("docsOverview", `<div class="workspace-kpis"><div><strong>${hasPages ? `${view.pages.filter((p) => p.ok).length}/${view.observation.total ?? view.pages.length}` : "—"}</strong><span>${view.historical ? "pages responding at last observation" : "tracked pages responding"}</span></div><div><strong>${hasPages ? fmt(view.failures.length) : "—"}</strong><span>${view.historical ? "failed reads in that observation" : "unavailable page reads"}</span></div><div><strong>${view.changes.length}</strong><span>recent fingerprint events shown</span></div></div><p class="workspace-note">${view.historical ? "Historical observation — not a live docs check" : esc(sourceCondition(source))} · ${esc(time(view.observation?.checkedAt || source?.checkedAt))}. Last full collection: ${esc(time(state.lastPollAt))}. This is a tracked sample, not a complete docs inventory. A changed hash is not a verified feature release; a 404 is not evidence of when a page disappeared.</p>`);

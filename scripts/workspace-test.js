@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { docsView, sourceCondition } from "../public/workspace.js";
+import { computeView, docsView, sourceCondition } from "../public/workspace.js";
+
+test("horsepower distinguishes current zero, restricted and delayed hardware", () => {
+  const network = {source:"stacknet.network",ok:true,checkedAt:new Date().toISOString(),totalGpus:0};
+  const view = changes => computeView({"stacknet.network":{...network,...changes}}).lead;
+  assert.match(view({}),/0 GPUs/);
+  assert.match(view({status:401,totalGpus:7}),/Hardware access required/);
+  assert.match(view({checkedAt:new Date(Date.now()-240000).toISOString()}),/Hardware unknown/);
+});
 import { mediaSnapshot } from "../public/media-desk.js";
 import { mediaTools } from "../server/sniffer.js";
 
