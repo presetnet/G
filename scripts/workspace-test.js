@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeView, docsView, sourceCondition } from "../public/workspace.js";
+import { computeView, docsView, imageActivity, sourceCondition } from "../public/workspace.js";
 
 test("horsepower distinguishes current zero, restricted and delayed hardware", () => {
   const network = {source:"stacknet.network",ok:true,checkedAt:new Date().toISOString(),totalGpus:0};
@@ -10,7 +10,30 @@ test("horsepower distinguishes current zero, restricted and delayed hardware", (
   assert.match(view({checkedAt:new Date(Date.now()-240000).toISOString()}),/Hardware unknown/);
 });
 import { mediaSnapshot } from "../public/media-desk.js";
-import { mediaTools } from "../server/sniffer.js";
+import { mediaTools, sampleImageTiming } from "../server/sniffer.js";
+
+test("image timing samples original files only, reuses headers and excludes stale or inferred rows", async () => {
+  const now = Date.now();
+  const records = [10,30,90,100,110,120,130].map((seconds,i) => {
+    const id = `cd4ba740-ca96-4129-a1bc-b43f2117d2d${i}`;
+    return {id,createdAt:new Date(now-seconds*1000).toISOString(),inferred:i===3,
+      imageUrl:`https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${id}/original.png`};
+  });
+  records[4].imageUrl = "https://example.com/other.png";
+  records[5].createdAt = "2020-01-01";
+  let calls = 0;
+  const request = async url => {
+    calls++;
+    if (url.endsWith("6/original.png")) throw Error("offline");
+    return {ok:true,headers:new Headers({"last-modified":new Date(now-1000).toISOString()})};
+  };
+  const imageTiming = await sampleImageTiming(records,null,now,request);
+  const source = {source:"trix.geoff",records,imageTiming,ok:true,checkedAt:new Date(now).toISOString()};
+  await sampleImageTiming([],source,now+60000,request);
+  assert.equal(calls,4);
+  assert.deepEqual(imageActivity(source,now),{count:5,timed:3,median:"29.0s",p90:"89.0s"});
+  assert.equal(imageActivity(source,now+240000),null);
+});
 
 test("media counts use named capabilities only and preserve the required inputs", () => {
   const row = id => `<tr><td><code>${id}</code></td><td>Render &amp; edit</td><td>video_url</td></tr>`;

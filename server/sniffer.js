@@ -21,14 +21,17 @@ const MAX_OUTBOUND_CONCURRENCY = Number.isFinite(configuredOutboundConcurrency)
 let outboundActive = 0;
 const outboundQueue = [];
 
-async function limitedFetch(...args) {
+async function limitedFetch(url, init, timing) {
   if (outboundActive >= MAX_OUTBOUND_CONCURRENCY) {
     await new Promise((resolve) => outboundQueue.push(resolve));
   } else {
     outboundActive += 1;
   }
   try {
-    return await fetch(...args);
+    if (timing) timing.start = Date.now();
+    const response = await fetch(url, init);
+    if (timing) timing.headersMs = Date.now() - timing.start;
+    return response;
   } finally {
     const next = outboundQueue.shift();
     if (next) next();
@@ -43,6 +46,7 @@ async function fetchJson(url, { headers = {}, timeoutMs = DEFAULT_TIMEOUT_MS, wa
   try {
     if (waitFor) await waitFor;
     controller.signal.throwIfAborted();
+    const timing = {};
     const res = await limitedFetch(url, {
       headers: {
         Accept: "application/json, text/html;q=0.8, */*;q=0.5",
@@ -51,7 +55,7 @@ async function fetchJson(url, { headers = {}, timeoutMs = DEFAULT_TIMEOUT_MS, wa
       },
       signal: controller.signal,
       redirect: "follow",
-    });
+    }, timing);
     const text = await res.text();
     let json = null;
     try {
@@ -63,6 +67,7 @@ async function fetchJson(url, { headers = {}, timeoutMs = DEFAULT_TIMEOUT_MS, wa
       ok: res.ok,
       status: res.status,
       url: res.url,
+      headersMs: timing.headersMs,
       ms: Date.now() - started,
       json,
       text,
@@ -199,6 +204,7 @@ async function sniffStacknetHealth(options = {}) {
       : null;
   return {
     source: "stacknet.health",
+    headersMs: res.headersMs,
     ok: res.ok && Boolean(statusText),
     status: res.status,
     ms: res.ms,
@@ -3652,6 +3658,38 @@ export async function trackTopMemers(records, previous, profile, now = Date.now(
     people: people.size, images: entries.length, capped: entries.length === MAX_CREATOR_SAMPLE_IMAGES };
 }
 
+// Measure public object timestamps once per image, independently of provider inference.
+export async function sampleImageTiming(labeled, previous, now = Date.now(), request = limitedFetch) {
+  const rows = new Map();
+  for (const r of [...labeled, ...(previous?.records || [])]) {
+    const age = now - Date.parse(r.createdAt);
+    if (r.inferred || !(age >= 0 && age < 86400000) || rows.has(r.id)) continue;
+    if (!/^[a-f0-9-]{36}$/i.test(r.id) ||
+      r.imageUrl !== `https://trix-are-for-kids.atl1.cdn.digitaloceanspaces.com/trix/generated/${r.id}/original.png`) continue;
+    rows.set(r.id, r);
+  }
+  const recent = [...rows.values()].sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,500);
+  const cache = previous?.imageTiming || {};
+  const samples = {};
+  const pending = [];
+  for (const r of recent) {
+    const prior = cache[r.id];
+    if (prior && (prior.modifiedAt || now-prior.checkedAt < 900000)) samples[r.id] = prior;
+    else if (pending.length < 5) pending.push(r);
+  }
+  await Promise.all(pending.map(async r => {
+    samples[r.id] = {checkedAt:now};
+    try {
+      const res = await request(r.imageUrl, {method:"HEAD",redirect:"error",signal:AbortSignal.timeout(3500)});
+      const modifiedAt = Date.parse(res.headers.get("last-modified"));
+      if (res.ok && modifiedAt >= Date.parse(r.createdAt) && modifiedAt <= Date.now()) {
+        samples[r.id].modifiedAt = modifiedAt;
+      }
+    } catch { /* Optional timing evidence must not invalidate the generation feed. */ }
+  }));
+  return samples;
+}
+
 export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
   const started = Date.now();
   const catalogAge = Date.now() - Date.parse(previous?.launchCatalogCheckedAt || "");
@@ -3730,12 +3768,13 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
       Number(record.feeLamports || 0) > 0 &&
       record.paidNetwork === "mainnet",
   );
-  const [infer, topMemers] = await Promise.all([
+  const [infer, topMemers, imageTiming] = await Promise.all([
     inferGeoffPayments(unlabeledPaid, previous?.infer || null),
     trackTopMemers(records, previous?.topMemers, async user => {
       const res = await fetchJson(`${TRIX_BASE_URL}/api/profile/${encodeURIComponent(user)}`, { timeoutMs: TRIX_TIMEOUT_MS });
       return res.ok ? res.json : null;
     }, Date.now(), postRes?.ok && Array.isArray(postRes.json?.posts) ? postRes.json.posts : []),
+    sampleImageTiming(labeledGeoff, previous),
   ]);
   const inferredRecords = infer.records.map((record) => ({
     ...normalizeTrixGeoffRecord(record),
@@ -3761,6 +3800,7 @@ export async function sniffTrixGeoff({ previous = null, maxMints = 5 } = {}) {
     status: ok ? 200 : recentRes.status || 0,
     ms: Date.now() - started,
     count: geoffRecords.length,
+    imageTiming,
     paidLamports,
     paidSol: paidLamports / 1e9,
     unlabeledCount: unlabeledPaid.length,

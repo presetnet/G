@@ -22,6 +22,23 @@ export function sourceCondition(s) {
 
 import { renderMediaDesk } from "./media-desk.js";
 
+export function imageActivity(source, now = Date.now()) {
+  if (evidenceState(source, now) !== "CURRENT" || !Array.isArray(source.records)) return null;
+  const rows = source.records.filter(r => {
+    const age = now - Date.parse(r.createdAt);
+    return !r.inferred && r.imageUrl && age >= 0 && age < EVIDENCE_WINDOW;
+  });
+  const gaps = rows.map(r => {
+    const end = source.imageTiming?.[r.id]?.modifiedAt;
+    return Number.isFinite(end) && end <= now ? end - Date.parse(r.createdAt) : NaN;
+  }).filter(ms => ms >= 0).sort((a,b) => a-b);
+  const seconds = ms => Number.isFinite(ms) ? `${(ms/1000).toFixed(1)}s` : "—";
+  const mid = Math.floor(gaps.length/2);
+  return {count:rows.length, timed:gaps.length,
+    median:seconds((gaps[mid]+gaps[Math.floor((gaps.length-1)/2)])/2),
+    p90:seconds(gaps[Math.ceil(.9*gaps.length)-1])};
+}
+
 export function computeView(sources) {
   const network = sources["stacknet.network"];
   const current = s => evidenceState(s) === "CURRENT";
@@ -39,10 +56,18 @@ export function computeView(sources) {
   const capacity = observed ? `${fmt(hardware.totalGpus)} GPUs · ${fmt(hardware.availableNodes)} nodes available`
     : [401,403].includes(network?.status) ? "Hardware access required" : "Hardware unknown";
   const base = "https://stacknet.magma-rpc.com";
+  const trix = sources["trix.geoff"];
+  const images = imageActivity(trix);
+  const headline = images ? `${images.count} images · 24h${images.timed ? ` · ${images.median} median` : ""}` : "Image sample unavailable";
+  const speed = current(health) && Number.isFinite(health.headersMs) ? `${fmt(health.headersMs)} ms to headers` : "Timing unavailable";
+  const cards = data => `<div class="workspace-kpis">${data.map(([label,v]) => `<div><strong>${v}</strong><span>${label}</span></div>`).join("")}</div>`;
   return {
-    lead: `${status} · ${capacity} · ${fmt(models?.length)} models`,
-    body: `<div class="workspace-kpis">${metrics.map(([label,v]) => `<div><strong>${fmt(v)}</strong><span>${label}</span></div>`).join("")}</div>
-      <p class="workspace-note">${external(base+"/network/summary","Hardware")} · ${observed ? esc(time(network.checkedAt)) : "— means unknown, not zero"} · ${external(base+"/health","Health")} · ${current(health) ? `${fmt(health.ms)} ms collector time (includes queue) · ${age(health.checkedAt)}` : "No current check"}</p>
+    lead: `${status} · ${headline} · ${capacity}`,
+    body: `${cards([["Geoff-labeled TRIX images · 24h",fmt(images?.count)],["Median file delay",images?.median ?? "—"],["90th percentile",images?.p90 ?? "—"]])}
+      <p class="workspace-note">${images ? `${images.timed} of ${images.count} images timed · checked ${age(trix.checkedAt)}` : "Waiting for fresh TRIX records"}. <a href="#geoffWatch">TRIX records</a> → original file’s Last-Modified time. Includes processing and upload; edits can extend the gap. This sample excludes inferred providers and does not measure GPU time.</p>
+      <p class="workspace-note">${external(base+"/health","Stacknet health")} · ${speed} ${current(health) ? `· ${age(health.checkedAt)}` : ""} · API response, not first token.</p>
+      ${observed ? cards(metrics.map(([label,v]) => [label,fmt(v)])) : ""}
+      <p class="workspace-note">${external(base+"/network/summary","Hardware")} · ${observed ? esc(time(network.checkedAt)) : `${capacity} · GPU, node and VRAM totals unavailable`}</p>
       <p class="workspace-note">${external(base+"/v1/models","Model catalog")} · ${fmt(capabilities?.size || null)} distinct capabilities · ${models ? models.map(m => esc(m.displayName || m.id)).join(", ") : "No current listing"}. Listings don’t measure available compute.</p>`,
   };
 }
