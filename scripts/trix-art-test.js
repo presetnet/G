@@ -16,6 +16,8 @@ test("coin feed counts distinct public generations at the exact mint, separate f
   assert.equal(result.previews.length,1);
   assert.equal(result.previews[0].image,"https://www.trix.market/uploads/art.png");
   assert.equal(summarizeImages({},mint,now),null);
+  const boundary = ["2026-11-27T17:59:59Z","2026-11-27T18:00:00Z"].map((createdAt,i) => ({...image,id:`row${i}`,createdAt}));
+  assert.equal(summarizeImages(boundary,mint,now).since,1);
 });
 
 test("matching a ticker alone cannot select a coin", () => {

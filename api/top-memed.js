@@ -1,6 +1,9 @@
 import { metric } from "@vercel/functions";
 
 const base = "https://www.trix.market/api/";
+// Observed fit to the December shop board, not a published TRIX rule.
+const comparisonStart = "2026-11-27T18:00:00Z";
+const otherVoid = "Db3JFF56dFHDmSevwEt3ovjR3DQ7ShTRyRb1eA3kTRiX";
 async function read(path) {
   const response = await fetch(base + path, {signal: AbortSignal.timeout(12000)});
   if (!response.ok) throw Error(`TRIX HTTP ${response.status}`);
@@ -40,10 +43,16 @@ export function summarizeImages(records, mint, now) {
   const sorted = [...images.values()].sort((a,b) => b.at-a.at);
   return {
     images:sorted.length, lastDay:sorted.filter(x => x.at > now-86400000).length,
+    since:sorted.filter(x => x.at >= Date.parse(comparisonStart)).length,
     geoff:sorted.filter(x => x.geoff).length,
     oldest:sorted.at(-1)?.at ?? null,
     previews:sorted.filter(x => x.post && /^https:\/\//i.test(x.image)).slice(0,6),
   };
+}
+
+async function imageFeed(mint,now) {
+  if (!mint) return null;
+  return read(`meme-image/token/${mint}`).then(rows => summarizeImages(rows,mint,now)).catch(() => null);
 }
 
 export default async function handler(req,res) {
@@ -57,13 +66,15 @@ export default async function handler(req,res) {
       const {symbol,name,memes} = coin;
       if (!symbol || !name || !Number.isSafeInteger(memes) || memes < 0) throw Error();
       const mint = coinMint(coin,items);
-      const feed = mint ? await read(`meme-image/token/${mint}`)
-        .then(records => summarizeImages(records,mint,started)).catch(() => null) : null;
-      return {symbol,name,memes,mint,feed};
+      const secondMint = symbol === "VOID" && name === "VOID" && items.some(x =>
+        x.symbol === symbol && x.name === name && x.mintAddress === otherVoid) ? otherVoid : null;
+      const [feed,second] = await Promise.all([imageFeed(mint,started),imageFeed(secondMint,started)]);
+      const comparison = feed && (!secondMint || second) ? feed.since + (second?.since ?? 0) : null;
+      return {symbol,name,memes,mint,feed,comparison,secondMint,secondCount:second?.since ?? null};
     }));
-    outcome = coins.every(c => c.feed) ? "success" : "partial";
+    outcome = coins.every(c => c.comparison != null) ? "success" : "partial";
     res.setHeader("Cache-Control", `public, s-maxage=${outcome === "success" ? 300 : 30}`);
-    return res.json({checkedAt:new Date(started).toISOString(),coins});
+    return res.json({checkedAt:new Date(started).toISOString(),comparisonStart,coins});
   } catch {
     return res.status(502).json({error:"TRIX shop ranking unavailable."});
   } finally {
