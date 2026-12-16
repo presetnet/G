@@ -182,6 +182,9 @@ const context = vm.createContext({
       assert.equal(url.hostname, "trix.market");
       return { ok: false, status: 404, url: String(url), headers: new Map(), text: async () => JSON.stringify({ message: "Not found" }), json: async () => ({ message: "Not found" }) };
     }
+    else if (url.pathname === "/api/mkt/rips/best") {
+      json = {round:1,showValue:false,rips:[{rank:1,coinSymbol:"VOID",valueSol:99}]};
+    }
     else if (url.pathname === "/api/mkt/state") {
       assert.equal(url.hostname, "trix.market");
       return { ok: false, status: 404, url: String(url), headers: new Map(), text: async () => JSON.stringify({ message: "Not found" }), json: async () => ({ message: "Not found" }) };
@@ -286,6 +289,7 @@ const dependencies = {
     sharedStoreConfig: () => ({ writable: true, redis: false, rawUrl: "https://store.fixture" }),
   },
   "briefing.js": { compileBriefing: () => null },
+  functions: { metric: () => {} },
   "daily-activity.js": { upsertDailyActivity: (value) => value },
   "pond0x.js": { upsertPond0x: (value) => value },
   "translator.js": { computeTemperature: () => ({ value: 0 }), inferAgentDesk: () => ({}), translate: () => [] },
@@ -902,8 +906,10 @@ failures.clear();
 
 // Full/minute summaries use the same source contract, including coverage.
 const coldMinute = await api.runMinuteSniff();
-assert.equal(Object.keys(coldMinute.sources).length, 33);
-assert.equal(coldMinute.summary.totalSources, 33);
+assert.equal(Object.keys(coldMinute.sources).length, 34);
+assert.equal(coldMinute.summary.totalSources, 34);
+assert.equal(coldMinute.sources["trix.rankedpulls"].rows[0].coinSymbol,"VOID");
+assert.equal(coldMinute.sources["trix.rankedpulls"].rows[0].valueSol,null);
 assert.equal(coldMinute.sources["trix.boxes"].status, 404);
 assert.equal(coldMinute.sources["trix.preorder"].ok, true);
 assert.equal(coldMinute.sources["trix.preorder"].walletAnswerAvailable, false);
@@ -917,7 +923,8 @@ assert.equal(coldMinute.sources["pond0x.geoff"].paired, false);
 assert.equal(coldMinute.sources["pond0x.geoff"].chatEmbedded, true);
 assert.equal(coldMinute.sources["pond0x.geoff"].providerEmbedded, true);
 const full = service.preserveTrixHistory(null, await api.runSniff());
-assert.equal(Object.keys(full.sources).length, 60);
+assert.equal(Object.keys(full.sources).length, 61);
+assert.ok(full.sources["trix.rankedpulls"]);
 assert.equal(full.sources["trix.preorder"].saleVerdict, "open to reserve");
 assert.equal(full.sources["trix.boxes"].status, 404);
 assert.equal(full.summary.trixBoxesOk, false);

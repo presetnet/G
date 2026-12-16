@@ -15,6 +15,8 @@ function link(parent,url,text) {
   return a;
 }
 function render({coins,checkedAt,comparisonStart}) {
+  const lead = document.getElementById("coinLead");
+  if (lead && coins.length) lead.textContent = `#1 ${coins[0].symbol} · ${number(coins[0].memes)} in shop`;
   panel.replaceChildren();
   const heading = add(panel,"h3","Top memed coins ");
   link(heading,"https://www.trix.market/api/mkt/g","TRIX shop ↗");

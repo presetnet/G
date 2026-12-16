@@ -1848,12 +1848,13 @@ const DOCS_SURFACE_PAGES = [
   { id: "api-text", path: "/api-reference/text/openai-api", label: "OpenAI-compatible API" },
   { id: "api-text-chat", path: "/api-reference/text/chat", label: "Text Chat" },
   { id: "api-speech", path: "/api-reference/speech/t2a-http", label: "Speech API" },
-  { id: "api-training", path: "/api-reference/training/image-lora", label: "Training API" },
+  { id: "api-music-training", path: "/api-reference/training/music-lora", label: "Music LoRA training" },
+  { id: "api-voice-training", path: "/api-reference/training/voice-model", label: "Voice training" },
   { id: "api-video", path: "/api-reference/video/text-to-video", label: "Video API" },
   { id: "api-image", path: "/api-reference/image/text-to-image", label: "Image API" },
   { id: "api-music", path: "/api-reference/music/generate", label: "Music API" },
-  { id: "api-code", path: "/api-reference/code/execute", label: "Code API" },
-  { id: "api-files", path: "/api-reference/file/upload", label: "File API" },
+  { id: "api-system-json", path: "/api-reference/systemone/json-state", label: "SystemOne JSON" },
+  { id: "api-system-image", path: "/api-reference/systemone/image-state", label: "SystemOne image" },
   // Token Plan
   { id: "token-overview", path: "/token-plan/overview", label: "Token Plan Overview" },
   { id: "usage", path: "/token-plan/usage", label: "Usage & Limits" },
@@ -1877,12 +1878,33 @@ function extractDocsBodyText(html = "") {
     .trim();
 }
 
+// Only count named rows from the capability table. Other tables describe
+// parameter options, modes or status codes for the same tools.
+export function mediaTools(html) {
+  const clean = cell => cell.replace(/<[^>]+>/g," ").replace(/&amp;/g,"&")
+    .replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+  const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
+  for (const [,table] of body.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)) {
+    const headers = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map(m => clean(m[1]));
+    if (!["Tool","Engine"].includes(headers[0]) || headers[1] !== "Capability") continue;
+    const tools = new Map();
+    for (const [,row] of table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const [id,description,inputs] = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m => clean(m[1]));
+      if (!id || id === "auto") continue;
+      if (!description || !/^[\w.-]{1,120}$/.test(id)) return null;
+      tools.set(id,{id,description:description.slice(0,600),inputs:inputs && inputs !== "None" ? inputs.slice(0,240) : null});
+    }
+    return tools.size ? [...tools.values()] : null;
+  }
+  return null;
+}
+
 function extractDocsFingerprint(html = "") {
   const title = (html.match(/<title>([^<]+)<\/title>/i) || [])[1] || "";
   const text = extractDocsBodyText(html).slice(0, 50_000);
   const modelHits = [
     ...new Set(
-      [...text.matchAll(/\b(magma(?:-2\.1)?|pyro(?::max)?|wildfire(?::preview)?|preview|stack-embed|mom-preview)\b/gi)].map((m) =>
+      [...text.matchAll(/\b(magma(?:-2\.1)?|pyro(?::max)?|wildfire(?::preview)?|jef|preview|stack-embed|mom-preview)\b/gi)].map((m) =>
         m[0].toLowerCase(),
       ),
     ),
@@ -2348,6 +2370,10 @@ export async function sniffGeoffDocsSurface() {
       continue;
     }
     const fp = extractDocsFingerprint(res.text);
+    if (["api-video","api-image","api-music"].includes(page.id)) {
+      fp.tools = mediaTools(res.text);
+      fp.toolHint = fp.tools ? String(fp.tools.length) : null;
+    }
     pages.push({
       id: page.id,
       path: page.path,
@@ -2360,7 +2386,7 @@ export async function sniffGeoffDocsSurface() {
 
   const okPages = pages.filter((p) => p.ok);
   const publishedModelLayers = (pages.find((p) => p.id === "models")?.modelHits || [])
-    .filter((id) => ["magma", "magma-2.1", "pyro", "wildfire"].includes(id));
+    .filter((id) => ["magma", "magma-2.1", "pyro", "wildfire", "wildfire:preview", "jef"].includes(id));
   const fingerprint = simpleHash(
     okPages.map((p) => `${p.id}:${p.hash}`).sort().join("|"),
   );
@@ -3443,10 +3469,7 @@ function decodeBase58(value) {
 }
 
 async function sniffTrixPackSales(previous, claimChecks = []) {
-  const [flow, best] = await Promise.all([
-    collectPackFlow(solanaRpc, previous, Date.now(), claimChecks.flatMap(([,check]) => check.receipt ? [check.receipt] : [])),
-    fetchJson(`${TRIX_BASE_URL}/api/mkt/rips/best`, { timeoutMs: TRIX_TIMEOUT_MS }).catch(() => null),
-  ]);
+  const flow = await collectPackFlow(solanaRpc, previous, Date.now(), claimChecks.flatMap(([,check]) => check.receipt ? [check.receipt] : []));
   const profiles = {};
   const wallets = [...new Set([...(flow.payouts120h || flow.payouts || []).map(r => r.seller),
     ...(flow.records || []).slice(0, 20).map(r => r.buyer)])].filter(w => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w));
@@ -3463,12 +3486,23 @@ async function sniffTrixPackSales(previous, claimChecks = []) {
     if (!res.ok && res.status !== 404 && profiles[wallet]?.username) return;
     profiles[wallet] = { checked: Date.now(), username: username || null };
   }));
-  const rankedPulls = best?.ok && Array.isArray(best.json?.rips) ? {
+  return { ...flow, profiles };
+}
+
+// Public rankings have their own freshness, independent of Solana payout scans.
+async function sniffTrixRankedPulls() {
+  const source = "trix.rankedpulls";
+  const sourceUrl = "https://www.trix.market/api/mkt/rips/best";
+  const best = await fetchJson(sourceUrl, {timeoutMs:TRIX_TIMEOUT_MS});
+  if (!best.ok || !Array.isArray(best.json?.rips)) {
+    return {source,sourceUrl,ok:false,status:best.status,reason:"TRIX rankings unavailable"};
+  }
+  return {
+    source,sourceUrl,ok:true,status:best.status,
     checkedAt: new Date().toISOString(), round: best.json.round, showValue: best.json.showValue === true,
     rows: best.json.rips.slice(0, 10).map(({ rank, player, coinSymbol, packLevel, rarity, imageUrl, valueSol }) =>
       ({ rank, player, coinSymbol, packLevel, rarity, imageUrl, valueSol: best.json.showValue === true ? valueSol : null })),
-  } : null;
-  return { ...flow, profiles, rankedPulls };
+  };
 }
 
 export function parseTrixPackPurchase(transaction, levels = []) {
@@ -6221,6 +6255,7 @@ function trixAttempts(previous) {
     ["trix.boxboard", sniffTrixBoxBoard({ previous: previous?.sources?.["trix.boxboard"] || null })],
     ["trix.boxchain", sniffTrixBoxChain()],
     ["trix.packflow", sniffTrixPackSales(previous?.sources?.["trix.packflow"], previous?.sources?.["trix.cardlistings"]?.inventory?.claimChecks)],
+    ["trix.rankedpulls", sniffTrixRankedPulls()],
     ["trix.packcensus", collectPackCensus(solanaRpc, previous?.sources?.["trix.packcensus"] || null)],
     ["trix.packmints", sniffPackMints()],
     ["trix.cardlistings", sniffCardListings(previous?.sources?.["trix.cardlistings"], previous?.sources?.["trix.geoff"]?.records)],

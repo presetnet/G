@@ -1,6 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { docsView, sourceCondition } from "../public/workspace.js";
+import { mediaSnapshot } from "../public/media-desk.js";
+import { mediaTools } from "../server/sniffer.js";
+
+test("media counts use named capabilities only and preserve the required inputs", () => {
+  const row = id => `<tr><td><code>${id}</code></td><td>Render &amp; edit</td><td>video_url</td></tr>`;
+  const table = `<table><tr><th>Tool</th><th>Capability</th></tr>${row("auto")}${row("clip")}${row("clip")}</table>`;
+  const modes = `<table><tr><th>Mode</th><th>Inputs</th></tr>${row("extend")}</table>`;
+  assert.deepEqual(mediaTools(modes+table),[{id:"clip",description:"Render & edit",inputs:"video_url"}]);
+  assert.equal(mediaTools(modes),null);
+});
+
+test("media overview withholds partial totals and deduplicates archived changes", () => {
+  const now = Date.now();
+  const at = new Date(now-1000).toISOString();
+  const docs = {ok:true,checkedAt:at,pages:[{id:"api-music",ok:true,tools:[{id:"v10.5"}]}]};
+  const event = {id:"d1",at,kind:"docs"};
+  const {cards} = mediaSnapshot(docs,[event,event,{...event,id:"old",at:"2020-01-01"}],now);
+  assert.equal(cards[0].count,null);
+  assert.equal(cards.find(c=>c.key==="music").count,1);
+  assert.equal(cards.find(c=>c.key==="docs").bins.at(-1),1);
+  assert.equal(mediaSnapshot(docs,[],now+86400000).cards[0].tools.length,0);
+});
 
 test("source health distinguishes restricted routes and transient failures", () => {
   assert.equal(sourceCondition({ status: 401 }), "Access required");

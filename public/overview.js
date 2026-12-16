@@ -159,6 +159,16 @@ export function initOverview() {
   }
   document.querySelector(".desk-intro").insertAdjacentHTML("afterend", '<section id="glance" aria-label="Public visibility overview"><div id="sourceStrip" class="source-strip"></div><div id="latestSignal" class="latest-signal"></div><div class="glance-heading"><div><p class="eyebrow">THE LIVE DESK / OVERVIEW</p><h2>Signals at a glance<span>.</span></h2></div><a href="#diagnosticsWorkspace">Source health ↗</a></div><div id="quickFacts" class="quick-facts"></div><div id="packActivity" class="pack-activity"></div><details class="data-disclosure"><summary>TRIX winner routes · access check, Nov 17</summary><p>The client routes <a href="https://www.trix.market/cards/winners" target="_blank" rel="noopener noreferrer">winners</a>, <a href="https://www.trix.market/cards/winners/above-%241k" target="_blank" rel="noopener noreferrer">above $1k</a> and <a href="https://www.trix.market/cards/winners/above-%2410k" target="_blank" rel="noopener noreferrer">above $10k</a> map to an admin sign-in component. No winner data or payout amounts were publicly verified. Route names are not proof of winners or a release date.</p></details><div class="glance-heading changes-heading"><div><p class="eyebrow">THE LATEST / PUBLIC SOURCES</p><h2>What changed<span>.</span></h2></div><span>LAST 24 HOURS</span></div><div id="quickChanges"></div></section>');
   const briefing = document.querySelector(".stacknet-brief");
+  const foldGlance = (title, ...nodes) => {
+    const fold = document.createElement("details");
+    fold.className = "art-fold";
+    const summary = document.createElement("summary");
+    summary.textContent = title;
+    nodes[0].before(fold);
+    fold.append(summary,...nodes);
+  };
+  foldGlance("Network & market statistics", document.querySelector("#glance .glance-heading"), document.getElementById("quickFacts"), document.getElementById("packActivity"), document.querySelector("#glance .data-disclosure"));
+  foldGlance("What changed · last 24 hours", document.querySelector("#glance .changes-heading"), document.getElementById("quickChanges"));
   if (briefing) { const fold = document.createElement("details"); fold.className = "briefing-fold"; fold.innerHTML = "<summary>Research archive · Stacknet calculator</summary>"; briefing.before(fold); fold.append(briefing); }
   for (const [selector,title] of [[".metrics","Public network measurements"],["#trixDesk","TRIX · open full market desk"],["#dibziDesk","DIBZI · open full auction desk"],[".dibzi-about","About DIBZI · editorial brief"],[".dibzi-sales","Top sales · historical ranking"],["#simDesk","SIM · open the simulation desk"],[".audio-lab","Experiments · local audio synthesizer"]]) {
     const node = document.querySelector(selector);
@@ -341,6 +351,9 @@ export function renderOverview(latest, events = []) {
   const sources = latest?.sources || {};
   updateCreatorTimeline(sources["trix.geoff"]?.topMemers, sources["trix.geoff"]?.records);
   const memers = document.getElementById("topMemers");
+  const creatorLead = document.getElementById("creatorLead");
+  const sample = sources["trix.geoff"]?.topMemers;
+  if (creatorLead) creatorLead.textContent = sample ? `${sample.people} creators · ${sample.images.toLocaleString("en-US")} images sampled` : "Sample unavailable";
   if (memers) {
     const m = sources["trix.geoff"]?.topMemers;
     memers.innerHTML = !Array.isArray(m?.rows) ? "Creator observations unavailable." :
@@ -354,9 +367,10 @@ export function renderOverview(latest, events = []) {
     document.querySelector("#geoffWatch summary").textContent = summary;
     if (html !== lastWatchHtml) { watch.innerHTML = html; lastWatchHtml = html; }
   }
+  const ranking = sources["trix.rankedpulls"] ?? sources["trix.packflow"]?.rankedPulls;
   const stateLine = document.getElementById("trixRoundState");
   if (stateLine) {
-    const m = sources["trix.packmints"], ranking = sources["trix.packflow"]?.rankedPulls;
+    const m = sources["trix.packmints"];
     const ageMs = Date.now() - Date.parse(m?.dataUpdatedAt);
     if (m?.ok && !m.stale && ageMs >= 0 && ageMs <= 15 * 60000 && Number.isInteger(m.round)) {
       const offers = (m.offers || []).filter(p => p.isNew).map(p => `New in shop: ${p.name || p.tier}${Number.isFinite(p.priceSol) ? ` · ${p.priceSol.toFixed(3)} SOL` : ""}${p.soldOut ? " · sold out" : ""}`);
@@ -366,7 +380,7 @@ export function renderOverview(latest, events = []) {
   }
   const board = document.getElementById("rankedPulls");
   if (board) {
-    const html = renderRankedPulls(sources["trix.packflow"]?.rankedPulls);
+    const html = renderRankedPulls(ranking);
     if (html !== lastPullBoard) { board.innerHTML = html; lastPullBoard = html; }
   }
   feedSources = sources;

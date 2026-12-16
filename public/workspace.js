@@ -20,6 +20,8 @@ export function sourceCondition(s) {
   return ({ CURRENT: "Current", DELAYED: "Delayed", EXPIRED: "Expired", UNAVAILABLE: "Unavailable" })[evidenceState(s)] || "Unavailable";
 }
 
+import { renderMediaDesk } from "./media-desk.js";
+
 export function docsView(source, catalog, events = [], historical = null) {
   const available = usable(source);
   const observation = available ? source : historical;
@@ -61,7 +63,7 @@ export function initWorkspace() {
   nav.id = "workspaceNav";
   nav.setAttribute("aria-label", "Dashboard sections");
   const sections = [
-    ["geoffWorkspace", "Geoff · docs & platform", "Page changes, model catalog and published pricing", true],
+    ["geoffWorkspace", "Geoff · docs & platform", "Page changes, model catalog and published pricing"],
     ["marketWorkspace", "Markets · TRIX & DIBZI", "Pack activity, auctions and attributed community data"],
     ["simulationWorkspace", "The Simulation", "4,500 supply watch, paid sales and collapse recipes"],
     ["miningWorkspace", "Mining · payout evidence", "Activation, sessions and payouts are separate signals"],
@@ -71,6 +73,10 @@ export function initWorkspace() {
   const icons = ["◫", "◈", "▥", "◉", "◇", "⌘", "◌"];
   nav.innerHTML = `<div class="sidebar-title"><span>G</span><div><b>GEOFF METER</b><small>INDEPENDENT SIGNAL DESK</small></div></div><p class="sidebar-label">WORKSPACE</p>${[["glance", "Overview"], ...sections.map(([id, title]) => [id, title.split(" · ")[0]])].map(([id, title], i) => `<a href="#${id}"><span class="nav-icon" aria-hidden="true">${icons[i]}</span><span>${esc(title)}</span></a>`).join("")}<div class="sidebar-foot"><span class="sidebar-pulse"></span> PUBLIC SIGNAL DESK <small>Independent intelligence</small></div>`;
   glance.before(nav);
+  const mediaLink = document.createElement("a");
+  mediaLink.href = "#mediaDesk";
+  mediaLink.innerHTML = '<span class="nav-icon" aria-hidden="true">◩</span><span>Media & releases</span>';
+  nav.querySelector('a[href="#glance"]').after(mediaLink);
   const health = document.createElement("div");
   health.id = "workspaceHealth";
   health.setAttribute("role", "status");
@@ -140,6 +146,7 @@ export function renderWorkspace(latest, events = [], history = [], state = {}) {
   const current = all.filter((s) => evidenceState(s) === "CURRENT").length;
   put("workspaceHealth", `<span><strong>${current}/${all.length}</strong> source checks current</span><span>${all.length - current} delayed, restricted or unavailable</span><a href="#diagnosticsWorkspace">Inspect source health ↓</a>`);
   const source = sources["geoff.docs.surface"];
+  renderMediaDesk(source, latest, events, history);
   const view = docsView(source, sources["stacknet.models"], events, latest?.historicalSources?.["geoff.docs.surface"]);
   const hasPages = view.pages.length > 0;
   put("docsOverview", `<div class="workspace-kpis"><div><strong>${hasPages ? `${view.pages.filter((p) => p.ok).length}/${view.observation.total ?? view.pages.length}` : "—"}</strong><span>${view.historical ? "pages responding at last observation" : "tracked pages responding"}</span></div><div><strong>${hasPages ? fmt(view.failures.length) : "—"}</strong><span>${view.historical ? "failed reads in that observation" : "unavailable page reads"}</span></div><div><strong>${view.changes.length}</strong><span>recent fingerprint events shown</span></div></div><p class="workspace-note">${view.historical ? "Historical observation — not a live docs check" : esc(sourceCondition(source))} · ${esc(time(view.observation?.checkedAt || source?.checkedAt))}. Last full collection: ${esc(time(state.lastPollAt))}. This is a tracked sample, not a complete docs inventory. A changed hash is not a verified feature release; a 404 is not evidence of when a page disappeared.</p>`);

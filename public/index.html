@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="/poolvoid-hall.css?v=1" />
     <link rel="stylesheet" href="/workspace.css?v=1" />
     <link rel="stylesheet" href="/geoff-noir.css?v=1" />
+    <link rel="stylesheet" href="/media-desk.css" />
   </head>
   <body>
     <canvas id="matrix" class="matrix" aria-hidden="true"></canvas>
@@ -76,8 +77,28 @@
           <p id="trixRoundState" class="round-state"></p>
           <small>TRIX-ranked rip values · separate from SOL paid by the shop</small>
           <div id="rankedPulls">Loading ranked pulls…</div>
-           <details id="geoffWatch" open><summary>GEOFF POSSIBLE · past 420 hours</summary><div id="geoffEvidence"></div></details>
+          <section id="mediaDesk" aria-labelledby="mediaHeading">
+            <div class="media-heading">
+              <h2 id="mediaHeading">Geoff AI <span>Media &amp; releases</span></h2>
+              <a id="mediaCoverage" href="#docsDesk">Checking documentation…</a>
+            </div>
+            <div id="mediaStats" aria-label="Explore Geoff statistics"></div>
+            <div id="mediaDetail" hidden>
+              <div class="media-heading">
+                <h3 id="mediaTitle"></h3>
+                <button id="mediaClose" type="button">Close ×</button>
+              </div>
+              <div id="mediaSources"></div>
+              <label id="mediaFilter">Find a tool <input type="search" id="mediaQuery" placeholder="Search tools, capabilities or inputs"></label>
+              <p id="mediaCount" role="status"></p>
+              <div id="mediaRows" tabindex="0" aria-label="Geoff details"></div>
+            </div>
+          </section>
+          <details id="geoffWatch" class="art-fold"><summary>GEOFF POSSIBLE · past 420 hours</summary><div id="geoffEvidence"></div></details>
+          <details class="art-fold" id="coinDesk"><summary>Top memed coins <span id="coinLead"></span></summary>
           <div id="topMemed">Loading TRIX coin rankings…</div>
+          </details>
+          <details class="art-fold" id="creatorDesk"><summary>Creator activity <span id="creatorLead"></span></summary>
           <h3>Top creators · shared sample <a href="https://www.trix.market/api/meme-image/recent?limit=48" target="_blank" rel="noopener noreferrer">Generation feed ↗</a></h3>
           <div id="topMemers">Loading observed creators…</div>
           <figure class="memer-activity">
@@ -91,6 +112,7 @@
             <label>Creator <select id="memeCreator"></select></label>
             <div id="memeTimelineRows"></div><button type="button" id="moreMemes">Show older images</button>
           </details>
+          </details>
         </section>
       <details class="pack-sales-wire">
         <summary id="packSalesTitle">TRIX buys, market sales &amp; shop payouts</summary>
@@ -100,7 +122,7 @@
         <div id="packSalesRail" tabindex="0" role="region" aria-label="Featured payouts and latest pack sales">Loading receipts…</div>
       </details>
       <section class="desk-intro" aria-label="Dashboard overview">
-        <div><p class="eyebrow">INDEPENDENT INTELLIGENCE / PUBLIC SOURCES</p><h2>Your ecosystem, at a glance.</h2></div>
+        <div><h2>Network overview</h2></div>
         <div class="sync-readout" role="status" aria-live="polite"><span id="syncStatus">Connecting</span><small id="syncMeta">Checking the shared desk</small></div>
       </section>
       <details class="data-disclosure"><summary>Public data. Independently observed, not guaranteed.</summary><p>Source-reported values may include development or test activity. Collection time is not event time. Open a source to inspect its age and limitations; verify material conclusions against the source and current network.</p></details>

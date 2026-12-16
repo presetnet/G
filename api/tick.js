@@ -1,4 +1,5 @@
 import { config } from "../server/config.js";
+import { metric } from "@vercel/functions";
 import { restoreVoidHistory } from "../server/trix-voids.js";
 import { upsertDailyActivity } from "../server/daily-activity.js";
 import {
@@ -79,6 +80,10 @@ export default async function handler(req, res) {
           await runSniff({ previous: baseline }),
         ),
       );
+      const docs = snapshot.sources["geoff.docs.surface"];
+      const outcome = !docs?.ok ? "error" : docs.pages?.filter(p => p.tools?.length).length === 3 ? "success" : "partial";
+      metric("geoff.docs_checks", 1, {outcome});
+      if (docs?.ok && Number.isFinite(docs.ms)) metric("geoff.docs_check_ms", docs.ms, {outcome});
     } else {
       snapshot = preserveTrixHistory(
         previous.latest,

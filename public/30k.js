@@ -708,7 +708,7 @@ function showSnapshot(sources, savedUnlisted) {
   updateSellers();
   showHouseRows();
   el("packs").innerHTML = renderPackCounters(sources["trix.packmints"],sources["trix.packcensus"]) || "Current pack counters unavailable.";
-  el("pulls").innerHTML = renderRankedPulls(flow?.rankedPulls);
+  el("pulls").innerHTML = renderRankedPulls(sources["trix.rankedpulls"] ?? flow?.rankedPulls);
   renderList("readings",Object.entries(sources).sort(([a],[b]) => a.localeCompare(b)),([id,s]) =>
     `<article>${esc(id)}<small>${esc(note(s))}</small></article>`);
   el("stamp").textContent = `Creator feed: ${note(geoff)} · ${Object.keys(sources).length} source readings`;
